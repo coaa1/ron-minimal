@@ -1,0 +1,2534 @@
+{
+ "note": "Compiler flags per source (from the original game PDB), the link order (the original's static initialiser order) and the link inputs. build.py reads this file.",
+ "game_sha256": [
+  "30478a44b577cb11ebcbbbf53d3e93ba02fd2aacf3bdefa6552c9b6449625079",
+  "6ff7194c73b38c52d2ee5b62be98e63fa5ac36ae8e66059d6493f78eb7c65e94"
+ ],
+ "flag_sets": {
+  "set1": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/Ox",
+   "/Ob2",
+   "/Oi",
+   "/Ot",
+   "/Oy-",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/DDIGITAL_RELEASE",
+   "/D_PARAMWIN",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DCELL_WIDE_CHARACTER_SUPPORT=1",
+   "/DVERIFY_EVENTS",
+   "/DPRODUCTION",
+   "/D_VC80_UPGRADE=0x0600",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/std:c++latest",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set2": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/Ox",
+   "/Ob2",
+   "/Oy-",
+   "/DQLOC",
+   "/DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/DUSE_BLF_TERRAIN",
+   "/D_PARAMWIN",
+   "/D_RELEASE",
+   "/DDIGITAL_RELEASE",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DPRODUCTION",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/std:c++latest",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set3": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/Oy-",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDebug",
+   "/D_LIB",
+   "/D_PARAMWIN",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set5": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/Oy-",
+   "/DWIN32",
+   "/DNDebug",
+   "/D_LIB",
+   "/D_PARAMWIN",
+   "/D_USE_INTEL_COMPILER",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set6": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/Od",
+   "/Ob2",
+   "/Oy",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDebug",
+   "/D_LIB",
+   "/D_PARAMWIN",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set7": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/Oy-",
+   "/DWIN32",
+   "/DNDebug",
+   "/D_LIB",
+   "/D_PARAMWIN",
+   "/D_USE_NON_INTEL_COMPILER",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set8": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/Ox",
+   "/Ob2",
+   "/Oy-",
+   "/D_USE_INTEL_COMPILER",
+   "/DQLOC",
+   "/DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/DUSE_BLF_TERRAIN",
+   "/D_PARAMWIN",
+   "/D_RELEASE",
+   "/DDIGITAL_RELEASE",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DPRODUCTION",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/std:c++latest",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set9": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/Ox",
+   "/Ob2",
+   "/Oy-",
+   "/DQLOC",
+   "/DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/DUSE_BLF_TERRAIN",
+   "/D_PARAMWIN",
+   "/D_RELEASE",
+   "/DDIGITAL_RELEASE",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DPRODUCTION",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/TP",
+   "/std:c++latest",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set10": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/Ot",
+   "/Oy-",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_LIB",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/TP",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ],
+  "set11": [
+   "/nologo",
+   "/c",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/Ot",
+   "/Oy-",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_LIB",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gd",
+   "/TC",
+   "/Gy",
+   "/Iinclude",
+   "/Iproject/compat"
+  ]
+ },
+ "compile": [
+  {
+   "src": "main/basic/str.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/game/leaders.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/basic/basecolors.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/MemMgr.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/bighuge/renderstate.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/game/DownloadingWorkingshopWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamemain.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GlobalLogger.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/PublishingWorkshopWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/PublishWorkshopWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Skybox_ModSteamWorkshop.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/balance.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gameaccess.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/miscaccess.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/game.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/SteamStatsAndAchievements.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/topmenu.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/playerprofile.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/buildqueue.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/lands.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/collblock.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/PathFinder.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/map.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainGroups.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/WorkshopWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/world.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/orders.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/caravan.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/animnotice.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/creditswin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamereportwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/keymap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/consolewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/achievewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacebutton.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacebuttonpool.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacecombobox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswingraphics.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/splashscreen.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gravwindow.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/helpboxwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/storm.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Terrain.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainOut.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Tileset.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Borders.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/RiverDoobers.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/RiverSection.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mountains.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Surf.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Cliff.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scene.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/circle.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/worldmap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/farms.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/particle.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ParticleEmitter.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/shockwave.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/SmokeTrails.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Underlay.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GraphicEvent.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GraphicPieces.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/arrowspline.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ScreenArrowSpline.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Spline.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/BasicRenderPackets.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Nuke.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamelog.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mpgame.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/syncfile.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/connectiondata.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespy.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespygroup.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespyquick.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/buddychatwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/buddylistwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/soundglobal.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/soundtype.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scenariodata.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/BigHugeScript.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/BigHugeScript.l.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/breakpoints.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/compiler.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/lexer.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/opcodes.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/runtimeenv.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scriptfile.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scriptfuncset.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scripttype.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/SymTable.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/symtype.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/SyntaxTree.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/VirtualMachine.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scriptsyslib.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scripteditbox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scripteditorwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TriggerFuncEntry.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/triggernodes.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/basic/Skybox_engine_globals.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/xml.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/stringtable.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/arith.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/stringlist.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/SteamServerList.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/prefs.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "src/telemetry_off.cpp",
+   "flags": "set1",
+   "extra": [
+    "/Imain/types",
+    "/Imain/basic"
+   ]
+  },
+  {
+   "src": "main/basic/SteamAuthentication.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/multiplayerconnection.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/error.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/multiplayermanager.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_Filesystem.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/SteamLeaderboards.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Steam.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/parse.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/random.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Undo.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/profilelog.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/onlineservice.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/lobbymanager.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/incrementalload.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/text.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/privacy_stub.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/SteamLobbyMgr.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/SteamInvitation.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/lobby.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/chunkio.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/flexfile.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/p2pauth.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/SteamLobby.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/bighuge/buffer.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/imageio.cpp",
+   "flags": "set5"
+  },
+  {
+   "src": "main/bighuge/graphwinxml.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/graphwin.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/window.cpp",
+   "flags": "set6"
+  },
+  {
+   "src": "main/bighuge/ifacerendermanager.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/fontfamily.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/stringbox.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/profile.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/texture.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/button.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/spot.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/cursor.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/combobox.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/pulldown.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/checkbox.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/basepop.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/vtune_services.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/editbox.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/listbox2.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/hierobj.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/basecamera.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/timer.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/netsys.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/BoundingVolume.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/task.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/basescene.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/bighuge.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/butgroup.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/GraphicCard.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/animmgr.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/sound.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/scroll.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/sprite.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/font.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/scalability.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/ScalableFuncs.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/soundsys.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/video.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/indexbuffer.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/vertstream.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/material.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/editgrp.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/slider.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/dialog.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/pop.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/TextureEffect.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/rendercontrol.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/geometry.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/boundingbox.cpp",
+   "flags": "set7"
+  },
+  {
+   "src": "main/bighuge/BoundingSphere.cpp",
+   "flags": "set7"
+  },
+  {
+   "src": "main/bighuge/dropbutton.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/buffer_16.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/buffer_8.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/buffer_8_16.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/buffer_8_8.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/Loader_TGA.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/listbox.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/DropTargetWin.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/sysmessage.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/radiobut.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/prefetch.cpp",
+   "flags": "set5"
+  },
+  {
+   "src": "main/bighuge/rendermgr.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/graphsys.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/palette.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/animobj.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/sprite_32.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/sprite_16.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/sprite_8.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/game/TerrainBorder.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditordiplo.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/basic/BaseParamRegister.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/LineState.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/LocalizationManager.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_ModCategories.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_ModManager.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_ModPackage.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_SyncLogger.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_error_system.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_log_system.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_os_services.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_strformat.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_stringlist.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/Skybox_strings.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/SteamUser.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/bitmask.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/clipboard.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/cloudfile.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/cloudxml.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/dynamicbitmask.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/file.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/filemap.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/invitation.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/keystate.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/log.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/misc.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/onlineservicetypes.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/tokenstring.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/basic/trig.cpp",
+   "flags": "set1"
+  },
+  {
+   "src": "main/bighuge/Cpuid.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/bighuge/Speed.cpp",
+   "flags": "set3"
+  },
+  {
+   "src": "main/game/Ammo.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/BasicRenderMethods.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Build.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/BuildType.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/City.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Cliffs.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ColorPickWindow.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/DeathObj.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/DecalRender.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Doober.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/FogMaster.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GameRenderPackets.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Good.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GoodType.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GraphicChad.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/GrassClumps.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Guy.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/IStatsAndAchievements.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Item.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ItemType.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/LoadingWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/MemWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Object.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ObjectType.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ObjectivesDlg.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Objects.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ParameterWindow.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ParseBase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/PingSpline.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ProfanityFilterer.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/RenderSystem.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/River.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/RiverDoober.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/RiverDooberType.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Rivers.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Roads.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/RoadsPieces.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ScenarioEditor.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ScriptWatchWin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/StatBridge.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/SubObject.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/SyncDir.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainMap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainOil.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainOut2.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TerrainVis.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TransformMethods.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TransformMethodsSSE.cpp",
+   "flags": "set8"
+  },
+  {
+   "src": "main/game/Transitions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TreeRender.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TriggerBuilder.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/TriggerFuncBrowser.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Type.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Types.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Unit.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/UnitType.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/VShaderTransformMethod.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/Wall.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/aboutbox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/achieve.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/animal.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/armies.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/army.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/autosave.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/bonustype.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/camera.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/caravans.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/caster.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/categories.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/chataction.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/chatbox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/chatparser.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/chatspace.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/checksums.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/cities.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/collcheck.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/colors.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/commandmanager.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/commandpackage.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/compass.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestbonuscard.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestcardwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestcities.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestcolonies.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestcountries.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestdiplooffer.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestdiplowin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestdirectionwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestfinalwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestgame.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestgraphicpieces.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestiface.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestinfowin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestintrowin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestinvadewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestleaders.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestmainmenu.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestmap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestmouseover.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestnegotiatewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestnegresults.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestnews.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestnewswin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestnodes.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestpickcardwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestpieces.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestrewardwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestruleswin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestsave.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestsetupwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestspecialcardwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conqueststartwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conqueststyles.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestvictorywin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/conquestwonderwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/console.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/constants.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/coord.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/cursors.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/dock.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/docks.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/dropcontrol.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/editorgroup.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/endgamewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/excepthandler.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/forms.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/fort.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/forts.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/fractal.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamedaemon.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gameinfo.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamemath.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamemod.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamescript.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespychatbase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespycreate.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespyfilterwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespyignorelist.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespylogin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespyplayerpop.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/gamespypopupbase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/groups.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/helpbox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/helpxml.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/herd.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/herds.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/hero.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/heroes.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/hotkeygroups.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/http.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceairgarrison.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacediplo.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacediplobase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacediploneg.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacedropoptions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorchild.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorlibrary.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditormain.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditormap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorminimap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditormodes.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditornations.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditornationselect.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditoroptions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorriver.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorscenario.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorterrain.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorterrainmap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditortypeeditor.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceeditorunit.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacegarrison.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacelibrary.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacemain.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacemainbase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacemarket.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceminilibrary.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceminimap.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceoptions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceresources.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifaceselected.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacetipwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ifacewindow.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ioapi.cpp",
+   "flags": "set9"
+  },
+  {
+   "src": "main/game/iowin32.cpp",
+   "flags": "set9"
+  },
+  {
+   "src": "main/game/jukebox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/leaderoptions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/light.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/loadwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/main.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/main_win32.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mainmenu.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mainmenubase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/messagebox.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/messagewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/motd.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mouseover.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mp_joincustom.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mpdropwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mpstatwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/mseula.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/netdaemon.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/netsearchwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/network_event_notifier.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/oilwell.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/oilwells.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/options.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswinbase.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswincontrol.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswingame.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswinhotkeys.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswinplayer.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswinslider.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/optionswinsound.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/ordmemmgr.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/packagefifo.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/patching.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/players.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/pointerwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/popup.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/presetupwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/recordgame.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/regions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/reinforcearmy.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/renderhelper.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/renderwindow.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/replaywin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/rivereditor.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/save.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/saytimer.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scenariofile.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scenariosplashscreen.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scriptfuncinits.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scriptfunctions.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scriptlogwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/scripttimers.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/search.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/sectionprofilewin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/selectgroups.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/setup.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/setupwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/signposts.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/skilltestwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/sort.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/soundfilelookup.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/soundref.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/special.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/specials.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/spelltype.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/statwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/steamelohelper.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/steamgroupchatwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/steamleaderboardshelper.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/supplies.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/supply.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/support.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/syllable.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/syncdisplay.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/syncpoint.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/system.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/taunts.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/techtype.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/timesync.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/tribes.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/turncontrol.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/tutorialpromptwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/tutorialwin.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/unbuiltcities.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/unbuiltforts.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/unbuiltwonders.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/unitbalance.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/units.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/version.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/watson.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/wnd_leaderboard.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/wnd_steam_invite.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/wonder.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/game/wonders.cpp",
+   "flags": "set2"
+  },
+  {
+   "src": "main/pnglib/png.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngerror.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngget.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngmem.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngread.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngrio.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngrtran.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngrutil.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngset.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngtrans.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngwio.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngwrite.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngwtran.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/pnglib/pngwutil.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/adler32.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/crc32.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/deflate.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/gzio.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/infblock.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/infcodes.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/inffast.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/inflate.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/inftrees.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/infutil.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/trees.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "main/zlib/zutil.cpp",
+   "flags": "set10"
+  },
+  {
+   "src": "third_party/zlib_png.c",
+   "flags": "set11"
+  }
+ ],
+ "link": {
+  "flags": [
+   "/nologo",
+   "/MACHINE:X86",
+   "/SUBSYSTEM:WINDOWS",
+   "/SAFESEH:NO",
+   "/OPT:REF",
+   "/LARGEADDRESSAWARE",
+   "/ERRORREPORT:NONE",
+   "/IGNORE:4078",
+   "/MANIFEST:NO"
+  ],
+  "delayload": [
+   "MFPlat.DLL"
+  ],
+  "alternatename": {
+   "?get_length@?$ArrayBase@PAVTexture@@@@QBEHXZ": "?get_data_type@ConstType@@UAEPAVSymType@@XZ",
+   "?push@?$Recycler@V?$Tree@PAVCollBlock@@H@@@@QAEXXZ": "?push@?$Recycler@V?$Tree@PAVPathNode@@H@@@@QAEXXZ"
+  },
+  "vc_libs": [
+   "msvcrt.lib",
+   "vcruntime.lib",
+   "msvcprt.lib",
+   "delayimp.lib",
+   "comsuppw.lib",
+   "oldnames.lib"
+  ],
+  "ucrt_libs": [
+   "ucrt.lib"
+  ],
+  "sdk_libs": [
+   "unicows.lib",
+   "kernel32.lib",
+   "user32.lib",
+   "gdi32.lib",
+   "advapi32.lib",
+   "shell32.lib",
+   "ole32.lib",
+   "oleaut32.lib",
+   "winmm.lib",
+   "dbghelp.lib",
+   "imm32.lib",
+   "uuid.lib",
+   "version.lib",
+   "comdlg32.lib",
+   "ws2_32.lib",
+   "shlwapi.lib",
+   "wininet.lib",
+   "d3d9.lib",
+   "dinput8.lib",
+   "dsound.lib",
+   "dxguid.lib",
+   "iphlpapi.lib",
+   "crypt32.lib",
+   "bcrypt.lib",
+   "winhttp.lib",
+   "psapi.lib",
+   "secur32.lib",
+   "mfplat.lib",
+   "mfreadwrite.lib",
+   "mfuuid.lib",
+   "xinput.lib",
+   "msxml6.lib"
+  ]
+ }
+}

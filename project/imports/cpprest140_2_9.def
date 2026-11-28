@@ -1,0 +1,15 @@
+LIBRARY "cpprest140_2_9.dll"
+EXPORTS
+    ??0uri@web@@QAE@PB_W@Z
+    ??0uri@web@@QAE@ABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z
+    ?GET@methods@http@web@@2V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@B DATA
+    ?to_string@_http_request@details@http@web@@UBE?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@XZ
+    ??0_http_request@details@http@web@@QAE@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z
+    ?to_string@http_msg_base@details@http@web@@UBE?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@XZ
+    ?set_body@http_msg_base@details@http@web@@QAEXABV?$basic_istream@E@streams@Concurrency@@_KABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+    ?POST@methods@http@web@@2V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@B DATA
+    ?request@http_client@client@http@web@@QAE?AV?$task@Vhttp_response@http@web@@@Concurrency@@Vhttp_request@34@ABVcancellation_token@6@@Z
+    ??1http_client@client@http@web@@QAE@XZ
+    ??0http_client@client@http@web@@QAE@ABVuri@3@ABVhttp_client_config@123@@Z
+    ??1win32_encryption@details@web@@QAE@XZ
+    ?_complete@http_msg_base@details@http@web@@UAEX_KABVexception_ptr@std@@@Z

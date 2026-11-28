@@ -1,0 +1,4 @@
+LIBRARY "CrossplayProxy.dll"
+EXPORTS
+    ?Logger@Logging@Crossplay@@YAPAVICrossplayLogger@12@XZ
+    ?Service@Crossplay@@YAPAUICrossPlayService@1@XZ

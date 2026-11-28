@@ -1,0 +1,13 @@
+LIBRARY "cell_v140_Release_Win32_wide_4_0.dll"
+EXPORTS
+    ?Destroy@IEventsIterator@details@CELL@Telemetry@Xbox@Microsoft@@CGXPAV123456@@Z
+    ?Get@CellGlobalAssertHandle@details@CELL@Telemetry@Xbox@Microsoft@@SGPAVICellAssertHandle@3456@XZ
+    ?get_GlobalCellCategorySettings@CELL@Telemetry@Xbox@Microsoft@@YGPA_KXZ
+    ?DestroyInternal@StatisticsCreatorHandle@CELL@Telemetry@Xbox@Microsoft@@CGXPAVIStatisticsCreator@details@2345@@Z
+    ?CreateInternal@StatisticsCreatorHandle@CELL@Telemetry@Xbox@Microsoft@@CGPAVIStatisticsCreator@details@2345@XZ
+    ?Cleanup@CellGlobal@CELL@Telemetry@Xbox@Microsoft@@SGXXZ
+    ?Initialize@CellGlobal@CELL@Telemetry@Xbox@Microsoft@@SGXABUCellGlobalConfig@2345@@Z
+    ?get_GlobalCellPriorities@CELL@Telemetry@Xbox@Microsoft@@YGPAEXZ
+    ?get_GlobalEventCreators@CELL@Telemetry@Xbox@Microsoft@@YGPAPAVIEventsCreator@1234@XZ
+    ?CreateCell@CellGlobal@CELL@Telemetry@Xbox@Microsoft@@SG?AVCellHandle@2345@PB_W@Z
+    ?Get@CellGlobalAllocator@details@CELL@Telemetry@Xbox@Microsoft@@SGPAVICellAllocator@3456@XZ
