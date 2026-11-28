@@ -6,7 +6,8 @@
     python build.py --clean                 throw away every compiled object first
 
 The game copy (your Steam install, or a copy of it) is read for two things only: the icons/cursors/dialogs of the
-exe's resource section, and a hash check that it is the build this source matches. Set RON_GAME or pass --game.
+exe's resource section, and a hash check that it is the build this source matches. It is found in your Steam
+libraries; set RON_GAME or pass --game to use another folder.
 Needs Python 3.11+ (no packages), the VS 2015 C++ toolset (v140) and the Windows 11 SDK 10.0.22621.0.
 """
 import argparse
@@ -57,9 +58,30 @@ def log(*a):
 
 
 # ---------------------------------------------------------------------------------------------------------- checks
+def steam_game_dirs():
+    """Rise of Nations folders in every Steam library: Steam's install path from the registry, then the libraries
+    listed in its steamapps/libraryfolders.vdf (other drives)."""
+    roots = [STEAM_DEFAULT.parents[2]]
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Valve\Steam') as k:
+            roots.insert(0, Path(winreg.QueryValueEx(k, 'SteamPath')[0]))
+    except OSError:
+        pass
+    libs = []
+    for r in roots:
+        libs.append(r)
+        vdf = r / 'steamapps/libraryfolders.vdf'
+        if vdf.exists():
+            libs += [Path(p.replace('\\\\', '\\'))
+                     for p in re.findall(r'"path"\s+"([^"]+)"', vdf.read_text(encoding='utf-8', errors='replace'))]
+    return list(dict.fromkeys(lib / 'steamapps/common/Rise of Nations' for lib in libs))
+
+
 def game_dir(arg):
-    return Path(arg or os.environ.get('RON_GAME') or (r'C:\RoN\ron-origin' if Path(r'C:\RoN\ron-origin').is_dir()
-                                                     else STEAM_DEFAULT))
+    if arg or os.environ.get('RON_GAME'):
+        return Path(arg or os.environ['RON_GAME'])
+    return next((d for d in steam_game_dirs() if (d / 'riseofnations.exe').exists()), STEAM_DEFAULT)
 
 
 def check(game):
@@ -232,6 +254,8 @@ def link(objs, res, implibs):
 
 
 def install(exe, game, dest):
+    if dest.resolve() == game.resolve():
+        raise SystemExit(f'--install {dest} is your game copy itself; install into a separate folder (see README)')
     if not (dest / 'riseofnations.exe').exists():
         log(f'copying {game} to {dest} (first time only)')
         shutil.copytree(game, dest, dirs_exist_ok=True)
@@ -247,7 +271,7 @@ def install(exe, game, dest):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--game', help='your game folder (default: RON_GAME, else the Steam folder)')
+    ap.add_argument('--game', help='your game folder (default: RON_GAME, else found in your Steam libraries)')
     ap.add_argument('--install', type=Path, help='game folder to put the new exe in')
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--check', action='store_true')
