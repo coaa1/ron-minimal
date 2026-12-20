@@ -40,4 +40,4 @@ public:
     // compiler-generated: ISteamNetworking & operator=(ISteamNetworking &&)
     // compiler-generated: ISteamNetworking & operator=(const ISteamNetworking &)
 };
-static_assert(sizeof(ISteamNetworking) == 4, "ISteamNetworking: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamNetworking) == 4, "ISteamNetworking: PDB size 0x4");

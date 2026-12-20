@@ -137,9 +137,15 @@ void SyncDir::process_syncdir_request(NetMsg_SyncDirRequest *packet, const NetPl
     ++sync_dir.num_responses;
     if (packet->transfer_needed) {
         if (sync_dir.transfer_list.length >= sync_dir.transfer_list.size) {
+#if defined(_WIN64)
+            // Grow and copy full-width player pointers on x64.
+            sync_dir.transfer_list.ObjectArray<const NetPlayer *>::increase_size(
+                sync_dir.transfer_list.increment);
+#else
             // LTCG shares pointer-array growth with ObjectArray<int>.
             reinterpret_cast<ObjectArray<int> *>(&sync_dir.transfer_list)
                 ->ObjectArray<int>::increase_size(sync_dir.transfer_list.increment);
+#endif
         }
         ++sync_dir.transfer_list.length;
         sync_dir.transfer_list.list[sync_dir.transfer_list.length - 1] = player;

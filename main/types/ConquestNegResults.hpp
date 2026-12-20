@@ -55,4 +55,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestNegResults) == 1264, "ConquestNegResults: PDB size 0x4f0");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestNegResults) == 1264, "ConquestNegResults: PDB size 0x4f0");

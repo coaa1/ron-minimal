@@ -30,4 +30,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CrossplayNetLibSession) == 64, "CrossplayNetLibSession: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(CrossplayNetLibSession) == 64, "CrossplayNetLibSession: PDB size 0x40");

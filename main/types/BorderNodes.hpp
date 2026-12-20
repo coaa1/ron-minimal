@@ -24,4 +24,4 @@ public:
     // compiler-generated: BorderNodes & operator=(const BorderNodes &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BorderNodes) == 28, "BorderNodes: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(BorderNodes) == 28, "BorderNodes: PDB size 0x1c");

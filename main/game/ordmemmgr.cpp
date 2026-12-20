@@ -338,7 +338,7 @@ void OrdersMemManager::cycle()
                 UnitOrder** list = (UnitOrder**)malloc((bytes >> 32) ? 0xffffffffu : (unsigned int)bytes);
                 pool->clean_pool.size += increase;
                 if (pool->clean_pool.list) {
-                    memcpy(list, pool->clean_pool.list, pool->clean_pool.length << 2);
+                    memcpy(list, pool->clean_pool.list, pool->clean_pool.length * sizeof(UnitOrder*));
                     if (pool->clean_pool.list)
                         free(pool->clean_pool.list);
                 }

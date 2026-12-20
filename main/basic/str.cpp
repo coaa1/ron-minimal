@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oi -Ot -Oy- -GL -DQLOC -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DDIGITAL_RELEASE -D_PARAMWIN -D_CRT_SECURE_NO_WARNINGS -DCELL_WIDE_CHARACTER_SUPPORT=1 -DVERIFY_EVENTS -DPRODUCTION -D_VC80_UPGRADE=0x0600 -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -notypeopt -std:c++latest
 // FUNCTIONS: 220 (crt-or-library 3, game 205, template-instantiation 12)
+#include "arraygrow.hpp"
+#line 7
 #define _NO_CRT_STDIO_INLINE
 #include <corecrt_wstdio.h>
 
@@ -123,7 +125,7 @@ inline int ObjectArray<HashLookup>::increase_to_size(int new_size)
     if (new_size > size) {
         int amount = new_size - size;
         if (amount > 0)
-            increase_size(amount > (increment < 0 ? size : increment) ? amount : (increment < 0 ? size : increment));
+            increase_size(amount > grow_step(*this) ? amount : grow_step(*this));
     }
     return 0;
 }
@@ -151,7 +153,7 @@ inline int ObjectArray<HashLookups>::increase_to_size(int new_size)
     if (new_size > size) {
         int amount = new_size - size;
         if (amount > 0)
-            increase_size(amount > (increment < 0 ? size : increment) ? amount : (increment < 0 ? size : increment));
+            increase_size(amount > grow_step(*this) ? amount : grow_step(*this));
     }
     return 0;
 }
@@ -617,9 +619,9 @@ void ObjectArray<HashLookup>::operator=(const ObjectArray<HashLookup> &copy)
         int n = copy.size - size;
         if (n > 0)
         {
-            int inc = increment < 0 ? size : increment;
+            int inc = grow_step(*this);
             if (n <= inc)
-                n = increment < 0 ? size : increment;
+                n = grow_step(*this);
             ObjectArray<HashLookup>::increase_size(n);
         }
     }
@@ -941,8 +943,16 @@ String String::find_num()
 
         if (hit == text)
             return String(*this);
+#if defined(_WIN64)
+        // A missing digit has no substring; never subtract a null or truncated address.
+        if (!hit)
+            return String(EMPTY_STRING);
+        return String(*this, static_cast<int>(hit - text));
+#else
         // A null hit still forms an index in the original; retain integer-address arithmetic.
         return String(*this, (reinterpret_cast<int>(hit) - reinterpret_cast<int>(text)) >> 1);
+#endif
+#line 946
     }
     return String(EMPTY_STRING);
 }
@@ -959,7 +969,7 @@ String String::find_num()
 String String::find_reverse(wchar_t c, int start, int len) const
 {
     // The original fixes start to 1 and passes the receiver as the ignored length argument.
-    int index = find_index_reverse(c, 1, (int)this);
+    int index = find_index_reverse(c, 1, (int)(INT_PTR)this); // Safe: the callee ignores len.
     if (index == -1)
         return EMPTY_STRING;
     return String(*this, index);
@@ -1725,7 +1735,7 @@ void StringGuts::operator delete(void *obj)
 // SOURCE: main/basic/str.cpp:266
 // STATUS: near  (coverage:String explicit ownership, object pool and lifecycle)
 // FUNCLET: 0x00aae4ba 8 __unwindfunclet$??2StringGuts@@SAPAXI@Z$0
-void *StringGuts::operator new(unsigned int size)
+void *StringGuts::operator new(size_t size)
 {
     if (guts_array.length) {
         guts_array.length--;
@@ -2450,7 +2460,7 @@ bool String::has_int(int *return_val) const
     if (!curr_len)
         return false;
     // Preserve the recovered call's receiver-valued offset argument.
-    int value = number((int)this);
+    int value = number((int)(INT_PTR)this); // Safe: convert_int ignores this offset argument.
     if (return_val)
         *return_val = value;
     if (value)
@@ -4315,7 +4325,7 @@ String String::parse(int num0) const
 String &String::remove_ext()
 {
     // Retain the receiver-valued length argument; find_index_reverse ignores it.
-    int index = find_index_reverse(L'.', 1, (int)this);
+    int index = find_index_reverse(L'.', 1, (int)(INT_PTR)this); // Safe: the callee ignores len.
     if (index >= 0)
         truncate(index);
     return *this;

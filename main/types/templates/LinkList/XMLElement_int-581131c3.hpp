@@ -27,4 +27,4 @@ public:
     // compiler-generated: LinkList<XMLElement,int> & operator=(const LinkList<XMLElement,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkList<XMLElement,int>) == 60, "LinkList<XMLElement,int>: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(LinkList<XMLElement,int>) == 60, "LinkList<XMLElement,int>: PDB size 0x3c");

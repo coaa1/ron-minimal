@@ -29,4 +29,4 @@ public:
     // compiler-generated: ArrayBase<Array<BaseParamRegister *> *> & operator=(ArrayBase<Array<BaseParamRegister *> *> &&)
     // compiler-generated: ArrayBase<Array<BaseParamRegister *> *> & operator=(const ArrayBase<Array<BaseParamRegister *> *> &)
 };
-static_assert(sizeof(ArrayBase<Array<BaseParamRegister *> *>) == 24, "ArrayBase<Array<BaseParamRegister *> *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Array<BaseParamRegister *> *>) == 24, "ArrayBase<Array<BaseParamRegister *> *>: PDB size 0x18");

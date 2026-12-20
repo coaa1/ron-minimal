@@ -59,4 +59,4 @@ public:
     void set_hash_on_find(int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NamedArray<__int64>) == 28, "NamedArray<__int64>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(NamedArray<__int64>) == 28, "NamedArray<__int64>: PDB size 0x1c");

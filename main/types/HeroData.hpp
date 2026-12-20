@@ -29,4 +29,4 @@ public:
     // compiler-generated: HeroData & operator=(const HeroData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HeroData) == 48, "HeroData: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(HeroData) == 48, "HeroData: PDB size 0x30");

@@ -112,4 +112,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ListBox2) == 3080, "ListBox2: PDB size 0xc08");
+static_assert(sizeof(void *) == 8 || sizeof(ListBox2) == 3080, "ListBox2: PDB size 0xc08");

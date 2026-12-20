@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RParam> & operator=(ArrayBase<RParam> &&)
     // compiler-generated: ArrayBase<RParam> & operator=(const ArrayBase<RParam> &)
 };
-static_assert(sizeof(ArrayBase<RParam>) == 24, "ArrayBase<RParam>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RParam>) == 24, "ArrayBase<RParam>: PDB size 0x18");

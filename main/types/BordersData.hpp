@@ -36,4 +36,4 @@ public:
     // compiler-generated: BordersData & operator=(const BordersData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BordersData) == 552, "BordersData: PDB size 0x228");
+static_assert(sizeof(void *) == 8 || sizeof(BordersData) == 552, "BordersData: PDB size 0x228");

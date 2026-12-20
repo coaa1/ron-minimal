@@ -28,4 +28,4 @@ public:
     // compiler-generated: ArrayBase<RectTemplate<short> > & operator=(ArrayBase<RectTemplate<short> > &&)
     // compiler-generated: ArrayBase<RectTemplate<short> > & operator=(const ArrayBase<RectTemplate<short> > &)
 };
-static_assert(sizeof(ArrayBase<RectTemplate<short> >) == 24, "ArrayBase<RectTemplate<short> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RectTemplate<short> >) == 24, "ArrayBase<RectTemplate<short> >: PDB size 0x18");

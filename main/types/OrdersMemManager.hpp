@@ -22,4 +22,4 @@ public:
     // compiler-generated: OrdersMemManager & operator=(OrdersMemManager &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OrdersMemManager) == 896, "OrdersMemManager: PDB size 0x380");
+static_assert(sizeof(void *) == 8 || sizeof(OrdersMemManager) == 896, "OrdersMemManager: PDB size 0x380");

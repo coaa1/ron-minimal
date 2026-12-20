@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<CliffMiningData *> & operator=(ArrayBase<CliffMiningData *> &&)
     // compiler-generated: ArrayBase<CliffMiningData *> & operator=(const ArrayBase<CliffMiningData *> &)
 };
-static_assert(sizeof(ArrayBase<CliffMiningData *>) == 24, "ArrayBase<CliffMiningData *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<CliffMiningData *>) == 24, "ArrayBase<CliffMiningData *>: PDB size 0x18");

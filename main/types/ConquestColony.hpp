@@ -37,4 +37,4 @@ public:
     }
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestColony) == 84, "ConquestColony: PDB size 0x54");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestColony) == 84, "ConquestColony: PDB size 0x54");

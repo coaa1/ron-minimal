@@ -4,7 +4,9 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 45 (game 40, template-instantiation 5)
+#include "../basic/arraygrow.hpp"
 #include "TreeRender.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/Game.hpp"
 #include "../types/GraphicCard.hpp"
 #include "../types/GraphSys.hpp"
@@ -247,7 +249,7 @@ int SimpleArray<int>::append_with_offset(const SimpleArray<int> &copy, const int
     {
         int amount = length + copy.length - size;
         if (amount > 0)
-            increase_size(amount > (increment < 0 ? size : increment) ? amount : (increment < 0 ? size : increment));
+            increase_size(amount > grow_step(*this) ? amount : grow_step(*this));
     }
     int *dest = &list[length];
     int *src = copy.list;
@@ -593,7 +595,12 @@ Liberr BasicTreeMethod::load(RData *rdata)
 {
     BH3Method::load(rdata);
     if (rdata->packets[3] == 0) {
+#if defined(_WIN64)
+        // MSVC's array cookie is size_t; the packet also grows with its pointers.
+        void *memory = malloc(sizeof(Vert3ScratchPacket) + sizeof(size_t));
+#else
         void *memory = malloc(0x28);
+#endif
         Vert3ScratchPacket *packet;
         if (memory == 0) {
             packet = 0;
@@ -670,17 +677,13 @@ int TreeTransformMethod::make_breakdown(RTreeData *rdata, TreeIndexTable *table,
         int required = verts->length - first + end;
         int extra = required - verts->size;
         if (0 < extra) {
-            int growth = verts->increment < 0 ? verts->size : verts->increment;
-            if (extra <= growth)
-                extra = verts->increment < 0 ? verts->size : verts->increment;
+            extra = grow_amount(*verts, extra);
             verts->increase_size(extra);
         }
         TexArray *texs = &break_down->section_texs[section];
         extra = required - texs->size;
         if (0 < extra) {
-            int growth = texs->increment < 0 ? texs->size : texs->increment;
-            if (extra <= growth)
-                extra = texs->increment < 0 ? texs->size : texs->increment;
+            extra = grow_amount(*texs, extra);
             texs->increase_size(extra);
         }
         if (first < end) {
@@ -837,7 +840,11 @@ Liberr RTreeData::close()
             tree_data.list[i]->close();
             RData *data = tree_data.list[i];
             if (data != 0) {
+#if defined(_WIN64)
+                size_t *array_cookie = reinterpret_cast<size_t *>(data) - 1;
+#else
                 int *array_cookie = reinterpret_cast<int *>(data) - 1;
+#endif
                 if (*array_cookie == 0) {
                     if (array_cookie != 0) {
                         free(array_cookie);
@@ -865,7 +872,11 @@ Liberr RTreeData::close()
         tree_rmap->close();
         RMap *map = tree_rmap;
         if (map != 0) {
+#if defined(_WIN64)
+            size_t *array_cookie = reinterpret_cast<size_t *>(map) - 1;
+#else
             int *array_cookie = reinterpret_cast<int *>(map) - 1;
+#endif
             if (*array_cookie == 0) {
                 if (array_cookie != 0) {
                     free(array_cookie);
@@ -956,9 +967,16 @@ Liberr RTreeData::close_sub_rmap()
 Liberr RTreeData::init_sub_rmap()
 {
     close_sub_rmap();
-    tree_rmap = new (malloc(sizeof(RMap) + sizeof(unsigned int))) RMap[1];
-    PtrArray<RMethod> *methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(unsigned int))) PtrArray<RMethod>[1];
-    BasicTreeMethod *method = new (malloc(sizeof(BasicTreeMethod) + sizeof(unsigned int))) BasicTreeMethod[1];
+#if defined(_WIN64)
+    // Reserve the native MSVC array cookie as well as the complete object.
+    tree_rmap = new (malloc(sizeof(RMap) + sizeof(size_t))) RMap[1];
+    PtrArray<RMethod> *methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    BasicTreeMethod *method = new (malloc(sizeof(BasicTreeMethod) + sizeof(size_t))) BasicTreeMethod[1];
+#else
+    tree_rmap = new (malloc(sizeof(RMap) + sizeof(size_t))) RMap[1];
+    PtrArray<RMethod> *methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    BasicTreeMethod *method = new (malloc(sizeof(BasicTreeMethod) + sizeof(size_t))) BasicTreeMethod[1];
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = method;
@@ -1133,14 +1151,9 @@ Liberr TreeTransformMethod::load(RData *data)
         if (tree->tree_break_down.size < n) {
             int amount = n - tree->tree_break_down.size;
             if (0 < amount) {
-                short increment = tree->tree_break_down.increment;
-                int step = increment < 0 ? tree->tree_break_down.size : increment;
-                if (amount <= step)
-                    amount = increment < 0 ? tree->tree_break_down.size : increment;
+                amount = grow_amount(tree->tree_break_down, amount);
                 // Pointer-array growth shares this int-array instantiation (ICF).
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(
-                    &tree->tree_break_down)->
-                    ArrayBaseSimpleCopy<int>::increase_size(amount);
+                array_grow(tree->tree_break_down, amount);
             }
         }
 
@@ -1574,8 +1587,7 @@ int RTreeData::try_wcoord_entry(WCoord wx, WCoord wy)
                 if (dst.size - dst.length < src.length) {
                     int need = dst.length - dst.size + src.length;
                     if (need > 0) {
-                        if (need <= (dst.increment < 0 ? dst.size : dst.increment))
-                            need = dst.increment < 0 ? dst.size : dst.increment;
+                        need = grow_amount(dst, need);
                         dst.increase_size(need);
                     }
                 }
@@ -1589,8 +1601,7 @@ int RTreeData::try_wcoord_entry(WCoord wx, WCoord wy)
                 if (dst.size - dst.length < src.length) {
                     int need = dst.length - dst.size + src.length;
                     if (need > 0) {
-                        if (need <= (dst.increment < 0 ? dst.size : dst.increment))
-                            need = dst.increment < 0 ? dst.size : dst.increment;
+                        need = grow_amount(dst, need);
                         dst.increase_size(need);
                     }
                 }
@@ -1604,8 +1615,7 @@ int RTreeData::try_wcoord_entry(WCoord wx, WCoord wy)
                 if (dst.size - dst.length < src.length) {
                     int need = dst.length - dst.size + src.length;
                     if (need > 0) {
-                        if (need <= (dst.increment < 0 ? dst.size : dst.increment))
-                            need = dst.increment < 0 ? dst.size : dst.increment;
+                        need = grow_amount(dst, need);
                         dst.increase_size(need);
                     }
                 }

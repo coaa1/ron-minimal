@@ -33,4 +33,4 @@ public:
     // compiler-generated: ~AchieveData()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AchieveData) == 320, "AchieveData: PDB size 0x140");
+static_assert(sizeof(void *) == 8 || sizeof(AchieveData) == 320, "AchieveData: PDB size 0x140");

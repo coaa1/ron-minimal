@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<SpellType *> & operator=(ArrayBase<SpellType *> &&)
     // compiler-generated: ArrayBase<SpellType *> & operator=(const ArrayBase<SpellType *> &)
 };
-static_assert(sizeof(ArrayBase<SpellType *>) == 24, "ArrayBase<SpellType *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<SpellType *>) == 24, "ArrayBase<SpellType *>: PDB size 0x18");

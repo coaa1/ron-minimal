@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -O2 -Ob2 -Oy- -GL -DQLOC -DQLOC_PROD -DWIN32 -DNDebug -D_LIB -D_PARAMWIN -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue
 // FUNCTIONS: 15 (game 15)
 #include "graphwin.hpp"
+#include <stdint.h>
 #include "../basic/str.hpp"
 #include "../basic/stringtable.hpp"
 #include "../types/StringTable.hpp"
@@ -400,7 +401,8 @@ void GraphicWin::on_paint()
     screen.set_clip(&clip);
     if (style >= 0) {
         if (!(style & STYLE_NO_SET_RENDERTARGET) && !parent)
-            set_render_target((int)screen.gs_buffer);
+            // Safe truncation: Buffer::set_render_target ignores this argument.
+            set_render_target((int)(intptr_t)screen.gs_buffer);
         set_offsets(x, y);
         get_offsets(&iface_render_manager.x_offset, &iface_render_manager.y_offset);
         on_pre_redraw();

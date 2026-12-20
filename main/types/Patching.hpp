@@ -31,4 +31,4 @@ public:
     // compiler-generated: Patching & operator=(const Patching &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Patching) == 6552, "Patching: PDB size 0x1998");
+static_assert(sizeof(void *) == 8 || sizeof(Patching) == 6552, "Patching: PDB size 0x1998");

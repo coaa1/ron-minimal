@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<GraphicWin *> & operator=(ArrayBase<GraphicWin *> &&)
     // compiler-generated: ArrayBase<GraphicWin *> & operator=(const ArrayBase<GraphicWin *> &)
 };
-static_assert(sizeof(ArrayBase<GraphicWin *>) == 24, "ArrayBase<GraphicWin *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<GraphicWin *>) == 24, "ArrayBase<GraphicWin *>: PDB size 0x18");

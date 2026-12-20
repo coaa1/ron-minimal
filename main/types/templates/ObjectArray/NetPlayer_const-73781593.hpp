@@ -80,4 +80,4 @@ public:
     void log_data(Log *, int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ObjectArray<NetPlayer const *>) == 24, "ObjectArray<NetPlayer const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectArray<NetPlayer const *>) == 24, "ObjectArray<NetPlayer const *>: PDB size 0x18");

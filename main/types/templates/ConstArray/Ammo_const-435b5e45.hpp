@@ -24,4 +24,4 @@ public:
     // compiler-generated: ConstArray<Ammo const *> & operator=(ConstArray<Ammo const *> &&)
     // compiler-generated: ConstArray<Ammo const *> & operator=(const ConstArray<Ammo const *> &)
 };
-static_assert(sizeof(ConstArray<Ammo const *>) == 24, "ConstArray<Ammo const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ConstArray<Ammo const *>) == 24, "ConstArray<Ammo const *>: PDB size 0x18");

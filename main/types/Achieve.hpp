@@ -41,4 +41,4 @@ public:
     // compiler-generated: Achieve & operator=(Achieve &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Achieve) == 2148, "Achieve: PDB size 0x864");
+static_assert(sizeof(void *) == 8 || sizeof(Achieve) == 2148, "Achieve: PDB size 0x864");

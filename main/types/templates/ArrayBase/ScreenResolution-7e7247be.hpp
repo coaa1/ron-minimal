@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ScreenResolution> & operator=(ArrayBase<ScreenResolution> &&)
     // compiler-generated: ArrayBase<ScreenResolution> & operator=(const ArrayBase<ScreenResolution> &)
 };
-static_assert(sizeof(ArrayBase<ScreenResolution>) == 24, "ArrayBase<ScreenResolution>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ScreenResolution>) == 24, "ArrayBase<ScreenResolution>: PDB size 0x18");

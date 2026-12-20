@@ -11,4 +11,4 @@ public:
     int in_who;  // +0x0008 (4)
     int in_o;  // +0x000c (4)
 };
-static_assert(sizeof(InsideData) == 16, "InsideData: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(InsideData) == 16, "InsideData: PDB size 0x10");

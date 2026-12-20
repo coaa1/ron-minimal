@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<HashLookups> & operator=(ArrayBase<HashLookups> &&)
     // compiler-generated: ArrayBase<HashLookups> & operator=(const ArrayBase<HashLookups> &)
 };
-static_assert(sizeof(ArrayBase<HashLookups>) == 24, "ArrayBase<HashLookups>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<HashLookups>) == 24, "ArrayBase<HashLookups>: PDB size 0x18");

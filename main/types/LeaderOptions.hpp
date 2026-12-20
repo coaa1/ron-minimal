@@ -27,4 +27,4 @@ public:
     // compiler-generated: LeaderOptions & operator=(const LeaderOptions &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LeaderOptions) == 320, "LeaderOptions: PDB size 0x140");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderOptions) == 320, "LeaderOptions: PDB size 0x140");

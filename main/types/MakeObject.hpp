@@ -29,4 +29,4 @@ public:
     // compiler-generated: MakeObject & operator=(MakeObject &&)
     // compiler-generated: MakeObject & operator=(const MakeObject &)
 };
-static_assert(sizeof(MakeObject) == 40, "MakeObject: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(MakeObject) == 40, "MakeObject: PDB size 0x28");

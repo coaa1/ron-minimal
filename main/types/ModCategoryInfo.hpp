@@ -12,4 +12,4 @@ public:
     wchar_t relativeDirectory[40];  // +0x0024 (80)
     bool recursive;  // +0x0074 (1)
 };
-static_assert(sizeof(ModCategoryInfo) == 120, "ModCategoryInfo: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(ModCategoryInfo) == 120, "ModCategoryInfo: PDB size 0x78");

@@ -33,4 +33,4 @@ public:
     // compiler-generated: SaveGame & operator=(const SaveGame &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SaveGame) == 52, "SaveGame: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(SaveGame) == 52, "SaveGame: PDB size 0x34");

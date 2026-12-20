@@ -22,7 +22,7 @@ public:
     void SetProximity(Crossplay::Lobby::DTO::ELobbyProximity);
     Crossplay::Lobby::DTO::ELobbyProximity GetProximity() const;
 };
-static_assert(sizeof(LobbySearchCriteriaDTO) == 12, "Crossplay::Lobby::DTO::LobbySearchCriteriaDTO: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(LobbySearchCriteriaDTO) == 12, "Crossplay::Lobby::DTO::LobbySearchCriteriaDTO: PDB size 0xc");
 }  // namespace DTO
 }  // namespace Lobby
 }  // namespace Crossplay

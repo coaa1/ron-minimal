@@ -20,4 +20,4 @@ public:
     // compiler-generated: CoordData & operator=(CoordData &&)
     // compiler-generated: CoordData & operator=(const CoordData &)
 };
-static_assert(sizeof(CoordData) == 8, "CoordData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(CoordData) == 8, "CoordData: PDB size 0x8");

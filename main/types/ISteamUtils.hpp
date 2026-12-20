@@ -49,4 +49,4 @@ public:
     // compiler-generated: ISteamUtils & operator=(ISteamUtils &&)
     // compiler-generated: ISteamUtils & operator=(const ISteamUtils &)
 };
-static_assert(sizeof(ISteamUtils) == 4, "ISteamUtils: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamUtils) == 4, "ISteamUtils: PDB size 0x4");

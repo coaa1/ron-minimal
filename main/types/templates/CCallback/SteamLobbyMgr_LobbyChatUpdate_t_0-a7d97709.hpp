@@ -27,4 +27,4 @@ public:
     // compiler-generated: ~CCallback<SteamLobbyMgr,LobbyChatUpdate_t,0>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallback<SteamLobbyMgr,LobbyChatUpdate_t,0>) == 20, "CCallback<SteamLobbyMgr,LobbyChatUpdate_t,0>: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(CCallback<SteamLobbyMgr,LobbyChatUpdate_t,0>) == 20, "CCallback<SteamLobbyMgr,LobbyChatUpdate_t,0>: PDB size 0x14");

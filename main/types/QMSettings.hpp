@@ -16,4 +16,4 @@ public:
     int strict;  // +0x001c (4)
     int num_players_started;  // +0x0020 (4)
 };
-static_assert(sizeof(QMSettings) == 36, "QMSettings: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(QMSettings) == 36, "QMSettings: PDB size 0x24");

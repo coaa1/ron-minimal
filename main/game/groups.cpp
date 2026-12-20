@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 224 (game 219, template-instantiation 5)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "groups.hpp"
 #include "../types/ThinkOrder.hpp"
 #include "../types/DataWalk.hpp"
@@ -136,7 +138,7 @@
 #include "../types/AttackOrder.hpp"
 #include "../types/OrderIndex.hpp"
 #include "../types/UnitOrder.hpp"
-
+#include <stdint.h>
 #include "../globals/game/miscaccess.hpp"
 
 // Game semaphore bit used by every GroupOut command entry point.
@@ -273,7 +275,7 @@ Stack<PathData>::Stack(int)
             --count;
         } while (count != 0);
     }
-    this->init((int)p, -1);
+    this->init((int)(intptr_t)p, -1); // Stack<PathData>::init ignores its first argument; no pointer is retained.
 }
 
 // FUNCTION: riseofnations 0x0047e8a0 390
@@ -4252,7 +4254,7 @@ void Group::action_patrol(Coord x, Coord y, QueuePos queue)
                         Coord invalid;
                         invalid.value = -1;
                         units.lists[who].list[index]->add_move_order(x, y, 1, 0, QUEUE_NEW, 1,
-                            reinterpret_cast<int>(&units.lists[who].list[index]), invalid, invalid);
+                            (int)(intptr_t)&units.lists[who].list[index], invalid, invalid); // add_move_order ignores this recovered facing argument.
                     }
                 } else if (!units.lists[who].list[index]->is_plane() &&
                            !units.lists[who].list[index]->is_busy()) {
@@ -5044,13 +5046,13 @@ split:
                             !(units.lists[who].list[o]->unit_masks & 0x40000) &&
                             units.lists[who].list[o]->invalid_loc(
                                 this_x, this_y, 0, 0, 0, 0, 0,
-                                (int)&units.lists[who].list[o])) {
+                                (int)(intptr_t)&units.lists[who].list[o])) { // invalid_loc ignores ignore_iroquois; no pointer is retained.
                             TCoord tx, ty;
                             tx.value = div_3_table[to_x[0].value >> 6];
                             ty.value = div_3_table[to_y[0].value >> 6];
                             if (!units.lists[who].list[o]->invalid_loc(
                                     tx, ty, 0, 0, 0, 0, 0,
-                                    (int)&units.lists[who].list[o]))
+                                    (int)(intptr_t)&units.lists[who].list[o])) // invalid_loc ignores ignore_iroquois; no pointer is retained.
                                 adjust = 1;
                         }
                         if (adjust) {
@@ -5096,7 +5098,7 @@ split:
                         ty.value = div_3_table[to_y[0].value >> 6];
                         if (units.lists[who].list[o]->invalid_loc(
                                 tx, ty, 1, 1, 0, 0, 0,
-                                (int)&units.lists[who].list[o])) {
+                                (int)(intptr_t)&units.lists[who].list[o])) { // invalid_loc ignores ignore_iroquois; no pointer is retained.
                             if (((UnitType *)units.lists[who].list[o]->ptype)->domain == 0 &&
                                 leaders.list[who].can_transport() != TRANSPORT_NONE)
                                 type = leaders.list[who].current_upgrade(TRANSPORTBARGE);
@@ -5316,7 +5318,7 @@ next_order:
                         if (region != first_region &&
                             units.lists[who].list[o]->invalid_loc(
                                 tx, ty, 1, 1, 0, 0, 0,
-                                (int)&units.lists[who].list[o])) {
+                                (int)(intptr_t)&units.lists[who].list[o])) { // invalid_loc ignores ignore_iroquois; no pointer is retained.
                             if (!close) {
                                 dest_y.value =
                                     (waypoint.to_y.value / 0x300 -
@@ -5474,7 +5476,7 @@ void Group::redo_patrol_order(GroupPatrolOrder *patrol, QueuePos)
             if (order->x_pos.size < length) {
                 int amount = length - order->x_pos.size;
                 if (amount > 0) {
-                    int minimum = order->x_pos.increment < 0 ? order->x_pos.size : order->x_pos.increment;
+                    int minimum = grow_step(order->x_pos);
                     if (amount <= minimum)
                         amount = minimum;
                     order->x_pos.SimpleArray<Coord>::increase_size(amount);
@@ -5485,7 +5487,7 @@ void Group::redo_patrol_order(GroupPatrolOrder *patrol, QueuePos)
             if (order->y_pos.size < length) {
                 int amount = length - order->y_pos.size;
                 if (amount > 0) {
-                    int minimum = order->y_pos.increment < 0 ? order->y_pos.size : order->y_pos.increment;
+                    int minimum = grow_step(order->y_pos);
                     if (amount <= minimum)
                         amount = minimum;
                     order->y_pos.SimpleArray<Coord>::increase_size(amount);
@@ -5815,11 +5817,11 @@ void Group::dbg_pack_or_unpack(int spell_type)
         const int unit_id = list[index];
         Object *object = GameAccess::objects.lists[who].list[unit_id];
         if ((object->flags & 1) &&
-            reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<int **>(object))[2])(object) &&
-            reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<int **>(object))[47])(object) &&
+            reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<intptr_t **>(object))[2])(object) && // Vtable entries have pointer width.
+            reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<intptr_t **>(object))[47])(object) && // Vtable entries have pointer width.
             (static_cast<UnitTypeData *>(::units.lists[who].list[unit_id]->ptype)->unit_flags2 & 4)) {
             SpellType *spell = GameAccess::spelltypes.list[spell_type];
-            if (reinterpret_cast<int (__thiscall *)(SpellType *)>((*reinterpret_cast<int **>(spell))[20])(spell))
+            if (reinterpret_cast<int (__thiscall *)(SpellType *)>((*reinterpret_cast<intptr_t **>(spell))[20])(spell)) // Vtable entries have pointer width.
                 spell->cast_pack(unit_id, who);
             else
                 spell->cast_unpack(unit_id, who);
@@ -6190,7 +6192,7 @@ int GroupData::validate_build(Coord x, Coord y, Coord, Coord, TypeIndex type, Qu
         if (valid != 0) {
             return 1;
         }
-        GameAccessConst::leadersc.list[this->who].warn_resources(type, -1, city, (int)build_type);
+        GameAccessConst::leadersc.list[this->who].warn_resources(type, -1, city, (int)(intptr_t)build_type); // warn_resources ignores good; no pointer is retained.
         if ((GameAccessConst::gamec.semaphore.ptr[1] & 0x10) != 0 ||
             (GameAccessConst::gamec.semaphore.ptr[2] & 2) != 0) {
             ScenarioData::user_warnings.ptr[0] = ScenarioData::user_warnings.ptr[0] | 1;
@@ -6501,7 +6503,7 @@ void GroupOut::issue_queue_up(TypeIndex type, int count) const
 
     Type *t = types.list.list[type];
     if (!t->can_pay_cost(who, -1, -1, 1)) {
-        leadersc.list[console.who].warn_resources(type, -1, -1, (int)t);
+        leadersc.list[console.who].warn_resources(type, -1, -1, (int)(intptr_t)t); // warn_resources ignores good; no pointer is retained.
         if (!(gamec.semaphore.ptr[1] & 0x10) &&
             !(gamec.semaphore.ptr[2] & 2))
             return;
@@ -8368,7 +8370,7 @@ int GroupData::find_leader(int *leader_scan) const
                 if (::objects.lists[who].list[o]->is_valid_unit() &&
                     ::objects.lists[who].list[o]->is_captain() &&
                     (pass != 0 || ::objects.lists[who].list[o]->is_on_map())) {
-                    const FormData *form_data = reinterpret_cast<const FormData *>(static_cast<unsigned int>(who));
+                    const FormData *form_data = reinterpret_cast<const FormData *>(static_cast<uintptr_t>(static_cast<unsigned int>(who))); // type_cat never uses this; recovered dummy receiver, not an address to dereference.
                     FormCatIndex category = form_data->type_cat(
                         ::units.lists[who].list[o]->ptype->type, who, who);
                     if (leader < 0 || category < best_category) {
@@ -10160,10 +10162,10 @@ void Group::normalize()
 
                 if ((object->flags & 1) == 0 ||
                     (priority == 0 && id >= 0 &&
-                     ((*(int (__thiscall **)(Object *))(*(int **)object + 6))(object) == 0 ||
+                     ((*(int (__thiscall **)(Object *))(*(intptr_t **)object + 6))(object) == 0 || // Vtable entries have pointer width.
                       ::units.lists[who].list[object_index]->group != id) &&
                      (*(int (__thiscall **)(Object *))(
-                         *(int **)GameAccess::objects.lists[who].list[object_index] + 8))(
+                         *(intptr_t **)GameAccess::objects.lists[who].list[object_index] + 8))( // Vtable entries have pointer width.
                              GameAccess::objects.lists[who].list[object_index]) == 0)) {
                     if (index < num - 1) {
                         short *shift_entry = entry;
@@ -10573,7 +10575,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
 
     Coord ax, ay;
     if (!units.lists[who].list[first]->is_in_range(
-            target, whom, x, y, (int)&units.lists[who].list[first], 0, 0)) {
+            target, whom, x, y, (int)(intptr_t)&units.lists[who].list[first], 0, 0)) { // is_in_range ignores range_fudge; no pointer is retained.
         if (!units.lists[who].list[first]->find_attack_pos(
                 target, whom, 1, &ax, &ay, x, y, 1) &&
             objects.lists[whom].list[target]->is_valid_build() && who == console.who) {
@@ -10636,7 +10638,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                         if (a->ox == target && a->whom == whom && a->mandatory &&
                             units.lists[who].list[o]->orderlist.length <= 2 &&
                             !units.lists[who].list[o]->is_in_range(
-                                target, whom, (int)&units.lists[who].list[o], 0)) {
+                                target, whom, (int)(intptr_t)&units.lists[who].list[o], 0)) { // is_in_range ignores range_fudge; no pointer is retained.
                             if (units.lists[who].list[o]->orderlist.length == 1)
                                 goto next;
                             if (units.lists[who].list[o]->get_order()->is_move()) {
@@ -10661,7 +10663,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                                 ty.value = objects.lists[whom].list[target]->y_internal.value ^ 0x63637;
                                 units.lists[who].list[o]->add_move_order(
                                     tx, ty, 1, 0, queue, 0,
-                                    (int)&units.lists[who].list[o], invalid, invalid);
+                                    (int)(intptr_t)&units.lists[who].list[o], invalid, invalid); // add_move_order ignores this recovered facing argument.
                             }
 
                             int tw = whom;
@@ -10694,14 +10696,14 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                                     target, whom, queue, mandatory, 1);
                             } else {
                                 if (units.lists[who].list[o]->is_in_range(
-                                        target, whom, (int)&units.lists[who].list[o], 0))
+                                        target, whom, (int)(intptr_t)&units.lists[who].list[o], 0)) // is_in_range ignores range_fudge; no pointer is retained.
                                     objects.lists[whom].list[target]->get_build()->check_capture(o, who);
                                 Coord tx, ty;
                                 tx.value = objects.lists[whom].list[target]->x_internal.value ^ 0x63637;
                                 ty.value = objects.lists[whom].list[target]->y_internal.value ^ 0x63637;
                                 units.lists[who].list[o]->add_move_order(
                                     tx, ty, 1, 0, queue, 0,
-                                    (int)&units.lists[who].list[o], invalid, invalid);
+                                    (int)(intptr_t)&units.lists[who].list[o], invalid, invalid); // add_move_order ignores this recovered facing argument.
                             }
                         }
                     } else if (!unseen) {
@@ -10712,7 +10714,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                             uy.value = objects.lists[who].list[o]->y_internal.value ^ 0x63637;
                             if (units.lists[who].list[o]->is_in_range(
                                     target, whom, ux, uy,
-                                    (int)&units.lists[who].list[o], 0, 0))
+                                    (int)(intptr_t)&units.lists[who].list[o], 0, 0)) // is_in_range ignores range_fudge; no pointer is retained.
                                 units.lists[who].list[o]->add_cast_order(
                                     -1, -1, invalid, invalid, 0x28c, QUEUE_NEW, 0);
                         } else {
@@ -10722,7 +10724,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                             uy.value = objects.lists[who].list[o]->y_internal.value ^ 0x63637;
                             if (!units.lists[who].list[o]->is_in_range(
                                     target, whom, ux, uy,
-                                    (int)&units.lists[who].list[o], 0, 0))
+                                    (int)(intptr_t)&units.lists[who].list[o], 0, 0)) // is_in_range ignores range_fudge; no pointer is retained.
                                 units.lists[who].list[o]->add_cast_order(
                                     -1, -1, invalid, invalid, 0x28b, QUEUE_NEW, 0);
                         }
@@ -10731,7 +10733,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                     } else {
                         if (objects.lists[whom].list[target]->is_build() &&
                             units.lists[who].list[o]->is_in_range(
-                                target, whom, (int)&units.lists[who].list[o], 0))
+                                target, whom, (int)(intptr_t)&units.lists[who].list[o], 0)) // is_in_range ignores range_fudge; no pointer is retained.
                             objects.lists[whom].list[target]->get_build()->check_capture(o, who);
                         if (units.lists[who].list[o]->is_packing())
                             units.lists[who].list[o]->add_cast_order(
@@ -10741,7 +10743,7 @@ void Group::action_attack(int target, int whom, int mandatory, QueuePos queue, i
                         ty.value = objects.lists[whom].list[target]->y_internal.value ^ 0x63637;
                         units.lists[who].list[o]->add_move_order(
                             tx, ty, 1, 0, QUEUE_LAST, 0,
-                            (int)&units.lists[who].list[o], invalid, invalid);
+                            (int)(intptr_t)&units.lists[who].list[o], invalid, invalid); // add_move_order ignores this recovered facing argument.
                     }
                 }
             }
@@ -10804,7 +10806,7 @@ void Group::distribute_attack(int ox, int whom)
                             Coord x, y;
                             x.value = unit->x_internal.value ^ 0x63637;
                             y.value = unit->y_internal.value ^ 0x63637;
-                            if (!unit->is_in_range(ox, whom, x, y, (int)unit, 0, 0)) {
+                            if (!unit->is_in_range(ox, whom, x, y, (int)(intptr_t)unit, 0, 0)) { // is_in_range ignores range_fudge; no pointer is retained.
                                 a->ox = -1;
                                 a->whom = -1;
                             } else {

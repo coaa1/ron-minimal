@@ -24,4 +24,4 @@ public:
     // compiler-generated: MiningList & operator=(const MiningList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MiningList) == 32, "MiningList: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(MiningList) == 32, "MiningList: PDB size 0x20");

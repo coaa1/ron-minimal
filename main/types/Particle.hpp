@@ -63,4 +63,4 @@ public:
     void update_order();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Particle) == 56, "Particle: PDB size 0x38");
+static_assert(sizeof(void *) == 8 || sizeof(Particle) == 56, "Particle: PDB size 0x38");

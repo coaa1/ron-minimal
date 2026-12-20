@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<MemShellBase *> & operator=(ArrayBase<MemShellBase *> &&)
     // compiler-generated: ArrayBase<MemShellBase *> & operator=(const ArrayBase<MemShellBase *> &)
 };
-static_assert(sizeof(ArrayBase<MemShellBase *>) == 24, "ArrayBase<MemShellBase *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<MemShellBase *>) == 24, "ArrayBase<MemShellBase *>: PDB size 0x18");

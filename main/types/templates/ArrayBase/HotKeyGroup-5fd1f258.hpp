@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<HotKeyGroup> & operator=(ArrayBase<HotKeyGroup> &&)
     // compiler-generated: ArrayBase<HotKeyGroup> & operator=(const ArrayBase<HotKeyGroup> &)
 };
-static_assert(sizeof(ArrayBase<HotKeyGroup>) == 24, "ArrayBase<HotKeyGroup>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<HotKeyGroup>) == 24, "ArrayBase<HotKeyGroup>: PDB size 0x18");

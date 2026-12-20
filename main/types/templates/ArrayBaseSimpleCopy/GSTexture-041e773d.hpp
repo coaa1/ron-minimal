@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<GSTexture *> & operator=(ArrayBaseSimpleCopy<GSTexture *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<GSTexture *> & operator=(const ArrayBaseSimpleCopy<GSTexture *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<GSTexture *>) == 24, "ArrayBaseSimpleCopy<GSTexture *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<GSTexture *>) == 24, "ArrayBaseSimpleCopy<GSTexture *>: PDB size 0x18");

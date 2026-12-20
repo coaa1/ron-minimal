@@ -18,7 +18,7 @@ inline BRTree<int,unsigned long> * Recycler<BRTree<int,unsigned long> >::pop()
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(BRTree<int,unsigned long>) + (__has_trivial_destructor(BRTree<int,unsigned long>) ? 0 : sizeof(unsigned int)))) BRTree<int,unsigned long>[1];
+        node = new (malloc(sizeof(BRTree<int,unsigned long>) + (__has_trivial_destructor(BRTree<int,unsigned long>) ? 0 : sizeof(size_t)))) BRTree<int,unsigned long>[1];
     node->head_node = 0;
     node->current_node = 0;
     node->length = 0;

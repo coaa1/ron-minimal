@@ -18,4 +18,4 @@ public:
     GroupCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(GroupCommand) == 5, "GroupCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(GroupCommand) == 5, "GroupCommand: PDB size 0x5");

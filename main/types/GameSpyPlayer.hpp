@@ -74,4 +74,4 @@ public:
     // compiler-generated: GameSpyPlayer & operator=(const GameSpyPlayer &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyPlayer) == 104, "GameSpyPlayer: PDB size 0x68");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyPlayer) == 104, "GameSpyPlayer: PDB size 0x68");

@@ -4,9 +4,14 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 166 (crt-or-library 68, game 88, template-instantiation 10)
+#include "../basic/arraygrow.hpp"
 #include "topmenu.hpp"
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../types/PrimitiveType.hpp"
+#endif
 #include "../basic/str.hpp"
 #include "../basic/stringtable.hpp"
 #include "game.hpp"
@@ -113,7 +118,7 @@ inline int ObjectArray<TopMenuAnimationLayer>::increase_to_size(int new_size)
 {
     int need = new_size - size;
     if (need >= 1)
-        ObjectArray<TopMenuAnimationLayer>::increase_size(need > (increment < 0 ? size : increment) ? need : (increment < 0 ? size : increment));
+        ObjectArray<TopMenuAnimationLayer>::increase_size(need > grow_step(*this) ? need : grow_step(*this));
     return 0;
 }
 
@@ -1826,7 +1831,8 @@ GameIndex TopMenu::check_result(const String &selected)
         http.get_file(int_str_array->list[0x21728 / 20],
                       int_str_array->list[0x2173c / 20], 0);
         MOTD motd;
-        motd.exec(int_str_array->list[0x2173c / 20], reinterpret_cast<int>(&http));
+        // MOTD::exec ignores its flags argument; this recovered value is never used as a pointer.
+        motd.exec(int_str_array->list[0x2173c / 20], (int)(intptr_t)&http);
     } else if (selected == static_cast<const String &>(int_str_array->list[0x1e4d8 / 20])) {
         Popup popup;
         popup.init(0);
@@ -2704,12 +2710,22 @@ void TopMenu::draw_logo()
     the_card.gs_card->set_texture(3, &logo_tex0[0]);
     the_card.gs_card->set_texture(1, &logo_normalmap[0]);
     the_card.gs_card->set_texture(2, &logo_normalmap[0]);
+#if defined(_WIN64)
+    the_card.gs_card->set_prim_type(PRIMITIVE_TRIANGLE);
+    the_card.gs_card->set_index_buffer(logo_ibuf[0].gs_indexbuffer);
+#else
     reinterpret_cast<void (__thiscall *)(GSGraphicCard *, int)>((*reinterpret_cast<void ***>(the_card.gs_card))[11])(the_card.gs_card, 2);
     reinterpret_cast<void (__thiscall *)(GSGraphicCard *, GSIndexBuffer *)>((*reinterpret_cast<void ***>(the_card.gs_card))[24])(the_card.gs_card, logo_ibuf[0].gs_indexbuffer);
+#endif
     the_card.gs_card->set_vert_stream(logo_stream[0].gs_stream);
+#if defined(_WIN64)
+    the_card.gs_card->add_tl_prim();
+    the_card.gs_card->flush();
+#else
     reinterpret_cast<void (__thiscall *)(GSGraphicCard *)>(
         (*reinterpret_cast<void ***>(the_card.gs_card))[31])(the_card.gs_card);
     reinterpret_cast<void (__thiscall *)(GSGraphicCard *)>((*reinterpret_cast<void ***>(the_card.gs_card))[6])(the_card.gs_card);
+#endif
     the_card.gs_card->set_texture(2, 0);
 }
 
@@ -2927,7 +2943,7 @@ String TopMenuSelection::exec(const String &menu, Window *relative)
     XMLElement element;
 
     if (quit != 0)
-        return String(*(String *)((char *)int_str_array->list + 0x57e4));
+        return String(int_str_array->list[1125]);
 
     GraphicWinXML::close();
     MiscAccess::top_menu->show_copyright = (unsigned int)(MiscAccess::top_menu->show_motd == 0);
@@ -2936,16 +2952,17 @@ String TopMenuSelection::exec(const String &menu, Window *relative)
     {
         String filename = GetTopMenuXMLFile();
         XMLElement temp = xml.init(filename, EMPTY_STRING);
-        element = xml.get_element(*(String *)((char *)int_str_array->list + 0x21494), 0, 0);
+        element = xml.get_element(int_str_array->list[6817], 0, 0);
     }
     element = element.get_element(menu, 0, 0);
 
     if (init(&element, 0, 0, 0, relative) != 0) {
-        msg = *(String *)((char *)loc_str_array_orig.list + 0x11814);
+        msg = loc_str_array_orig.list[3585];
         msg += menu;
         if (!ignore_always) {
             String source(L"topmenu.cpp");
-            int report_result = error.report((int)&source, msg, 0, source, &ignore_always, 3);
+            // Error::report ignores its first argument; truncating this recovered value is harmless.
+            int report_result = error.report((int)(intptr_t)&source, msg, 0, source, &ignore_always, 3);
             if (report_result)
                 __debugbreak();
         }
@@ -2967,7 +2984,7 @@ String TopMenuSelection::exec(const String &menu, Window *relative)
     }
 
     {
-        XMLElement temp = xml.get_element(*(String *)((char *)int_str_array->list + 0x214bc), 0, 0);
+        XMLElement temp = xml.get_element(int_str_array->list[6819], 0, 0);
         element = temp;
     }
 
@@ -3046,7 +3063,7 @@ String TopMenuSelection::exec(const String &menu, Window *relative)
     visible = 1;
     Window::show(2);
 
-    if (menu == *(String *)((char *)int_str_array->list + 0x1a1e4)) {
+    if (menu == int_str_array->list[5349]) {
         GameAccess::game.load_steam_net_lib();
         validate_online_status();
     }
@@ -3056,7 +3073,7 @@ String TopMenuSelection::exec(const String &menu, Window *relative)
     // gc76 (20 Nov): orig 0x0059e1b0..0059e1de disables the Workshop button by name (list+0x24b80 = list[7520]) when
     // not connected OR mod status is disabled (byte 0x00ed68e5 = TheModManager.m_disableModStatus, +0x185);
     // EMPTY_STRING disabled the first button (Scenario Editor) instead
-    if (menu == *(String *)((char *)loc_str_array_orig.list + 0x137cc) &&
+    if (menu == loc_str_array_orig.list[3991] &&
         (!steam->is_connected_to_online_service() || TheModManager.isModStatusDisabled())) {
         Button *mod_button = find_button(int_str_array->list[7520], -1, 0);
         if (mod_button != 0)
@@ -3429,13 +3446,20 @@ int TopMenuSelection::on_button_redraw(Button *button, int)
     texture = find_tex(int_str_array->list[5108], -1, 0);
     if (texture != 0) {
         local_tex = *texture;
+#if defined(_WIN64)
+        // tile_horiz uses the global manager; the recovered x86 receiver is ignored.
+        IFaceRenderManager *renderer = &iface_render_manager;
+#else
         IFaceRenderManager *renderer =
             static_cast<IFaceRenderManager *>(static_cast<void *>(this));
+#endif
         if (down) {
+#if !defined(_WIN64)
             unsigned int packed = (unsigned short)local_tex.rect.top |
                 ((unsigned int)(unsigned short)local_tex.rect.bottom << 16);
             renderer = reinterpret_cast<IFaceRenderManager *>(
                 (unsigned int)(unsigned short)local_tex.rect.bottom - packed);
+#endif
             int shift = (short)(local_tex.rect.bottom - local_tex.rect.top) + 1;
             local_tex.rect.top += shift;
             local_tex.rect.bottom += shift;

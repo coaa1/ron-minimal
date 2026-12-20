@@ -38,7 +38,7 @@ class __single_inheritance String;
 // <no PDB type>   // FUNCTION: riseofnations 0x00458a7b 11
 // void __thiscall LoadingWin::~LoadingWin(void)  // FUNCTION: riseofnations 0x00458a90 192
 void __cdecl error_callback(int starting);  // FUNCTION: riseofnations 0x00595750 42
-int __cdecl error_handler(unsigned int size);  // FUNCTION: riseofnations 0x00595780 9
+int __cdecl error_handler(size_t size);  // FUNCTION: riseofnations 0x00595780 9
 void __cdecl xml_error_callback(const String *filename);  // FUNCTION: riseofnations 0x00595790 246
 // int __cdecl Main::init(void)  // FUNCTION: riseofnations 0x00595890 225
 // void __cdecl Main::cleanup(void)  // FUNCTION: riseofnations 0x00595980 132

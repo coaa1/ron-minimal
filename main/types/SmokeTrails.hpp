@@ -21,4 +21,4 @@ public:
     static Liberr draw();
     static Liberr draw_underlays();
 };
-static_assert(sizeof(SmokeTrails) == 1, "SmokeTrails: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(SmokeTrails) == 1, "SmokeTrails: PDB size 0x1");

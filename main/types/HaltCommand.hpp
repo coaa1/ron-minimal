@@ -10,4 +10,4 @@ struct HaltCommand : public Command {
 public:
     HaltCommand();
 };
-static_assert(sizeof(HaltCommand) == 1, "HaltCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(HaltCommand) == 1, "HaltCommand: PDB size 0x1");

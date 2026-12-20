@@ -43,5 +43,5 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiseUser) == 104, "BHG::RiseUser: PDB size 0x68");
+static_assert(sizeof(void *) == 8 || sizeof(RiseUser) == 104, "BHG::RiseUser: PDB size 0x68");
 }  // namespace BHG

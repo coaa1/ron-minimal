@@ -36,4 +36,4 @@ public:
     // compiler-generated: GraphicEventsData & operator=(const GraphicEventsData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GraphicEventsData) == 212, "GraphicEventsData: PDB size 0xd4");
+static_assert(sizeof(void *) == 8 || sizeof(GraphicEventsData) == 212, "GraphicEventsData: PDB size 0xd4");

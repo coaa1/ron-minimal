@@ -10,4 +10,4 @@ struct CheatAISpeedNormalCommand : public Command {
 public:
     CheatAISpeedNormalCommand();
 };
-static_assert(sizeof(CheatAISpeedNormalCommand) == 1, "CheatAISpeedNormalCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(CheatAISpeedNormalCommand) == 1, "CheatAISpeedNormalCommand: PDB size 0x1");

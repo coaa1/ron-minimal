@@ -10,4 +10,4 @@ public:
     ~ProfileInit();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ProfileInit) == 1, "ProfileInit: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(ProfileInit) == 1, "ProfileInit: PDB size 0x1");

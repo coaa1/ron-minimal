@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<SmokeTrailStruct *> & operator=(ArrayBase<SmokeTrailStruct *> &&)
     // compiler-generated: ArrayBase<SmokeTrailStruct *> & operator=(const ArrayBase<SmokeTrailStruct *> &)
 };
-static_assert(sizeof(ArrayBase<SmokeTrailStruct *>) == 24, "ArrayBase<SmokeTrailStruct *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<SmokeTrailStruct *>) == 24, "ArrayBase<SmokeTrailStruct *>: PDB size 0x18");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<AmbienceStruct> & operator=(ArrayBase<AmbienceStruct> &&)
     // compiler-generated: ArrayBase<AmbienceStruct> & operator=(const ArrayBase<AmbienceStruct> &)
 };
-static_assert(sizeof(ArrayBase<AmbienceStruct>) == 24, "ArrayBase<AmbienceStruct>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<AmbienceStruct>) == 24, "ArrayBase<AmbienceStruct>: PDB size 0x18");

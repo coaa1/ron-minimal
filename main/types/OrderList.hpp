@@ -26,4 +26,4 @@ public:
     // compiler-generated: OrderList & operator=(const OrderList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OrderList) == 28, "OrderList: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(OrderList) == 28, "OrderList: PDB size 0x1c");

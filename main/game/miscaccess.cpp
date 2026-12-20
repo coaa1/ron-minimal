@@ -2052,7 +2052,8 @@ MessageWin::~MessageWin()
 // STATUS: unowned
 MessageWinEntry * PtrLinkList<MessageWinEntry, int>::get_new_data(int)
 {
-    void *data = malloc(0x88);
+    // One array element plus MSVC's native-size element-count cookie.
+    void *data = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
     if (data != 0) {
         return new (data) MessageWinEntry[1];
     }
@@ -2063,7 +2064,8 @@ MessageWinEntry * PtrLinkList<MessageWinEntry, int>::get_new_data(int)
 // AT: 0x00438860 shape body (rep body); rep ?get_new_data@?$PtrLinkList@UMessageWinEntry@@H@@UAEPAUMessageWinEntry@@H@Z; class MessageWinList; belongs: main/game/miscaccess.cpp
 MessageWinEntry * MessageWinList::get_new_data(int)
 {
-    void *data = malloc(0x88);
+    // One array element plus MSVC's native-size element-count cookie.
+    void *data = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
     if (data != 0) {
         return new (data) MessageWinEntry[1];
     }
@@ -2127,8 +2129,12 @@ void LinkListBase<MessageWinEntry *,int,LLNode<MessageWinEntry *,int>>::clear()
         while (node != head_node) {
             tail->prev = node->prev;
             if (pool.length >= pool.size)
+#if defined(_WIN64)
+                pool.increase_size(static_cast<signed char>(pool.increment));
+#else
                 reinterpret_cast<Stack<LLNode<MessageWinEntry *,int> *> *>(pool.length)
                     ->increase_size(static_cast<signed char>(pool.increment));
+#endif
             pool.list[pool.length] = node;
             ++pool.length;
             node = tail->prev;
@@ -2137,15 +2143,23 @@ void LinkListBase<MessageWinEntry *,int,LLNode<MessageWinEntry *,int>>::clear()
         node = head_node;
         if (node != tail) {
             if (pool.length >= pool.size)
+#if defined(_WIN64)
+                pool.increase_size(static_cast<signed char>(pool.increment));
+#else
                 reinterpret_cast<Stack<LLNode<MessageWinEntry *,int> *> *>(pool.length)
                     ->increase_size(static_cast<signed char>(pool.increment));
+#endif
             pool.list[pool.length] = node;
             ++pool.length;
         }
 
         if (pool.length >= pool.size)
+#if defined(_WIN64)
+            pool.increase_size(static_cast<signed char>(pool.increment));
+#else
             reinterpret_cast<Stack<LLNode<MessageWinEntry *,int> *> *>(pool.length)
                 ->increase_size(static_cast<signed char>(pool.increment));
+#endif
         pool.list[pool.length] = tail;
         ++pool.length;
 
@@ -2730,7 +2744,7 @@ int NamedArray<IFaceTex>::increase_size(int amount)
 
     if (new_list) {
         for (unsigned int i = 0; i < count; ++i)
-            memset(&new_list[i].rect + 1, 0, sizeof(int));
+            new_list[i].t = 0;
     }
 
     String *new_namelist = new String[size + amount];
@@ -2915,10 +2929,9 @@ int NamedArray<IFaceStretchSprite>::increase_size(int amount)
         IFaceStretchSprite *p = new_list;
         if (count) {
             do {
-                unsigned int *tex = reinterpret_cast<unsigned int *>(p->texs);
-                tex[3] = 0;
-                tex[7] = 0;
-                tex[11] = 0;
+                p->texs[0].t = 0;
+                p->texs[1].t = 0;
+                p->texs[2].t = 0;
                 ++p;
             } while (--count);
         }

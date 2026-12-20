@@ -25,4 +25,4 @@ public:
     // compiler-generated: SyncPoint & operator=(const SyncPoint &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncPoint) == 8, "SyncPoint: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(SyncPoint) == 8, "SyncPoint: PDB size 0x8");

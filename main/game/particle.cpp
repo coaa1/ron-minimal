@@ -1055,7 +1055,7 @@ Liberr Particle::init_class()
             }
         } else {
             // One-element array ownership pairs with delete[] in close_class.
-            void *allocation = malloc(sizeof(Texture) + sizeof(unsigned int));
+            void *allocation = malloc(sizeof(Texture) + sizeof(size_t));
             if (allocation)
                 texture = new (allocation) Texture[1];
             texture->init(msg, PF_32, MEM_HARDWARE, 0, 1, 0);

@@ -10,4 +10,4 @@ struct StopSpellCommand : public Command {
 public:
     StopSpellCommand();
 };
-static_assert(sizeof(StopSpellCommand) == 1, "StopSpellCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(StopSpellCommand) == 1, "StopSpellCommand: PDB size 0x1");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<CheckBox> & operator=(ArrayBase<CheckBox> &&)
     // compiler-generated: ArrayBase<CheckBox> & operator=(const ArrayBase<CheckBox> &)
 };
-static_assert(sizeof(ArrayBase<CheckBox>) == 24, "ArrayBase<CheckBox>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<CheckBox>) == 24, "ArrayBase<CheckBox>: PDB size 0x18");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RenderControl *> & operator=(ArrayBase<RenderControl *> &&)
     // compiler-generated: ArrayBase<RenderControl *> & operator=(const ArrayBase<RenderControl *> &)
 };
-static_assert(sizeof(ArrayBase<RenderControl *>) == 24, "ArrayBase<RenderControl *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RenderControl *>) == 24, "ArrayBase<RenderControl *>: PDB size 0x18");

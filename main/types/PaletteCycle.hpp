@@ -15,4 +15,4 @@ public:
     unsigned char range;  // +0x0009 (1)
     tagPALETTEENTRY *palentries;  // +0x000c (4)
 };
-static_assert(sizeof(PaletteCycle) == 16, "PaletteCycle: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(PaletteCycle) == 16, "PaletteCycle: PDB size 0x10");

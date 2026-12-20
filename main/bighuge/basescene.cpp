@@ -4,7 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -O2 -Ob2 -Oy- -GL -DQLOC -DQLOC_PROD -DWIN32 -DNDebug -D_LIB -D_PARAMWIN -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue
 // FUNCTIONS: 11 (game 10, template-instantiation 1)
-void __cdecl operator delete(void *, unsigned int) noexcept;
+void __cdecl operator delete(void *, size_t) noexcept;
 #include "basescene.hpp"
 #include "../types/GraphSys.hpp"
 #include "../types/GraphicCard.hpp"
@@ -174,7 +174,7 @@ void BaseScene::init()
         head_object = 0;
     }
     // Keep the one-element array and its MSVC array-count cookie.
-    head_object = new (malloc(sizeof(HierObj) + sizeof(unsigned int))) HierObj[1];
+    head_object = new (malloc(sizeof(HierObj) + sizeof(size_t))) HierObj[1];
     render_fps_pos = 0;
     memset(render_fps_timing, 0, sizeof(render_fps_timing));
     render_fps_timing_accum = 0;

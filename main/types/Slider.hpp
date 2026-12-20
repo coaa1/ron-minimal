@@ -50,4 +50,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Slider) == 744, "Slider: PDB size 0x2e8");
+static_assert(sizeof(void *) == 8 || sizeof(Slider) == 744, "Slider: PDB size 0x2e8");

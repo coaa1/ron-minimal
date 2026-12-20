@@ -6,6 +6,7 @@
 // FUNCTIONS: 60 (game 55, template-instantiation 5)
 #include "scene.hpp"
 #include <string.h>
+#include <stdint.h>
 #include "../types/GraphicCard.hpp"
 #include "../types/GSGraphicCard.hpp"
 #include "../types/Window.hpp"
@@ -674,11 +675,16 @@ __forceinline int DeathObjOut::get_scary_anim_done() const { return anim_done; }
 
 static __forceinline int scene_cliff_debug_value(const Cliffs &cliffs, int index)
 {
+#if defined(_WIN64)
+    // index is CoordInfo::cliff_group_index, as in CliffsOut::get_mining_size.
+    return cliffs.cliff_group_sizes.list[index];
+#else
     // Header gap: the recovered debug table at +0x10 has no matching declared member.
     const unsigned int kCliffDebugTableOffset = 0x10;
     const int *table = *reinterpret_cast<int *const *>(
         reinterpret_cast<const char *>(&cliffs) + kCliffDebugTableOffset);
     return table[index];
+#endif
 }
 
 
@@ -850,13 +856,22 @@ int ArrayBaseSimpleCopy<RequiredResource>::increase_size(int amount)
         amount = size ? size : 4;
 
     unsigned int count = size + amount;
+#if defined(_WIN64)
+    // Let the compiler provide the native array cookie and allocation size.
+    RequiredResource *new_list = new RequiredResource[count];
+#else
     unsigned int bytes = count > (0xffffffffu - 4) / sizeof(RequiredResource)
-        ? 0xffffffffu : count * sizeof(RequiredResource) + 4;
+        ? 0xffffffffu : count * sizeof(RequiredResource) + sizeof(size_t);
     RequiredResource *new_list = new (malloc(bytes)) RequiredResource[count];
+#endif
     size += amount;
     if (list && length) {
         memcpy(new_list, list, length * sizeof(RequiredResource));
+#if defined(_WIN64)
+        delete[] list;
+#else
         list->__vecDelDtor((unsigned int)list);
+#endif
     }
     list = new_list;
     if (flags & 0x80)
@@ -3137,7 +3152,8 @@ void Scene::draw_game_stats()
         const_cast<Syllable &>(::syllable).say(
             seed_name,
             GameAccessConst::gamec.info.seed,
-            (int)&GameAccessConst::gamec.syllable);
+            // Syllable::say ignores bits; no pointer is recovered from this value.
+            (int)(intptr_t)&GameAccessConst::gamec.syllable);
 
         int game_frames_to_render_frames =
             GameAccessConst::gamec.game_frames_to_render_frames;
@@ -3252,11 +3268,14 @@ void Scene::draw_game_stats()
 // FUNCLET: 0x00a9eeaa 8 __unwindfunclet$?set_status_message@Scene@@QAEXVString@@HM@Z$0
 void Scene::set_status_message(String message, int show_percent, float percent)
 {
+#if !defined(_WIN64)
     // The recovered entry takes percent in XMM3, rather than on the stack.
     // Preserve this ABI bridge until the call sites and declaration can change together.
     float *state = reinterpret_cast<float *>((reinterpret_cast<unsigned int>(_AddressOfReturnAddress()) - 560u) & ~15u);
     _fxsave(state);
     percent = state[52];
+#endif
+    // The x64 ABI delivers percent through the declared float parameter.
 
     Scene *status_scene = &MiscAccess::scene;
     status_scene->status_message = message;
@@ -3381,8 +3400,12 @@ void Scene::init_render_states()
     int count = 50;
     RenderState *s;
     do {
-        void *block = malloc(sizeof(RenderState) + sizeof(unsigned int));
+#if defined(_WIN64)
+        s = new RenderState[1];
+#else
+        void *block = malloc(sizeof(RenderState) + sizeof(size_t));
         s = block ? new (block) RenderState[1] : 0;
+#endif
         s->init();
         if (render_states.length >= render_states.size)
             render_states.increase_size(render_states.increment);
@@ -5845,12 +5868,22 @@ void Scene::clear_all()
 // STATUS: unowned
 void Scene::close()
 {
+#if defined(_WIN64)
+    // Native array deletion handles the pointer-sized count cookie.
+    delete[] capture_buffer;
+    capture_buffer = 0;
+    if (head_object != 0) {
+        head_object->close();
+        delete[] head_object;
+        head_object = 0;
+    }
+#else
     // Preserve the recovered array-cookie check and vector-deletion flags.
     Buffer *capture = capture_buffer;
     if (capture != 0) {
-        if (((int *)capture)[-1] == 0) {
-            if (&((int *)capture)[-1] != 0) {
-                free(&((int *)capture)[-1]);
+        if (((intptr_t *)capture)[-1] == 0) {
+            if (&((intptr_t *)capture)[-1] != 0) {
+                free(&((intptr_t *)capture)[-1]);
             }
         } else {
             capture->__vecDelDtor(7);
@@ -5862,9 +5895,9 @@ void Scene::close()
         head_object->close();
         released_object = head_object;
         if (released_object != 0) {
-            if (((int *)released_object)[-1] == 0) {
-                if (&((int *)released_object)[-1] != 0) {
-                    free(&((int *)released_object)[-1]);
+            if (((intptr_t *)released_object)[-1] == 0) {
+                if (&((intptr_t *)released_object)[-1] != 0) {
+                    free(&((intptr_t *)released_object)[-1]);
                 }
             } else {
                 released_object->__vecDelDtor(7);
@@ -5872,6 +5905,7 @@ void Scene::close()
         }
         head_object = 0;
     }
+#endif
     // close_render_states uses only global render state (LTCG discards this).
     close_render_states();
     clear_all();
@@ -5944,25 +5978,26 @@ int Scene::init()
     int value;
     // Reuse raw storage and close each pair of Strings in the original order.
     Prefs *prefs = (Prefs *)_alloca(sizeof(Prefs));
-    new (prefs) Prefs(prefs2_file, prefs2_key, (int)this);
+    // Prefs ignores format; these legacy pointer values are never dereferenced.
+    new (prefs) Prefs(prefs2_file, prefs2_key, (int)(intptr_t)this);
     value = prefs->get(int_str_array->list[ISTR_TESTDELAYRENDERAMIN], 0, 1, 0);
     prefs->prefs_name.close();
     prefs->prefs_file.close();
     scene.test_delay_render_a_min = value;
 
-    new (prefs) Prefs(prefs2_file, prefs2_key, (int)&prefs->prefs_file);
+    new (prefs) Prefs(prefs2_file, prefs2_key, (int)(intptr_t)&prefs->prefs_file);
     value = prefs->get(int_str_array->list[ISTR_TESTDELAYRENDERBMIN], 0, 1, 0);
     prefs->prefs_name.close();
     prefs->prefs_file.close();
     scene.test_delay_render_b_min = value;
 
-    new (prefs) Prefs(prefs2_file, prefs2_key, (int)&prefs->prefs_file);
+    new (prefs) Prefs(prefs2_file, prefs2_key, (int)(intptr_t)&prefs->prefs_file);
     value = prefs->get(int_str_array->list[ISTR_TESTDELAYRENDERAMAX], 0, 1, 0);
     prefs->prefs_name.close();
     prefs->prefs_file.close();
     scene.test_delay_render_a_max = value;
 
-    new (prefs) Prefs(prefs2_file, prefs2_key, (int)&prefs->prefs_file);
+    new (prefs) Prefs(prefs2_file, prefs2_key, (int)(intptr_t)&prefs->prefs_file);
     value = prefs->get(int_str_array->list[ISTR_TESTDELAYRENDERBMAX], 0, 1, 0);
     prefs->prefs_name.close();
     prefs->prefs_file.close();

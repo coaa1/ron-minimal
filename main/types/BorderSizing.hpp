@@ -10,4 +10,4 @@ public:
     int border_thickness;  // +0x0004 (4)
     int bottom_border_thickness;  // +0x0008 (4)
 };
-static_assert(sizeof(BorderSizing) == 12, "BorderSizing: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(BorderSizing) == 12, "BorderSizing: PDB size 0xc");

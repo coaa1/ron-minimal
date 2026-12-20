@@ -26,4 +26,4 @@ public:
     ~CCallback();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallback<Steam,P2PSessionConnectFail_t,0>) == 24, "CCallback<Steam,P2PSessionConnectFail_t,0>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(CCallback<Steam,P2PSessionConnectFail_t,0>) == 24, "CCallback<Steam,P2PSessionConnectFail_t,0>: PDB size 0x18");

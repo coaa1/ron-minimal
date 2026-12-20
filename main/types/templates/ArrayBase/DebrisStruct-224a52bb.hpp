@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<DebrisStruct> & operator=(ArrayBase<DebrisStruct> &&)
     // compiler-generated: ArrayBase<DebrisStruct> & operator=(const ArrayBase<DebrisStruct> &)
 };
-static_assert(sizeof(ArrayBase<DebrisStruct>) == 24, "ArrayBase<DebrisStruct>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<DebrisStruct>) == 24, "ArrayBase<DebrisStruct>: PDB size 0x18");

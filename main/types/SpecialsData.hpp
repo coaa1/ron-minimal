@@ -24,4 +24,4 @@ public:
     // compiler-generated: SpecialsData & operator=(const SpecialsData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SpecialsData) == 224, "SpecialsData: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(SpecialsData) == 224, "SpecialsData: PDB size 0xe0");

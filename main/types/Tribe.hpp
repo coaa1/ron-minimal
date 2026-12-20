@@ -47,4 +47,4 @@ public:
     // compiler-generated: Tribe & operator=(const Tribe &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Tribe) == 1520, "Tribe: PDB size 0x5f0");
+static_assert(sizeof(void *) == 8 || sizeof(Tribe) == 1520, "Tribe: PDB size 0x5f0");

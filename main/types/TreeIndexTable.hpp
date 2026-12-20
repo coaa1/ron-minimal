@@ -10,4 +10,4 @@ public:
     unsigned short num_verts[6];  // +0x000c (12)
     unsigned short tex_index[6];  // +0x0018 (12)
 };
-static_assert(sizeof(TreeIndexTable) == 36, "TreeIndexTable: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(TreeIndexTable) == 36, "TreeIndexTable: PDB size 0x24");

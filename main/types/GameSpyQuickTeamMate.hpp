@@ -19,4 +19,4 @@ public:
     // compiler-generated: GameSpyQuickTeamMate & operator=(const GameSpyQuickTeamMate &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyQuickTeamMate) == 32, "GameSpyQuickTeamMate: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyQuickTeamMate) == 32, "GameSpyQuickTeamMate: PDB size 0x20");

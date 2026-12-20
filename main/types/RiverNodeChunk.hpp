@@ -13,4 +13,4 @@ public:
     // compiler-generated: RiverNodeChunk & operator=(RiverNodeChunk &&)
     // compiler-generated: RiverNodeChunk & operator=(const RiverNodeChunk &)
 };
-static_assert(sizeof(RiverNodeChunk) == 8, "RiverNodeChunk: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(RiverNodeChunk) == 8, "RiverNodeChunk: PDB size 0x8");

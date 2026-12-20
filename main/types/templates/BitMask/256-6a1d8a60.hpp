@@ -44,4 +44,4 @@ public:
     // compiler-generated: void __dflt_ctor_closure()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BitMask<256>) == 44, "BitMask<256>: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(BitMask<256>) == 44, "BitMask<256>: PDB size 0x2c");

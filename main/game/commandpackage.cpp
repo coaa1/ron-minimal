@@ -161,6 +161,7 @@
 #include "gameaccess.hpp"
 #include "soundglobal.hpp"
 #include <cstring>
+#include <stdint.h>
 #include <string.h>
 #include "../types/SyncDefine.hpp"
 #include "../types/QueuePos.hpp"
@@ -296,6 +297,7 @@ enum {
     ISTR_PROCESS_CHEAT_AI_SPEED_NORMAL = 691,
     ISTR_PROCESS_CHEAT_AI_TOGGLE = 692,
     ISTR_PROCESS_CHEAT_INCREASE_BUCKETS = 693,
+    ISTR_PROCESS_CHEAT_ZERO_BUCKETS = 694,
     ISTR_PROCESS_CHEAT_INIT_UNIT = 695,
     ISTR_PROCESS_CHEAT_VIEW_ALL = 696,
     ISTR_PROCESS_CONSOLE_CMD = 697,
@@ -2095,11 +2097,18 @@ int CommandPackage::process_rename_city(RenameCityCommand *command)
     const char *file = command_source_file();
     SyncLogger::s_pSingleton->logToMemory(file, 0, cCommandManagerSync, L"", command->who, command->o, command->name);
     Object *object = objects.lists[who].list[o];
+#if defined(_WIN64)
+    // HotKeyGroups::find_group ignores its recovered glom argument.
+    int argument = 0;
+#else
     int argument = reinterpret_cast<int>(object);
+#endif
     if (object->flags & 0x20)
     {
         String &name = ::cities.lists[who].list[object->get_build()->city]->name;
+#if !defined(_WIN64)
         argument = reinterpret_cast<int>(&name);
+#endif
         name = command->name;
     }
     int group = ::hotkey_groups.find_group(o, who, argument);
@@ -2135,7 +2144,7 @@ int CommandPackage::process_leader_options(LeaderOptionsCommand *command)
 {
     const char *file = command_source_file();
 SyncLogger::get()->logToMemory<int &, int &, int &, int &>(
-        file, 0x943, (SyncTags)(int)command,
+        file, 0x943, (SyncTags)(int)(intptr_t)command /* tag ignored by local specialization */,
         L"process_leader_options who: %d peasants: %d peasants_wait: %d buildings: %d",
         command->leader_option.who, command->leader_option.peasants,
         command->leader_option.peasants_wait, command->leader_option.buildings);
@@ -2333,7 +2342,7 @@ int CommandPackage::process_cheat_view_all(CheatViewAllCommand *cmd)
 int CommandPackage::process_cheat_init_unit(CheatInitUnitCommand *cmd)
 {
     const char *file = command_source_file();
-    SyncLogger::get()->logToMemory(file, 0x91d, (SyncTags)(int)&cmd->x,
+    SyncLogger::get()->logToMemory(file, 0x91d, (SyncTags)(int)(intptr_t)&cmd->x /* tag ignored by local specialization */,
         L"process_cheat_init_unit who: %d t: %d, x: %d y: %d",
         cmd->who, cmd->t, cmd->x, cmd->y);
     int detail = game_log.current_detail;
@@ -2371,7 +2380,7 @@ int CommandPackage::process_cheat_zero_buckets(CheatZeroBucketsCommand *command)
     GameLogType type = game_log.current_type;
     game_log.current_type = GLOG_COMMANDMANAGER;
     game_log.current_detail = 1;
-    game_log.say(*(String *)((char *)int_str_array->list + 0x3638), EMPTY_STRING, 0, 0, 0, 0, 0, 0, 0, 0);
+    game_log.say(int_str_array->list[ISTR_PROCESS_CHEAT_ZERO_BUCKETS], EMPTY_STRING, 0, 0, 0, 0, 0, 0, 0, 0);
     if (-1 < detail)
         game_log.current_detail = detail;
     game_log.current_type = type;
@@ -3044,7 +3053,7 @@ int CommandPackage::process_speed_set(SpeedSetCommand *command)
 
     int &speed = command->speed;
     SyncLogger::get()->logToMemory<int &, int &>(
-        file, 0x788, (SyncTags)(int)file,
+        file, 0x788, (SyncTags)(int)(intptr_t)file /* tag ignored by local specialization */,
         L"process_speed_set speed: %d game.frame: %d", speed, game.frame);
 
     int detail = game_log.current_detail;
@@ -3071,7 +3080,12 @@ int CommandPackage::process_speed_set(SpeedSetCommand *command)
             Coord coord;
         } x = { -1 }, y = { -1 };
 
+#if defined(_WIN64)
+        // MessageWin::add_message ignores delta_time and doober.
+        int unused = 0;
+#else
         int unused = (int)&msg;
+#endif
         MiscAccess::message_win.add_message(
             msg, x.coord, y.coord, 0, RED, -1, unused, 0, 0, unused);
         ((const SoundGlobal *)&::sound_global)->play(S_GAME_SPEED_CHANGE);
@@ -3454,7 +3468,7 @@ int CommandPackage::process_reject(RejectCommand *command)
     int *who = &command->who;
     int *whom = &command->whom;
     SyncLogger::s_pSingleton->logToMemory<int &, int &, int &>(
-        file, 0x71b, (SyncTags)(int)who,
+        file, 0x71b, (SyncTags)(int)(intptr_t)who /* tag ignored by local specialization */,
         L"process_reject who: %d whom: %d game.frame: %d",
         *who, *whom, GameAccess::game.frame);
 
@@ -4228,7 +4242,7 @@ int CommandPackage::process_garrison(GarrisonCommand *command)
 {
     const char *file = command_source_file();
     SyncLogger::s_pSingleton->logToMemory<int &, int &, int &, int &>(
-        file, 1490, (SyncTags)(int)file,
+        file, 1490, (SyncTags)(int)(intptr_t)file /* tag ignored by local specialization */,
         L"process_garrison ox: %d whom: %d queued: %d game.frame: %d",
         command->ox, command->whom, (int &)command->queued, GameAccess::game.frame);
 
@@ -4384,7 +4398,7 @@ int CommandPackage::process_repair(RepairCommand *command)
 {
     const char *file = command_source_file();
     SyncLogger::s_pSingleton->logToMemory<int &, int &, int &, int &>(
-        file, 1401, (SyncTags)(int)file,
+        file, 1401, (SyncTags)(int)(intptr_t)file /* tag ignored by local specialization */,
         L"process_repair ox: %d whom: %d queued: %d game.frame: %d",
         command->ox, command->whom, (int &)command->queued, GameAccess::game.frame);
 
@@ -4861,7 +4875,7 @@ int CommandPackage::process_siege_attack(SiegeAttackCommand *command)
         file = "commandpackage.cpp";
 
     SyncLogger::s_pSingleton->logToMemory<int &, int &, int &, int &>(
-        file, 1222, (SyncTags)(int)file,
+        file, 1222, (SyncTags)(int)(intptr_t)file /* tag ignored by local specialization */,
         L"process_siege_attack ox: %d whom: %d queued: %d game.frame: %d",
         command->ox, command->whom, (int &)command->queued, GameAccess::game.frame);
 
@@ -4933,7 +4947,7 @@ QueuePos *queued = &command->queued;
     int *form = &command->form;
 
     SyncLogger::get()->logToMemory<int &, int &, int &, int &>(
-        file, 0x49e, (SyncTags)(int)file,
+        file, 0x49e, (SyncTags)(int)(intptr_t)file /* tag ignored by local specialization */,
         L"process_form form: %d rotate: %d queued: %d game.frame: %d",
         *form, *rotate, (int &)*queued, GameAccess::game.frame);
 
@@ -4976,7 +4990,7 @@ QueuePos *queued = &command->queued;
 int CommandPackage::process_stance(StanceCommand *cmd)
 {
     const char *file = command_source_file();
-    SyncLogger::get()->logToMemory<int &, int &>(file, 0x490, (SyncTags)(int)file, L"process_stance stance: %d game.frame: %d", cmd->stance, GameAccess::game.frame);
+    SyncLogger::get()->logToMemory<int &, int &>(file, 0x490, (SyncTags)(int)(intptr_t)file /* tag ignored by local specialization */, L"process_stance stance: %d game.frame: %d", cmd->stance, GameAccess::game.frame);
     int detail = game_log.current_detail;
     GameLogType type = game_log.current_type;
     game_log.current_type = GLOG_COMMANDMANAGER;
@@ -5233,16 +5247,30 @@ int CommandPackage::process(Command *command)
             MiscAccess::options.rebuild = 1;
         return process_launch_patrol((LaunchPatrolCommand *)command);
     case 12: {
+#if defined(_WIN64)
+        // The handler ignores its command argument; compare player IDs as integers.
+        if (play == MiscAccess::console.play)
+            MiscAccess::options.rebuild = 1;
+        return process_halt((HaltCommand *)command);
+#else
         HaltCommand *target = (HaltCommand *)play;
         if (target == (HaltCommand *)MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_halt(target);
+#endif
     }
     case 13: {
+#if defined(_WIN64)
+        // The handler ignores its command argument; compare player IDs as integers.
+        if (play == MiscAccess::console.play)
+            MiscAccess::options.rebuild = 1;
+        return process_transport((TransportCommand *)command);
+#else
         TransportCommand *target = (TransportCommand *)play;
         if (target == (TransportCommand *)MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_transport(target);
+#endif
     }
     case 14:
         if (play == MiscAccess::console.play)
@@ -5297,20 +5325,34 @@ int CommandPackage::process(Command *command)
             MiscAccess::options.rebuild = 1;
         return process_eject_all((EjectAllCommand *)command);
     case 27: {
+#if defined(_WIN64)
+        // The handler ignores its command argument; compare player IDs as integers.
+        if (play == MiscAccess::console.play)
+            MiscAccess::options.rebuild = 1;
+        return process_alarm((AlarmCommand *)command);
+#else
         AlarmCommand *target = (AlarmCommand *)play;
         if (target == (AlarmCommand *)MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_alarm(target);
+#endif
     }
     case 28:
         if (play == MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_flight((FlightCommand *)command);
     case 29: {
+#if defined(_WIN64)
+        // The handler ignores its command argument; compare player IDs as integers.
+        if (play == MiscAccess::console.play)
+            MiscAccess::options.rebuild = 1;
+        return process_stop_spell((StopSpellCommand *)command);
+#else
         StopSpellCommand *target = (StopSpellCommand *)play;
         if (target == (StopSpellCommand *)MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_stop_spell(target);
+#endif
     }
     case 30:
         if (play == MiscAccess::console.play)
@@ -5333,16 +5375,30 @@ int CommandPackage::process(Command *command)
             MiscAccess::options.rebuild = 1;
         return process_hotkey((HotKeyCommand *)command);
     case 35: {
+#if defined(_WIN64)
+        // The handler ignores its command argument; compare player IDs as integers.
+        if (play == MiscAccess::console.play)
+            MiscAccess::options.rebuild = 1;
+        return process_recall((RecallCommand *)command);
+#else
         RecallCommand *target = (RecallCommand *)play;
         if (target == (RecallCommand *)MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_recall(target);
+#endif
     }
     case 36: {
+#if defined(_WIN64)
+        // The handler ignores its command argument; compare player IDs as integers.
+        if (play == MiscAccess::console.play)
+            MiscAccess::options.rebuild = 1;
+        return process_scramble((ScrambleCommand *)command);
+#else
         ScrambleCommand *target = (ScrambleCommand *)play;
         if (target == (ScrambleCommand *)MiscAccess::console.play)
             MiscAccess::options.rebuild = 1;
         return process_scramble(target);
+#endif
     }
     case 37:
         return process_treaty((TreatyCommand *)command);

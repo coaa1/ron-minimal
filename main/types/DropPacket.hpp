@@ -11,4 +11,4 @@ public:
     int frame;  // +0x0004 (4)
     MPDropOptions action;  // +0x0008 (4)
 };
-static_assert(sizeof(DropPacket) == 12, "DropPacket: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(DropPacket) == 12, "DropPacket: PDB size 0xc");

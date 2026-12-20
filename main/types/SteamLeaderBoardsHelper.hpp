@@ -34,7 +34,7 @@ public:
         // compiler-generated: SteamLeaderBoardsHelper::Ranking & operator=(const SteamLeaderBoardsHelper::Ranking &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(Ranking) == 40, "SteamLeaderBoardsHelper::Ranking: PDB size 0x28");
+    static_assert(sizeof(void *) == 8 || sizeof(Ranking) == 40, "SteamLeaderBoardsHelper::Ranking: PDB size 0x28");
 private:
     SteamLeaderboards::Leaderboard m_leaderboardType;  // +0x0024 (4)
     SteamLeaderboards m_steamLeaderboards;  // +0x0028 (120)
@@ -59,4 +59,4 @@ private:
 public:
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamLeaderBoardsHelper) == 568, "SteamLeaderBoardsHelper: PDB size 0x238");
+static_assert(sizeof(void *) == 8 || sizeof(SteamLeaderBoardsHelper) == 568, "SteamLeaderBoardsHelper: PDB size 0x238");

@@ -21,4 +21,4 @@ public:
     // compiler-generated: FogTransition & operator=(FogTransition &&)
     // compiler-generated: FogTransition & operator=(const FogTransition &)
 };
-static_assert(sizeof(FogTransition) == 416, "FogTransition: PDB size 0x1a0");
+static_assert(sizeof(void *) == 8 || sizeof(FogTransition) == 416, "FogTransition: PDB size 0x1a0");

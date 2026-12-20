@@ -32,4 +32,4 @@ public:
     // compiler-generated: MathUtilFuncSet & operator=(const MathUtilFuncSet &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MathUtilFuncSet) == 36, "MathUtilFuncSet: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(MathUtilFuncSet) == 36, "MathUtilFuncSet: PDB size 0x24");

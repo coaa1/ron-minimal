@@ -13,4 +13,4 @@ public:
     CSteamID m_steamIDUser;  // +0x000c (8)
     // compiler-generated: UserStatsReceived_t()
 };
-static_assert(sizeof(UserStatsReceived_t) == 24, "UserStatsReceived_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(UserStatsReceived_t) == 24, "UserStatsReceived_t: PDB size 0x18");

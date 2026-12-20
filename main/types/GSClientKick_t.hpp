@@ -14,4 +14,4 @@ public:
     // compiler-generated: GSClientKick_t()
 };
 #pragma pack(pop)
-static_assert(sizeof(GSClientKick_t) == 12, "GSClientKick_t: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(GSClientKick_t) == 12, "GSClientKick_t: PDB size 0xc");

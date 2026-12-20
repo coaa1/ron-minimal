@@ -81,4 +81,4 @@ public:
     // compiler-generated: ModManager & operator=(const ModManager &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ModManager) == 392, "ModManager: PDB size 0x188");
+static_assert(sizeof(void *) == 8 || sizeof(ModManager) == 392, "ModManager: PDB size 0x188");

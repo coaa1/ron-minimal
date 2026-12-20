@@ -1,0 +1,2130 @@
+{
+ "note": "The 64-bit build: compiler flags and sources of the game's own DLLs, and the downloaded libraries (address and SHA-256). build_x64.py reads this file; the exe's own sources and flags come from build.json.",
+ "downloads": {
+  "cpprest": {
+   "what": "C++ REST SDK 2.9.1 (Microsoft, MIT)",
+   "url": "https://codeload.github.com/microsoft/cpprestsdk/tar.gz/refs/tags/v2.9.1",
+   "file": "cpprestsdk-2.9.1.tar.gz",
+   "sha256": "537358760acd782f4d2ed3a85d92247b4fc423aff9c85347dc31dbb0ab9bab16",
+   "strip": 1
+  },
+  "fmt": {
+   "what": "{fmt} 10.1.1 (MIT)",
+   "url": "https://codeload.github.com/fmtlib/fmt/zip/refs/tags/10.1.1",
+   "file": "fmt-10.1.1.zip",
+   "sha256": "3c2e73019178ad72b0614a3124f25de454b9ca3a1afe81d5447b8d3cbdb6d322",
+   "strip": 1
+  },
+  "jsoncpp": {
+   "what": "jsoncpp 1.8.4, PlayFab fork",
+   "url": "https://codeload.github.com/PlayFab/jsoncpp/zip/2baad4923e6d9a7e09982cfa4b1c5fd0b67ebd87",
+   "file": "jsoncpp-2baad4923e6d9a7e09982cfa4b1c5fd0b67ebd87.zip",
+   "sha256": "cc33d87d167b9b3761908d79661e8c251fab3cae3699a95db43629c7dc8d68cd",
+   "strip": 1
+  },
+  "xplat": {
+   "what": "PlayFab XPlatCppSdk 3.123.231027 (Microsoft)",
+   "url": "https://codeload.github.com/PlayFab/XPlatCppSdk/zip/refs/tags/3.123.231027",
+   "file": "XPlatCppSdk-3.123.231027.zip",
+   "sha256": "bb992a90c97b1cb01f2aa25efdeb3fe030047486d50faea538c1499655ab89c8",
+   "strip": 1
+  },
+  "playfab-multiplayer": {
+   "what": "PlayFab Multiplayer 1.6.5 (Microsoft, binary)",
+   "url": "https://github.com/PlayFab/PlayFabMultiplayer/releases/download/v1.6.5/Microsoft.PlayFab.PlayFabMultiplayer.Cpp.Windows.zip",
+   "file": "Microsoft.PlayFab.PlayFabMultiplayer.Cpp.Windows.zip",
+   "sha256": "5783df0a8fdf7e434f06a06852b25dabbf48578b7900d99ad2348428cdb58f70",
+   "strip": 0
+  },
+  "playfab-party": {
+   "what": "PlayFab Party 1.5.10 (Microsoft, binary)",
+   "url": "https://api.nuget.org/v3-flatcontainer/microsoft.playfab.playfabparty.cpp.windows/1.5.10/microsoft.playfab.playfabparty.cpp.windows.1.5.10.nupkg",
+   "file": "microsoft.playfab.playfabparty.cpp.windows.1.5.10.nupkg",
+   "sha256": "9300d48b8eff120b0b2f5c0072ed741f6568ff170b7bf8eae401e8cb3d29db33",
+   "strip": 0
+  }
+ },
+ "redistributables": [
+  "deps/steam_api64.dll",
+  "deps/playfab-party/build/native/lib/x64/release/PartyWin.dll",
+  "deps/playfab-multiplayer/bin/PlayFabMultiplayerWin.dll"
+ ],
+ "libraries": {
+  "cpprest": {
+   "toolset": "vs2015",
+   "dll": "cpprest140_2_9.dll",
+   "sdk_libs": [
+    "winhttp.lib",
+    "httpapi.lib",
+    "bcrypt.lib",
+    "crypt32.lib"
+   ],
+   "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/MD",
+    "/EHsc",
+    "/GS",
+    "/Gy",
+    "/Zc:wchar_t",
+    "/W3",
+    "/Zc:inline",
+    "/bigobj",
+    "/Zm300",
+    "/DWIN32",
+    "/D_WINDOWS",
+    "/DNDEBUG",
+    "/D_USRDLL",
+    "/D_ASYNCRT_EXPORT",
+    "/D_PPLX_EXPORT",
+    "/D_UNICODE",
+    "/DUNICODE",
+    "/DCPPREST_EXCLUDE_WEBSOCKETS",
+    "/DCPPREST_EXCLUDE_COMPRESSION",
+    "/Ideps/cpprest/Release/include",
+    "/Ideps/cpprest/Release/src/pch"
+   ],
+   "sources": [
+    "deps/cpprest/Release/src/http/client/http_client.cpp",
+    "deps/cpprest/Release/src/http/client/http_client_msg.cpp",
+    "deps/cpprest/Release/src/http/client/x509_cert_utilities.cpp",
+    "deps/cpprest/Release/src/http/common/http_helpers.cpp",
+    "deps/cpprest/Release/src/http/common/http_msg.cpp",
+    "deps/cpprest/Release/src/http/listener/http_listener.cpp",
+    "deps/cpprest/Release/src/http/listener/http_listener_msg.cpp",
+    "deps/cpprest/Release/src/http/listener/http_server_api.cpp",
+    "deps/cpprest/Release/src/http/oauth/oauth1.cpp",
+    "deps/cpprest/Release/src/http/oauth/oauth2.cpp",
+    "deps/cpprest/Release/src/json/json.cpp",
+    "deps/cpprest/Release/src/json/json_parsing.cpp",
+    "deps/cpprest/Release/src/json/json_serialization.cpp",
+    "deps/cpprest/Release/src/pplx/pplx.cpp",
+    "deps/cpprest/Release/src/uri/uri.cpp",
+    "deps/cpprest/Release/src/uri/uri_builder.cpp",
+    "deps/cpprest/Release/src/uri/uri_parser.cpp",
+    "deps/cpprest/Release/src/utilities/asyncrt_utils.cpp",
+    "deps/cpprest/Release/src/utilities/base64.cpp",
+    "deps/cpprest/Release/src/utilities/web_utilities.cpp",
+    "deps/cpprest/Release/src/http/client/http_client_winhttp.cpp",
+    "deps/cpprest/Release/src/http/listener/http_server_httpsys.cpp",
+    "deps/cpprest/Release/src/pplx/pplxwin.cpp",
+    "deps/cpprest/Release/src/streams/fileio_win32.cpp"
+   ]
+  },
+  "xplat": {
+   "toolset": "vs2022",
+   "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/MD",
+    "/EHsc",
+    "/GS",
+    "/Gy",
+    "/Zc:wchar_t",
+    "/W3",
+    "/std:c++17",
+    "/DWIN32",
+    "/DNDEBUG",
+    "/D_LIB",
+    "/D_UNICODE",
+    "/DUNICODE",
+    "/Ideps/xplat/code",
+    "/Ideps/xplat/code/include",
+    "/Ideps/jsoncpp/include"
+   ],
+   "sources": [
+    "deps/xplat/code/stdafx.cpp"
+   ],
+   "globs": [
+    "deps/xplat/code/source/playfab/**/*.cpp"
+   ],
+   "skip": [
+    "Admin",
+    "Server",
+    "Android",
+    "Curl",
+    "Apple",
+    "IXHR",
+    "Xbox",
+    "GDK"
+   ]
+  },
+  "jsoncpp": {
+   "toolset": "vs2022",
+   "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/MD",
+    "/EHsc",
+    "/GS",
+    "/Gy",
+    "/Zc:wchar_t",
+    "/W3",
+    "/std:c++17",
+    "/DWIN32",
+    "/DNDEBUG",
+    "/D_LIB",
+    "/Ideps/jsoncpp/include",
+    "/Ideps/jsoncpp/src/lib_json"
+   ],
+   "sources": [
+    "deps/jsoncpp/src/lib_json/json_reader.cpp",
+    "deps/jsoncpp/src/lib_json/json_value.cpp",
+    "deps/jsoncpp/src/lib_json/json_writer.cpp"
+   ]
+  },
+  "fmt": {
+   "toolset": "vs2022",
+   "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/MD",
+    "/EHsc",
+    "/GS",
+    "/Gy",
+    "/Zc:wchar_t",
+    "/W3",
+    "/std:c++17",
+    "/utf-8",
+    "/DNDEBUG",
+    "/Ideps/fmt/include"
+   ],
+   "sources": [
+    "deps/fmt/src/format.cc",
+    "deps/fmt/src/os.cc"
+   ]
+  }
+ },
+ "dll_link_flags": [
+  "/nologo",
+  "/DLL",
+  "/MACHINE:X64",
+  "/SUBSYSTEM:WINDOWS",
+  "/OPT:REF",
+  "/OPT:ICF",
+  "/ERRORREPORT:NONE"
+ ],
+ "dll_vc_libs": [
+  "msvcrt.lib",
+  "vcruntime.lib",
+  "msvcprt.lib",
+  "comsuppw.lib",
+  "oldnames.lib"
+ ],
+ "dll_sdk_libs": [
+  "kernel32.lib",
+  "user32.lib",
+  "gdi32.lib",
+  "advapi32.lib",
+  "ole32.lib",
+  "oleaut32.lib",
+  "imm32.lib",
+  "version.lib"
+ ],
+ "dlls": {
+  "CrossplayNetLib": {
+   "what": "Crossplay network system",
+   "toolset": "vs2015",
+   "exports": [
+    "?IsHost@CrossplayNetLibSys@@QEAA_NAEBVLobbyMemberDTO@DTO@Lobby@Crossplay@@@Z",
+    "?OnHostUpdated@CrossplayNetLibSys@@QEAAXAEBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z",
+    "?OnPlayerJoined@CrossplayNetLibSys@@QEAAXAEBVLobbyMemberDTO@DTO@Lobby@Crossplay@@AEBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z",
+    "?OnPlayerLeft@CrossplayNetLibSys@@QEAAXAEBVLobbyMemberDTO@DTO@Lobby@Crossplay@@@Z",
+    "?OnPlayerLeft@CrossplayNetLibSys@@QEAAXPEBVCrossplayNetLibPlayer@@@Z",
+    "?is_connected_to_network@CrossplayNetLib@@YA_NXZ",
+    "?reset_ready_flags@CrossplayNetLibSys@@QEAAXXZ",
+    "?send_ready_flag@CrossplayNetLibSys@@QEAAX_N@Z",
+    "?set_network_connection_state@CrossplayNetLib@@YAX_N@Z",
+    "?set_p2p_callbacks@CrossplayNetLibSys@@QEAAXV?$function@$$A6AXPEAVICrossplayPlayer@P2P@Crossplay@@@Z@std@@0V?$function@$$A6AXV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@0@Z@3@@Z",
+    "get_netsys_object_ptr"
+   ],
+   "sdk_libs": [
+    "shfolder.lib",
+    "winmm.lib",
+    "wininet.lib",
+    "uuid.lib",
+    "msxml6.lib"
+   ],
+   "units": [
+    {
+     "src": "main/basic/str.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/main/bighuge/nscommon.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/bighuge/nsobject.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/CrossplayNetLib/Crossplaynetfifo.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/CrossplayNetLib/CrossplayNetLib.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/CrossplayNetLib/CrossplayNetLibplayer.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/CrossplayNetLib/CrossplayNetLibservice.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/CrossplayNetLib/CrossplayNetLibsession.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "CrossplayNetLib/main/CrossplayNetLib/Crossplaynetsysfifo.cpp",
+     "flags": "CrossplayNetLib1"
+    },
+    {
+     "src": "main/basic/arith.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/file.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/cloudfile.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_strings.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/parse.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_engine_globals.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/MemMgr.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/xml.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/tokenstring.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/error.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModManager.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/chunkio.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/log.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/stringtable.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/prefs.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/misc.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/flexfile.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_strformat.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_Filesystem.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_log_system.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_error_system.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_os_services.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/stringlist.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/LocalizationManager.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/text.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModCategories.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_stringlist.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModPackage.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/heap.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/filemap.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "third_party/zlib_unity/gzio.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/adler32.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/deflate.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inflate.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/zutil.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/crc32.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/trees.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infblock.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infutil.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inftrees.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infcodes.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inffast.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/extra.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/extra_crossplay.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/extra_steam.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_balance.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_BasicRenderMethods.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_commandpackage.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_constants.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_DownloadingWorkingshopWin.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_game.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_gamemain.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_main_win32.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_map.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_motd.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_PublishingWorkshopWin.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_scripteditbox.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_steamgroupchatwin.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_TerrainGroups.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    },
+    {
+     "src": "CrossplayNetLib/exe_defs/game_UnitType.cpp",
+     "flags": "CrossplayNetLib1",
+     "lib": "basic"
+    }
+   ]
+  },
+  "CrossplayProxy": {
+   "what": "Crossplay service (PlayFab)",
+   "toolset": "vs2022",
+   "exports": [
+    "?Logger@Logging@Crossplay@@YAPEAVICrossplayLogger@12@XZ",
+    "?Service@Crossplay@@YAPEAUICrossPlayService@1@XZ=?Service@CrossplayProxy@@YAPEAUICrossPlayService@1@XZ"
+   ],
+   "sdk_libs": [
+    "winhttp.lib",
+    "dbghelp.lib",
+    "crypt32.lib",
+    "bcrypt.lib",
+    "ws2_32.lib",
+    "shell32.lib"
+   ],
+   "units": [
+    {
+     "src": "CrossplayProxy/main/Qloc/ChatLobbyBlacklist.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/PlayfabLobby.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/UserDataManager.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/BlockedUsersManager.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/CrossplayLobbiesManager.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/crossplaylogger.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/crossplayproxy.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/crossplayproxyplayer.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/dllmain.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/EntityDataManager.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/exports.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/Hasher.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/LobbySearchResultDTO.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/AbstractNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/ConnectedNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/ConnectingNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/CreatingNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/DisconnectedNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/LeavingNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/NetworkFSM.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/NetworkInternal.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/NetworkManager.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/NullNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/ReconnectingNetworkState.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/PlayfabRegionsData.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/QlocLobbyPropertyData.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/QlocPFMultiplayer.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/QlocCallbacksDispatcher.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/QlocUtils.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/QlocPFClient.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/main/Qloc/user.cpp",
+     "flags": "CrossplayProxy1"
+    },
+    {
+     "src": "CrossplayProxy/exe_defs/extra_CrossplayProxy.cpp",
+     "flags": "CrossplayProxy1",
+     "lib": "basic"
+    }
+   ],
+   "link_with": [
+    "xplat",
+    "jsoncpp",
+    "fmt",
+    "party",
+    "deps/playfab-multiplayer/bin/PlayFabMultiplayerWin.lib"
+   ]
+  },
+  "d3dgl": {
+   "what": "Direct3D 11 graphics backend",
+   "toolset": "vs2015",
+   "exports": [
+    "get_graphsy_object_ptr"
+   ],
+   "sdk_libs": [
+    "shfolder.lib",
+    "winmm.lib",
+    "uuid.lib",
+    "dxguid.lib",
+    "strmiids.lib",
+    "msxml6.lib",
+    "d3d11.lib",
+    "d3dcompiler.lib"
+   ],
+   "units": [
+    {
+     "src": "main/basic/str.cpp",
+     "flags": "d3dgl1",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/main/bighuge/gscommon.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/bighuge/gsobject.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/bighuge/renderstate.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/FTFontFace.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/FTGlyphData.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/FTLibrary.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sgl.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_16.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_16_16.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_32.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_32_32.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_8.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_8_16.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglbuffer_8_8.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglfont.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglmessage.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglpalette.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_16.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_16_16.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_32.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_32_32.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_8.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_8_16.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_8_16c.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sglsprite_8_8.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/sgl/sgltask.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11antialias.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11context.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11geometryshader.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11gl.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glcursor.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glfont.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glgraphiccard.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glbuffer.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glindexbuffer.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11gllight.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glshaderdata.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glsprite.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11gltexture.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11glvideo.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11pixelshader.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11resample.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11streamingsystem.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11tonemapper.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11vertexshader.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/d3d11vertstream.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/fontrendermanager.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/ime.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/ImeUi.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/reflectionmanager.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/scaler.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/texturecache.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "d3dgl/main/d3d11gl/textureloader.cpp",
+     "flags": "d3dgl2"
+    },
+    {
+     "src": "main/basic/arith.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/file.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/cloudfile.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_strings.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/parse.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_engine_globals.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/MemMgr.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/xml.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/tokenstring.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/error.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModManager.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/chunkio.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/basecolors.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/BaseParamRegister.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/misc.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/filemap.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/log.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/stringtable.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/prefs.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/random.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/profilelog.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/flexfile.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_strformat.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_Filesystem.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_log_system.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_error_system.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_os_services.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/stringlist.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/LocalizationManager.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/text.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModCategories.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_stringlist.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModPackage.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/heap.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "third_party/zlib_unity/gzio.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/adler32.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/deflate.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inflate.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/zutil.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/crc32.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/trees.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infblock.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infutil.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inftrees.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infcodes.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inffast.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "d3dgl/exe_defs/extra.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/extra_d3dgl.cpp",
+     "flags": "d3dgl2",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_balance.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_BasicRenderMethods.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_commandpackage.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_conquestbonuscard.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_constants.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_DownloadingWorkingshopWin.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_gameaccess.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_gamemain.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_gamespychatbase.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_main_win32.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_map.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_miscaccess.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_motd.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_PublishingWorkshopWin.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_scripteditbox.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_steamgroupchatwin.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_system.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_TerrainGroups.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "d3dgl/exe_defs/game_UnitType.cpp",
+     "flags": "d3dgl3",
+     "lib": "basic"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/autofit/autofit.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/bdf/bdf.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/cff/cff.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/base/ftbase.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/base/ftbitmap.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/gzip/ftgzip.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/base/ftinit.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/lzw/ftlzw.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/base/ftsystem.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/smooth/smooth.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/pcf/pcf.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/pfr/pfr.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/psaux/psaux.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/pshinter/pshinter.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/psnames/psmodule.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/raster/raster.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/sfnt/sfnt.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/truetype/truetype.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/type1/type1.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/cid/type1cid.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/type42/type42.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    },
+    {
+     "src": "third_party/freetype-2.7.0/src/winfonts/winfnt.c",
+     "flags": "d3dgl4",
+     "lib": "freetype"
+    }
+   ]
+  },
+  "xasl": {
+   "what": "XAudio2 sound backend",
+   "toolset": "vs2015",
+   "exports": [
+    "get_soundsys_object_ptr",
+    "delete_soundsys_object_ptr"
+   ],
+   "sdk_libs": [
+    "shfolder.lib",
+    "winmm.lib",
+    "uuid.lib",
+    "msxml6.lib",
+    "xapobase.lib"
+   ],
+   "units": [
+    {
+     "src": "xasl/main/bighuge/sscommon.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "main/basic/str.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/main/bighuge/ssobject.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/ADPCM.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/VoicePool.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/VoicePoolRecord.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/VoiceProcessingCallback.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/VolumeControlXAPO.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/WaveData.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/xasl.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/xasl_dll.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "xasl/main/xasl/xasound.cpp",
+     "flags": "xasl1"
+    },
+    {
+     "src": "main/basic/arith.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/file.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/cloudfile.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_strings.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/parse.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_engine_globals.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/MemMgr.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/xml.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/tokenstring.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/error.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModManager.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/chunkio.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/flexfile.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/stringtable.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/prefs.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/misc.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_strformat.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_Filesystem.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_log_system.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_error_system.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_os_services.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/log.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/stringlist.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/LocalizationManager.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/text.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModCategories.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_stringlist.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/Skybox_ModPackage.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/heap.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "main/basic/filemap.cpp",
+     "flags": "CrossplayNetLib2",
+     "lib": "basic"
+    },
+    {
+     "src": "third_party/zlib_unity/gzio.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/adler32.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/deflate.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inflate.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/zutil.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/crc32.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/trees.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infblock.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infutil.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inftrees.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/infcodes.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "third_party/zlib_unity/inffast.c",
+     "flags": "CrossplayNetLib3",
+     "lib": "zlib"
+    },
+    {
+     "src": "xasl/exe_defs/extra.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/extra_flexfile.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/extra_steam.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_balance.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_BasicRenderMethods.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_commandpackage.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_constants.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_DownloadingWorkingshopWin.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_gameaccess.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_gamemain.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_main_win32.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_map.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_miscaccess.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_motd.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_PublishingWorkshopWin.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_scripteditbox.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_steamgroupchatwin.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_TerrainGroups.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    },
+    {
+     "src": "xasl/exe_defs/game_UnitType.cpp",
+     "flags": "xasl2",
+     "lib": "basic"
+    }
+   ]
+  }
+ },
+ "flag_sets": {
+  "CrossplayNetLib1": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DGAME_DLL",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/DNETSYS_DLL",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DCROSSPLAYNETLIB_DLL",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_WINDLL",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/DRON_X64"
+  ],
+  "CrossplayNetLib2": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/Ox",
+   "/Ob2",
+   "/Oi",
+   "/Ot",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/DDIGITAL_RELEASE",
+   "/D_PARAMWIN",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DCELL_WIDE_CHARACTER_SUPPORT=1",
+   "/DVERIFY_EVENTS",
+   "/DPRODUCTION",
+   "/D_VC80_UPGRADE=0x0600",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/std:c++latest",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/DRON_X64"
+  ],
+  "CrossplayNetLib3": [
+   "/nologo",
+   "/c",
+   "/TC",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/Ot",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_LIB",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/DRON_X64"
+  ],
+  "CrossplayProxy1": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/sdl",
+   "/O2",
+   "/Oi",
+   "/D_SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/DCROSSPLAYPROXY_EXPORTS",
+   "/D_WINDOWS",
+   "/D_USRDLL",
+   "/DQLOC",
+   "/DQLOC_CROSSPLAY_USE_STATIC",
+   "/DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION",
+   "/DQLOC_PROD",
+   "/DQLOC_ENABLE_NOT_IMPLEMENTED=0",
+   "/D_WINDLL",
+   "/D_UNICODE",
+   "/DUNICODE",
+   "/DHC_PLATFORM_MSBUILD_GUESS=HC_PLATFORM_WIN32",
+   "/GF",
+   "/EHs",
+   "/EHc",
+   "/MD",
+   "/GS",
+   "/Gy",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/std:c++17",
+   "/permissive-",
+   "/external:W3",
+   "/Gy",
+   "/Iinclude",
+   "/Ideps/fmt/include",
+   "/Ideps/playfab-multiplayer/include",
+   "/Ideps/playfab-party/build/native/include",
+   "/Ideps/xplat/code/include",
+   "/Ideps/jsoncpp/include",
+   "/DRON_X64"
+  ],
+  "d3dgl1": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/sdl",
+   "/O2",
+   "/Oi",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DGAME_DLL",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/D_USRDLL",
+   "/DD3DGL_EXPORTS",
+   "/DGRAPHSYS_DLL",
+   "/DD3DGL_DLL",
+   "/D_WINDLL",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/Gy",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/DRON_X64"
+  ],
+  "d3dgl2": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/sdl",
+   "/O2",
+   "/Oi",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DGAME_DLL",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/D_USRDLL",
+   "/DD3DGL_EXPORTS",
+   "/DGRAPHSYS_DLL",
+   "/DD3DGL_DLL",
+   "/D_WINDLL",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/Gy",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/Ithird_party/zlib-1.1.3",
+   "/Ithird_party/freetype-2.7.0/include",
+   "/DRON_X64"
+  ],
+  "d3dgl3": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/sdl-",
+   "/O2",
+   "/Oi",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DGAME_DLL",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/D_USRDLL",
+   "/DD3DGL_EXPORTS",
+   "/DGRAPHSYS_DLL",
+   "/DD3DGL_DLL",
+   "/D_WINDLL",
+   "/D_MBCS",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/Gy",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/DRON_X64"
+  ],
+  "d3dgl4": [
+   "/nologo",
+   "/c",
+   "/TC",
+   "/W3",
+   "/O2",
+   "/MD",
+   "/GS-",
+   "/fp:precise",
+   "/Gy",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_LIB",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/DFT2_BUILD_LIBRARY",
+   "/Ithird_party/freetype-2.7.0/include",
+   "/DRON_X64"
+  ],
+  "xasl1": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DGAME_DLL",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_WINDLL",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/Ithird_party/zlib-1.1.3",
+   "/DRON_X64"
+  ],
+  "xasl2": [
+   "/nologo",
+   "/c",
+   "/TP",
+   "/W3",
+   "/WX-",
+   "/O2",
+   "/Ob2",
+   "/DQLOC",
+   "/DQLOC_PROD",
+   "/DGAME_DLL",
+   "/DWIN32",
+   "/DNDEBUG",
+   "/D_WINDOWS",
+   "/D_CRT_SECURE_NO_WARNINGS",
+   "/D_VC80_UPGRADE=0x0710",
+   "/D_WINDLL",
+   "/EHa",
+   "/MD",
+   "/GS",
+   "/fp:precise",
+   "/Zc:wchar_t",
+   "/Zc:forScope",
+   "/Zc:inline",
+   "/Gy",
+   "/Iproject/compat",
+   "/Iinclude",
+   "/DRON_X64"
+  ]
+ }
+}

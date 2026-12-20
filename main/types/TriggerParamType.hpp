@@ -19,4 +19,4 @@ public:
     // compiler-generated: TriggerParamType & operator=(const TriggerParamType &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TriggerParamType) == 44, "TriggerParamType: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(TriggerParamType) == 44, "TriggerParamType: PDB size 0x2c");

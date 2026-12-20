@@ -84,7 +84,9 @@ static __forceinline int tile_center(int tile)
 int ReinforcementArmy::check_edge(int edge, WCoord &wx, WCoord &wy)
 {
     // Preserve the original fallback for an invalid edge: all bounds contain &wy.
-    int start_x = reinterpret_cast<int>(&wy);
+    // Low pointer bits are safe: equal fallback bounds skip all tile access;
+    // this value is never converted back to a pointer.
+    int start_x = static_cast<int>(reinterpret_cast<intptr_t>(&wy));
     int end_y = start_x;
     int start_y = start_x;
     int end_x = start_x;

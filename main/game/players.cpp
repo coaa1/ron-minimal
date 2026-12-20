@@ -373,9 +373,16 @@ void Player::lose()
     flags |= kPlayerLost;
     end_game();
     if ((flags & kPlayerResigned) == 0) {
+#if defined(_WIN64)
+        // Use the real singleton; play is a player slot, not an address.
+        const SoundGlobal *sound = &::sound_global;
+#else
         // LTCG discarded this receiver: preserve its register value for exact code.
         const SoundGlobal *sound = reinterpret_cast<const SoundGlobal *>(
             static_cast<unsigned int>(play));
+#endif
+        // Preserve subsequent __LINE__ values for byte-identical x86 diagnostics.
+#line 379
         if (static_cast<unsigned int>(play) == static_cast<unsigned int>(MiscAccess::console.play)) {
             sound->play(S_YOU_LOSE);
             return;

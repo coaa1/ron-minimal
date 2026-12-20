@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 35 (crt-or-library 1, game 33, template-instantiation 1)
 #include "PublishWorkshopWin.hpp"
+#include <stdint.h>
 #include "../types/StringTable.hpp"
 #include "../types/SkyString.hpp"
 #include "../types/PublishingWorkshopWin.hpp"
@@ -135,8 +136,8 @@ static __forceinline void add_visibility_entry(ComboBox *combo, int id, SkyStrin
 {
     wchar_t *text = const_cast<wchar_t *>(static_cast<const wchar_t *>(label));
     String name(text, 0);
-    // The original stores the label pointer as the item's integer data.
-    combo->item(name, id, COLOR_NONE, COLOR_NONE, reinterpret_cast<int>(text), 0);
+    // item ignores dx; truncation is safe because this value is never used.
+    combo->item(name, id, COLOR_NONE, COLOR_NONE, (int)(intptr_t)text, 0);
     name.close();
 }
 
@@ -609,8 +610,9 @@ int PublishWorkshopWin::on_button_redraw(Button *button, int id)
     else
         rect.left = rect.right = rect.top = rect.bottom = 0;
     Color color = WHITE;
+    // draw_expander ignores tex_y_offset, so the truncated pointer is unused.
     iface_render_manager.draw_expander(
-        &rect, texs, color, IFACERENDERTYPE_ALPHA, (int)buffer, 0);
+        &rect, texs, color, IFACERENDERTYPE_ALPHA, (int)(intptr_t)buffer, 0);
     unsigned short length = button->string.curr_len;
     if (length)
         button->write_cent_l(button->string, &rect, length);
@@ -1067,7 +1069,8 @@ void PublishWorkshopWin::setup_combos()
 // STATUS: unowned
 int PublishWorkshopWin::exec_update(unsigned __int64, const String&, int)
 {
-    return exec(reinterpret_cast<int>(this));
+    // exec ignores modal, so truncating this dead argument is safe.
+    return exec((int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x00565d30 22
@@ -1080,8 +1083,8 @@ int PublishWorkshopWin::exec_update(unsigned __int64, const String&, int)
 int PublishWorkshopWin::exec_new(ModPackage *mod, int modal)
 {
     mMod = mod;
-    // The original passes this in the dead modal argument; exec ignores it.
-    return exec((int)this);
+    // The original passes this in the dead modal argument; truncation is safe.
+    return exec((int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x00565d50 20

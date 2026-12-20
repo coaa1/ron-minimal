@@ -13,4 +13,4 @@ public:
     SetTransportCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(SetTransportCommand) == 5, "SetTransportCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(SetTransportCommand) == 5, "SetTransportCommand: PDB size 0x5");

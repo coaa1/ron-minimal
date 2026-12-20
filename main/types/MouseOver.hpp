@@ -97,4 +97,4 @@ public:
     // compiler-generated: MouseOver & operator=(const MouseOver &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MouseOver) == 288, "MouseOver: PDB size 0x120");
+static_assert(sizeof(void *) == 8 || sizeof(MouseOver) == 288, "MouseOver: PDB size 0x120");

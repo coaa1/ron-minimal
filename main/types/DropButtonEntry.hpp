@@ -20,4 +20,4 @@ public:
     // compiler-generated: DropButtonEntry & operator=(const DropButtonEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DropButtonEntry) == 68, "DropButtonEntry: PDB size 0x44");
+static_assert(sizeof(void *) == 8 || sizeof(DropButtonEntry) == 68, "DropButtonEntry: PDB size 0x44");

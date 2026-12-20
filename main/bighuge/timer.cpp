@@ -30,7 +30,7 @@ static const unsigned int kTimerMessage = WM_USER + 1;
 
 // These recovered overloads always select Button's daemon and a 5 ms resolution.
 static __forceinline void configure_button_timer(Time *timer, int timer_id,
-                                                int data, int milliseconds)
+                                                INT_PTR data, int milliseconds)
 {
     timer->extra_data = data;
     timer->id = timer_id;
@@ -85,7 +85,7 @@ Time::~Time()
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_timer.obj_9e1dfc21/00538110.c
 // SOURCE: main/bighuge/timer.cpp:68
 // STATUS: unowned
-void Time::init(void (__cdecl *callback)(int, int), int id, int extra_data,
+void Time::init(void (__cdecl *callback)(int, INT_PTR), int id, INT_PTR extra_data,
                 int milliseconds, int resolution)
 {
     close();
@@ -99,7 +99,7 @@ void Time::init(void (__cdecl *callback)(int, int), int id, int extra_data,
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_timer.obj_9e1dfc21/00538150.c
 // SOURCE: main/bighuge/timer.cpp:93
 // STATUS: unowned
-Liberr Time::start(void (__cdecl *callback)(int, int), int id, int extra_data,
+Liberr Time::start(void (__cdecl *callback)(int, INT_PTR), int id, INT_PTR extra_data,
                    int milliseconds, int resolution)
 {
     close();
@@ -114,8 +114,8 @@ Liberr Time::start(void (__cdecl *callback)(int, int), int id, int extra_data,
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_timer.obj_9e1dfc21/00538190.c
 // SOURCE: main/bighuge/timer.cpp:114
 // STATUS: unowned
-Liberr Time::pulse(void (__cdecl *callback)(int, int), int extra_data,
-                   int milliseconds, int id, int resolution)
+Liberr Time::pulse(void (__cdecl *callback)(int, INT_PTR), int extra_data,
+                   INT_PTR milliseconds, int id, int resolution)
 {
     close();
     // Preserve the original argument mapping: the third argument becomes data,
@@ -144,7 +144,7 @@ Liberr Time::start()
         return LIBERR_NOT_INITED;
 
     flags &= ~kOneShot;
-    unsigned int result;
+    UINT_PTR result;
     if (delay < kMultimediaDelayLimitMs) {
         result = timeSetEvent(delay, resolution, MultimediaProc,
                               (DWORD_PTR)this, TIME_PERIODIC);
@@ -172,7 +172,7 @@ Liberr Time::pulse()
     if (parent == 0 && callback == 0 && callback_extra == 0)
         return LIBERR_NOT_INITED;
 
-    unsigned int result;
+    UINT_PTR result;
     if (delay < kMultimediaDelayLimitMs) {
         // Unlike the window-timer path, this leaves flags unchanged.
         result = timeSetEvent(delay, resolution, MultimediaProc,
@@ -249,7 +249,7 @@ __declspec(noinline) void Time::close()
 // SOURCE: main/bighuge/timer.cpp:298
 // STATUS: unowned
 void __stdcall Time::TimerProc(HWND__ *hwnd, unsigned int uMsg,
-                               unsigned int id, unsigned long dwTime)
+                               UINT_PTR id, unsigned long dwTime)
 {
     queue_timer_message(reinterpret_cast<Time *>(id));
 }
@@ -262,8 +262,8 @@ void __stdcall Time::TimerProc(HWND__ *hwnd, unsigned int uMsg,
 // SOURCE: main/bighuge/timer.cpp:324
 // STATUS: unowned
 void __stdcall Time::MultimediaProc(unsigned int uID, unsigned int uMsg,
-                                    unsigned long dwUser, unsigned long dw1,
-                                    unsigned long dw2)
+                                    DWORD_PTR dwUser, DWORD_PTR dw1,
+                                    DWORD_PTR dw2)
 {
     queue_timer_message(reinterpret_cast<Time *>(dwUser));
 }

@@ -28,4 +28,4 @@ public:
     // compiler-generated: ArrayBase<Window *> & operator=(ArrayBase<Window *> &&)
     // compiler-generated: ArrayBase<Window *> & operator=(const ArrayBase<Window *> &)
 };
-static_assert(sizeof(ArrayBase<Window *>) == 24, "ArrayBase<Window *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Window *>) == 24, "ArrayBase<Window *>: PDB size 0x18");

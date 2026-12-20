@@ -10,7 +10,11 @@ class FileSearch {
 public:
     _wfinddata64i32_t filedata;  // +0x0000 (560)
     int started;  // +0x0230 (4)
+#if defined(_WIN64)
+    LONG_PTR handle;  // the CRT search handle of _wfindfirst64i32 is pointer-sized
+#else
     long handle;  // +0x0234 (4)
+#endif
     String mask;  // +0x0238 (20)
     // compiler-generated: FileSearch(const FileSearch &)
     FileSearch(const String &);
@@ -25,4 +29,4 @@ public:
     int is_directory();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FileSearch) == 592, "FileSearch: PDB size 0x250");
+static_assert(sizeof(void *) == 8 || sizeof(FileSearch) == 592, "FileSearch: PDB size 0x250");

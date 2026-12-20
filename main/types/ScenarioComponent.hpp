@@ -23,4 +23,4 @@ public:
     // compiler-generated: ScenarioComponent & operator=(ScenarioComponent &&)
     // compiler-generated: ScenarioComponent & operator=(const ScenarioComponent &)
 };
-static_assert(sizeof(ScenarioComponent) == 20, "ScenarioComponent: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioComponent) == 20, "ScenarioComponent: PDB size 0x14");

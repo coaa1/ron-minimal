@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 1 (game 1)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "RiverDooberType.hpp"
 #include <string.h>
 #include "../types/Error.hpp"
@@ -14,7 +16,7 @@
 #include "../types/String.hpp"
 #include "../types/RParam.hpp"
 #include "../types/Liberr.hpp"
-#include "../types/TexArray.hpp"
+#include "../types/TexcrdPacket.hpp"
 #include "../types/FaceArray.hpp"
 #include "../types/HierObj.hpp"
 #include "../types/Vert3Array.hpp"
@@ -63,7 +65,7 @@ int RiverDooberType::init(XMLElement *param_1)
     String attrib;
 
     String *attrib_key =
-        reinterpret_cast<String *>(reinterpret_cast<unsigned char *>(int_str_array->list) + 0xfb4);
+        reinterpret_cast<String *>(reinterpret_cast<unsigned char *>(int_str_array->list) + 201 * sizeof(String));
     attrib = param_1->get_attrib(*attrib_key, EMPTY_STRING);
 
     alignas(RParam) unsigned char param_storage[sizeof(RParam)];
@@ -72,7 +74,7 @@ int RiverDooberType::init(XMLElement *param_1)
     attrib_param->type = RPARAM_STRING_POINTER;
 
     String *param_key =
-        reinterpret_cast<String *>(reinterpret_cast<unsigned char *>(int_str_array->list) + 0x10cc);
+        reinterpret_cast<String *>(reinterpret_cast<unsigned char *>(int_str_array->list) + 215 * sizeof(String));
     data.set_param(*param_key, *attrib_param);
 
     Liberr load_result = method.load(&data);
@@ -81,17 +83,17 @@ int RiverDooberType::init(XMLElement *param_1)
     if (load_result == LIBERR_OK) {
         this->render_data.tex0.list[this->render_data.cur_pass]->append(
             *reinterpret_cast<Array<UVPair> *>(
-                reinterpret_cast<unsigned char *>(data.packets[6]) + 8));
+                reinterpret_cast<unsigned char *>(data.packets[6]) + sizeof(RPacket)));
         this->render_data.faces.list[this->render_data.cur_pass]->append(
             *reinterpret_cast<SimpleArray<unsigned short> *>(
-                reinterpret_cast<unsigned char *>(data.packets[10]) + 8));
+                reinterpret_cast<unsigned char *>(data.packets[10]) + sizeof(RPacket)));
 
         HierObj *hier =
             *reinterpret_cast<HierObj **>(
-                reinterpret_cast<unsigned char *>(data.packets[16]) + 8);
+                reinterpret_cast<unsigned char *>(data.packets[16]) + sizeof(RPacket));
         Vert3Array *source_verts =
             reinterpret_cast<Vert3Array *>(
-                reinterpret_cast<unsigned char *>(data.packets[1]) + 8);
+                reinterpret_cast<unsigned char *>(data.packets[1]) + sizeof(RPacket));
 
         Vert3Array verts;
         if (verts.size < source_verts->length) {
@@ -214,7 +216,7 @@ int RiverDooberType::init(XMLElement *param_1)
         if ((dest->size - dest->length < verts.length) &&
             (0 < (verts.length + dest->length) - dest->size)) {
             int amount = verts.length + dest->length - dest->size;
-            int increment = dest->increment < 0 ? dest->size : dest->increment;
+            int increment = grow_step(*dest);
             if (amount <= increment)
                 amount = increment;
             dest->increase_size(amount);

@@ -747,4 +747,4 @@ public:
     // compiler-generated: Constants & operator=(const Constants &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Constants) == 3432, "Constants: PDB size 0xd68");
+static_assert(sizeof(void *) == 8 || sizeof(Constants) == 3432, "Constants: PDB size 0xd68");

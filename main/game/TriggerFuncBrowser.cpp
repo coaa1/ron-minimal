@@ -95,7 +95,7 @@ static __forceinline void call_window_slot(Window *window, unsigned slot)
 {
     typedef void (__thiscall *WindowCallback)(Window *);
     WindowCallback *callbacks = *reinterpret_cast<WindowCallback **>(window);
-    callbacks[slot / sizeof(WindowCallback)](window);
+    callbacks[slot / 4](window); // x86 byte offset -> slot index
 }
 
 static __forceinline void clear_description(StringBox *box)
@@ -667,7 +667,7 @@ void TriggerFuncBrowser::on_combo_fill_items(const String &combo_name, ComboBox 
                 continue;
             Color color = COLOR_NONE;
             // Entries use one-element arrays: keep the cookie and array construction.
-            void *memory = malloc(sizeof(ComboBoxEntry) + sizeof(int));
+            void *memory = malloc(sizeof(ComboBoxEntry) + sizeof(size_t));
             ComboBoxEntry *entry = 0;
             if (memory)
                 entry = new (memory) ComboBoxEntry[1];

@@ -6,6 +6,15 @@
 // FUNCTIONS: 133 (game 133)
 #include "Nuke.hpp"
 #include <math.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../types/TexcrdPacket.hpp"
+#include "../types/FacePacket.hpp"
+
+// Reach the payload through its declared member, independent of base layout.
+inline TexArray *TexcrdPacket::get_texs() { return &texs; }
+inline FaceArray *FacePacket::get_faces() { return &faces; }
+#endif
 #include "../types/Game.hpp"
 #include "../types/World.hpp"
 #include "../types/ParticleSystem.hpp"
@@ -326,6 +335,22 @@ enum NukeInternalString {
     ISTR_NUKE_SMOKE_CLOUD_RS = 5028, // Nuke Smoke Cloud RS
     ISTR_ART_NUKESTEM_BH3 = 5029, // .\art\nukestem.bh3
     ISTR_ART_NUKECAP_BH3 = 5030, // .\art\nukecap.bh3
+    ISTR_RENDER_SECTION = 5031,
+    ISTR_MAX_NUKE_FRAMES = 5032,
+    ISTR_NUKE_SPREAD_DELAY = 5033,
+    ISTR_NUKE_SPREAD_FRAMES = 5034,
+    ISTR_SHROOM_CLOUD_RADIAL_START_SCALE = 5035,
+    ISTR_SHROOM_CLOUD_RADIAL_END_SCALE = 5036,
+    ISTR_SHROOM_CLOUD_Z_START_SCALE = 5037,
+    ISTR_SHROOM_CLOUD_Z_END_SCALE = 5038,
+    ISTR_NUM_FIRE_PARTICLES = 5039,
+    ISTR_PARTICLE_WIDTH = 5040,
+    ISTR_PARTICLE_HEIGHT = 5041,
+    ISTR_PARTICLE_SIZE = 5042,
+    ISTR_PARTICLE_PERCENT = 5043,
+    ISTR_SMOLDER_NUM = 5044,
+    ISTR_SMOLDER_DIST = 5045,
+    ISTR_SCORCH_RADIUS = 5046,
     ISTR_NUCLEAR_SMOKE = 5047, // Nuclear Smoke
 };
 
@@ -947,111 +972,111 @@ void Nuke::registration()
     scorch_render_state.registration();
 
     register_enum(
-        String(*(String *)((char *)int_str_array->list + 0x1890c)),
+        String(int_str_array->list[ISTR_RENDER_SECTION]),
         &render_section,
         &nuke_section_names,
         WHITE.rgb);
     register_variable(
         REGISTERED_DWORD,
-        String(*(String *)((char *)int_str_array->list + 0x18920)),
+        String(int_str_array->list[ISTR_MAX_NUKE_FRAMES]),
         &max_nuke_frames,
         50,
         200,
         WHITE.rgb);
     register_variable(
         REGISTERED_DWORD,
-        String(*(String *)((char *)int_str_array->list + 0x18934)),
+        String(int_str_array->list[ISTR_NUKE_SPREAD_DELAY]),
         &nuke_spread_delay,
         0,
         50,
         WHITE.rgb);
     register_variable(
         REGISTERED_DWORD,
-        String(*(String *)((char *)int_str_array->list + 0x18948)),
+        String(int_str_array->list[ISTR_NUKE_SPREAD_FRAMES]),
         &nuke_spread_frames,
         1,
         50,
         WHITE.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x1895c)),
+        String(int_str_array->list[ISTR_SHROOM_CLOUD_RADIAL_START_SCALE]),
         &shroom_cloud_radial_start_scale,
         1.0f,
         5.0f,
         WHITE.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x18970)),
+        String(int_str_array->list[ISTR_SHROOM_CLOUD_RADIAL_END_SCALE]),
         &shroom_cloud_radial_end_scale,
         1.0f,
         5.0f,
         WHITE.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x18984)),
+        String(int_str_array->list[ISTR_SHROOM_CLOUD_Z_START_SCALE]),
         &shroom_cloud_z_start_scale,
         1.0f,
         5.0f,
         WHITE.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x18998)),
+        String(int_str_array->list[ISTR_SHROOM_CLOUD_Z_END_SCALE]),
         &shroom_cloud_z_end_scale,
         1.0f,
         5.0f,
         WHITE.rgb);
     register_variable(
         REGISTERED_INT,
-        String(*(String *)((char *)int_str_array->list + 0x189ac)),
+        String(int_str_array->list[ISTR_NUM_FIRE_PARTICLES]),
         &num_fire_particles,
         1,
         250,
         RED.rgb);
     register_variable(
         REGISTERED_INT,
-        String(*(String *)((char *)int_str_array->list + 0x189c0)),
+        String(int_str_array->list[ISTR_PARTICLE_WIDTH]),
         &particle_width,
         30,
         100,
         RED.rgb);
     register_variable(
         REGISTERED_INT,
-        String(*(String *)((char *)int_str_array->list + 0x189d4)),
+        String(int_str_array->list[ISTR_PARTICLE_HEIGHT]),
         &particle_height,
         30,
         100,
         RED.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x189e8)),
+        String(int_str_array->list[ISTR_PARTICLE_SIZE]),
         &particle_size,
         1.0f,
         64.0f,
         RED.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x189fc)),
+        String(int_str_array->list[ISTR_PARTICLE_PERCENT]),
         &particle_percent,
         0.0f,
         1.0f,
         RED.rgb);
     register_variable(
         REGISTERED_INT,
-        String(*(String *)((char *)int_str_array->list + 0x18a10)),
+        String(int_str_array->list[ISTR_SMOLDER_NUM]),
         &smolder_num,
         1,
         20,
         BLUE.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x18a24)),
+        String(int_str_array->list[ISTR_SMOLDER_DIST]),
         &smolder_dist,
         40.0f,
         400.0f,
         BLUE.rgb);
     register_variable(
         REGISTERED_FLOAT,
-        String(*(String *)((char *)int_str_array->list + 0x18a38)),
+        String(int_str_array->list[ISTR_SCORCH_RADIUS]),
         &scorch_radius,
         1.0f,
         30.0f,
@@ -2109,12 +2134,28 @@ Liberr NukeOut::init_shroom_top(int restore_context)
     RData rdata;
     BasicTransformMethod method;
     msg = int_str_array->list[ISTR_ART_NUKECAP_BH3];
+#if defined(_WIN64)
+    // RParam contains a native pointer; two DWORDs cannot hold its x64 layout.
+    union { unsigned long dw; RParam parameter; } raw_param = {0};
+    raw_param.parameter.str = &msg;
+    raw_param.parameter.type = RPARAM_STRING_POINTER;
+    rdata.set_param(int_str_array->list[ISTR_BH3_NAME], raw_param.parameter);
+#else
     unsigned long raw[2] = { (unsigned long)&msg, RPARAM_STRING_POINTER };
     rdata.set_param(int_str_array->list[ISTR_BH3_NAME], *reinterpret_cast<RParam *>(raw));
+#endif
     method.load(&rdata);
     if (rdata.packets[1]) v = static_cast<Vert3Packet *>(rdata.packets[1])->get_verts();
+#if defined(_WIN64)
+    if (rdata.packets[6]) t = static_cast<TexcrdPacket *>(rdata.packets[6])->get_texs();
+#else
     if (rdata.packets[6]) t = (TexArray *)(rdata.packets[6] + 1);
+#endif
+#if defined(_WIN64)
+    if (rdata.packets[10]) f = static_cast<FacePacket *>(rdata.packets[10])->get_faces();
+#else
     if (rdata.packets[10]) f = (FaceArray *)(rdata.packets[10] + 1);
+#endif
     c.length = 0;
     if (v && t && f) {
         if (rdata.packets[16]) {
@@ -2256,9 +2297,17 @@ Liberr NukeOut::init_shroom_stalk(int restore_context)
     if (data.packets[1])
         v = static_cast<Vert3Packet *>(data.packets[1])->get_verts();
     if (data.packets[6])
+#if defined(_WIN64)
+        t = static_cast<TexcrdPacket *>(data.packets[6])->get_texs();
+#else
         t = reinterpret_cast<TexArray *>(data.packets[6] + 1);
+#endif
     if (data.packets[10])
+#if defined(_WIN64)
+        f = static_cast<FacePacket *>(data.packets[10])->get_faces();
+#else
         f = reinterpret_cast<FaceArray *>(data.packets[10] + 1);
+#endif
     c.length = 0;
     if (v && t && f) {
         if (data.packets[16]) {
@@ -2472,13 +2521,14 @@ Liberr NukeOut::init_char_earth(int)
     scorch_render_state.dst_blend = BLENDMODE_INVSRCALPHA;
     scorch_render_state.alpha_func = CMP_GREATER;
     msg = int_str_array->list[ISTR_ART_NUKESCORCHEDEARTH1_TGA];
-    scorch_textures[0].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)&msg);
+    // Texture::init ignores this legacy flags argument; it never dereferences it.
+    scorch_textures[0].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)(intptr_t)&msg);
     msg = int_str_array->list[ISTR_ART_NUKESCORCHEDEARTH2_TGA];
-    scorch_textures[1].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)&msg);
+    scorch_textures[1].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)(intptr_t)&msg);
     msg = int_str_array->list[ISTR_ART_NUKESCORCHEDEARTH3_TGA];
-    scorch_textures[3].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)&msg);
+    scorch_textures[3].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)(intptr_t)&msg);
     msg = int_str_array->list[ISTR_ART_NUKESCORCHEDEARTH4_TGA];
-    scorch_textures[2].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)&msg);
+    scorch_textures[2].init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)(intptr_t)&msg);
     scorch_radius = 10.0f;
     return LIBERR_OK;
 }
@@ -2528,10 +2578,18 @@ Liberr NukeOut::init_dust_ring(int restore_context)
     RData data;
     BasicTransformMethod method;
     msg = int_str_array->list[ISTR_ART_NUKEDUSTRING_BH3];
+#if defined(_WIN64)
+    // RParam contains a native pointer; two DWORDs cannot hold its x64 layout.
+    union { unsigned long dw; RParam parameter; } raw_param = {0};
+    raw_param.parameter.str = &msg;
+    raw_param.parameter.type = RPARAM_STRING_POINTER;
+    data.set_param(int_str_array->list[ISTR_BH3_NAME], raw_param.parameter);
+#else
     unsigned long rparam_data[2];
     rparam_data[0] = reinterpret_cast<unsigned long>(&msg);
     rparam_data[1] = 4;
     data.set_param(int_str_array->list[ISTR_BH3_NAME], *reinterpret_cast<RParam *>(rparam_data));
+#endif
     method.load(&data);
     dust_verts.length = 0;
     dust_tex0.length = 0;
@@ -2541,11 +2599,19 @@ Liberr NukeOut::init_dust_ring(int restore_context)
         static_cast<Array<Vector<float>>&>(dust_verts) = static_cast<Array<Vector<float>>&>(*v);
     }
     if (data.packets[6] != 0) {
+#if defined(_WIN64)
+        t = static_cast<TexcrdPacket *>(data.packets[6])->get_texs();
+#else
         t = reinterpret_cast<TexArray *>(data.packets[6] + 1);
+#endif
         static_cast<Array<UVPair>&>(dust_tex0) = static_cast<Array<UVPair>&>(*t);
     }
     if (data.packets[10] != 0)
+#if defined(_WIN64)
+        f = static_cast<FacePacket *>(data.packets[10])->get_faces();
+#else
         f = reinterpret_cast<FaceArray *>(data.packets[10] + 1);
+#endif
     if (v != 0 && t != 0 && f != 0) {
         if (data.packets[16] != 0) {
             HierObj *root = static_cast<HierarchyPacket *>(data.packets[16])->get_root();
@@ -2647,11 +2713,19 @@ Liberr NukeOut::init_fire_ring(int first)
     BasicTransformMethod method;
 
     msg = int_str_array->list[ISTR_ART_NUKEGLOWRING_BH3];
+#if defined(_WIN64)
+    // RParam contains a native pointer; two DWORDs cannot hold its x64 layout.
+    union { unsigned long dw; RParam parameter; } raw_param = {0};
+    raw_param.parameter.str = &msg;
+    raw_param.parameter.type = RPARAM_STRING_POINTER;
+    data.set_param(int_str_array->list[ISTR_BH3_NAME], raw_param.parameter);
+#else
     unsigned long param_storage[2];
     param_storage[0] = (unsigned long)&msg;
     param_storage[1] = 4;
     data.set_param(int_str_array->list[ISTR_BH3_NAME],
                    *reinterpret_cast<RParam *>(param_storage));
+#endif
     method.load(&data);
 
     fire_verts.length = 0;
@@ -2663,11 +2737,19 @@ Liberr NukeOut::init_fire_ring(int first)
         fire_verts = *v;
     }
     if (data.packets[6]) {
+#if defined(_WIN64)
+        t = static_cast<TexcrdPacket *>(data.packets[6])->get_texs();
+#else
         t = (TexArray *)(data.packets[6] + 1);
+#endif
         fire_tex0 = *t;
     }
     if (data.packets[10])
+#if defined(_WIN64)
+        f = static_cast<FacePacket *>(data.packets[10])->get_faces();
+#else
         f = (FaceArray *)(data.packets[10] + 1);
+#endif
 
     if (v && t && f) {
         if (data.packets[16]) {

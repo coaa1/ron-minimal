@@ -47,4 +47,4 @@ public:
     // compiler-generated: RecordGame & operator=(const RecordGame &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RecordGame) == 120, "RecordGame: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(RecordGame) == 120, "RecordGame: PDB size 0x78");

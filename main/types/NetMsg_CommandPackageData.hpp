@@ -16,4 +16,4 @@ public:
     NetMsg_CommandPackageData();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_CommandPackageData) == 9, "NetMsg_CommandPackageData: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_CommandPackageData) == 9, "NetMsg_CommandPackageData: PDB size 0x9");

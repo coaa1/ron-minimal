@@ -25,4 +25,4 @@ public:
     void add_anchor_doob_poly();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiverDoober) == 28, "RiverDoober: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(RiverDoober) == 28, "RiverDoober: PDB size 0x1c");

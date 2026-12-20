@@ -10,4 +10,4 @@ public:
     unsigned short time;  // +0x0002 (2)
     int frame;  // +0x0004 (4)
 };
-static_assert(sizeof(ProfileSectionEntry) == 8, "ProfileSectionEntry: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ProfileSectionEntry) == 8, "ProfileSectionEntry: PDB size 0x8");

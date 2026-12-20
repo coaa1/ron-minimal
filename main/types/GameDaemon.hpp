@@ -30,4 +30,4 @@ public:
     void process_victory();
     void process_all();
 };
-static_assert(sizeof(GameDaemon) == 44, "GameDaemon: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(GameDaemon) == 44, "GameDaemon: PDB size 0x2c");

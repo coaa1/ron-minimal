@@ -27,4 +27,4 @@ public:
     // compiler-generated: StringUtilFuncSet & operator=(const StringUtilFuncSet &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StringUtilFuncSet) == 36, "StringUtilFuncSet: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(StringUtilFuncSet) == 36, "StringUtilFuncSet: PDB size 0x24");

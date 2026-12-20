@@ -256,7 +256,7 @@ int ObjectArray<HotSpot>::increase_size(int amount)
         amount = size ? size : 4;
     unsigned int count = size + amount;
     void *storage = malloc(count > (0xffffffffU - 4) / sizeof(HotSpot)
-                           ? 0xffffffffU : count * sizeof(HotSpot) + 4);
+                           ? 0xffffffffU : count * sizeof(HotSpot) + sizeof(size_t));
     HotSpot *new_list = storage ? new (storage) HotSpot[count] : 0;
     size += amount;
     if (flags & 0x80)
@@ -719,7 +719,7 @@ int Popup::on_key_click(int /*ascii*/, int virt)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_popup.obj_36f54769/007c1a20.c
 // SOURCE: main/game/popup.cpp:464
 // STATUS: unowned
-void Popup::on_button_clicked(int id)
+void Popup::on_button_clicked(intptr_t id)
 {
     sound_global.play(S_POPUP_CLOSE);
     BasePop::on_button_clicked(id);
@@ -858,7 +858,7 @@ Liberr Popup::init(int init_flags)
 // FUNCLET: 0x00a9618e 8 __unwindfunclet$?popup_alloc@@YAPAVBasePop@@XZ$0
 BasePop* __cdecl popup_alloc(void)
 {
-    void* allocation = malloc(0x1998);
+    void* allocation = malloc(sizeof(Popup) + sizeof(size_t));
     if (allocation != 0)
     {
         return new (allocation) Popup[1];

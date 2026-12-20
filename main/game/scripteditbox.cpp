@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 58 (game 51, template-instantiation 7)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "scripteditbox.hpp"
 
 
@@ -1445,9 +1447,9 @@ int ScriptEditBox::run_lexer(int start_offset, int end_offset)
     if (size < length) {
         int amount = length - size;
         if (0 < amount) {
-            int increment = color_data.increment < 0 ? size : color_data.increment;
+            int increment = grow_step(color_data);
             if (amount <= increment)
-                amount = color_data.increment < 0 ? size : color_data.increment;
+                amount = grow_step(color_data);
             color_data.increase_size(amount);
         }
     }

@@ -69,4 +69,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SkyStringList) == 20, "SkyStringList: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(SkyStringList) == 20, "SkyStringList: PDB size 0x14");

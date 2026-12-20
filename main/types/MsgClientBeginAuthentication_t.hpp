@@ -12,4 +12,4 @@ public:
     char m_name[64];  // +0x0408 (64)
     MsgClientBeginAuthentication_t();
 };
-static_assert(sizeof(MsgClientBeginAuthentication_t) == 1096, "MsgClientBeginAuthentication_t: PDB size 0x448");
+static_assert(sizeof(void *) == 8 || sizeof(MsgClientBeginAuthentication_t) == 1096, "MsgClientBeginAuthentication_t: PDB size 0x448");

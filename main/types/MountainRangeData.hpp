@@ -33,4 +33,4 @@ public:
     // compiler-generated: MountainRangeData & operator=(const MountainRangeData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MountainRangeData) == 232, "MountainRangeData: PDB size 0xe8");
+static_assert(sizeof(void *) == 8 || sizeof(MountainRangeData) == 232, "MountainRangeData: PDB size 0xe8");

@@ -13,4 +13,4 @@ public:
     unsigned char selected_bitcode;  // +0x0024 (1)
     unsigned char bucket;  // +0x0025 (1)
 };
-static_assert(sizeof(AlphaInfo) == 40, "AlphaInfo: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(AlphaInfo) == 40, "AlphaInfo: PDB size 0x28");

@@ -706,12 +706,20 @@ extern "C" HRESULT __stdcall _imp__MFShutdown();
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, char *commandLine, int show)
 {
     try {
+#if defined(_WIN64)
+        MFStartup(MF_VERSION, MFSTARTUP_FULL);
+#else
         (*(decltype(&MFStartup) *)&_imp__MFStartup)(MF_VERSION, MFSTARTUP_FULL);
+#endif
     } catch (...) {
         MessageBoxW(NULL, L"To play Rise of Nations, please make sure that you have the Media Feature Pack Installed.\n\nPour jouer \u00e0 Rise of Nations, veuillez vous assurer que vous avez le Media Feature Pack install\u00e9.\n\nPer giocare a Rise of Nations, si prega di assicurarsi di disporre il Media Feature Pack installato.\n\nUm Rise of Nations zu spielen, stellen Sie bitte sicher, dass Sie das Media Feature Pack installiert haben.\n\nPara jugar a Rise of Nations, aseg\u00farese de que tiene instalado el Feature Pack de medios.\n", L"Media Feature Pack is Missing", MB_ICONEXCLAMATION);
         return 0;
     }
+#if defined(_WIN64)
+    MFShutdown();
+#else
     (*(decltype(&MFShutdown) *)&_imp__MFShutdown)();
+#endif
     s_selfRestartingMutex = OpenMutexW(MUTEX_ALL_ACCESS, FALSE, L"RiseOfNationsRestart");
     if (s_selfRestartingMutex) {
         if (WaitForSingleObject(s_selfRestartingMutex, 8000) != WAIT_OBJECT_0) {

@@ -4,7 +4,11 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 43 (game 28, template-instantiation 15)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "save.hpp"
+#include <stdint.h>
+#line 8
 #include "../types/UnbuiltCities.hpp"
 #include "../types/Error.hpp"
 #include "../types/Game.hpp"
@@ -210,20 +214,14 @@ extern int sGameSaveVersion = 16;
 // DataWalk's original constructor is inline in the recovered checksums code.
 __forceinline DataWalk::DataWalk() { checksum = 0; input = 0; flags = -1; }
 
-// Preserve signed increment handling, including negative (geometric) growth.
-static __forceinline int array_growth(int capacity, short increment, int required)
-{
-    int amount = required - capacity;
-    int step = increment < 0 ? capacity : increment;
-    return amount <= step ? step : amount;
-}
+#line 220
 
 template<class A>
 static __forceinline int make_array_index_valid(A &array, int index)
 {
     ++index;
     if (array.size < index && 0 < index - array.size)
-        array.increase_size(array_growth(array.size, array.increment, index));
+        array.increase_size(grow_amount(array, index - array.size));
     if (index < array.length)
         index = array.length;
     array.length = index;
@@ -236,7 +234,7 @@ static __forceinline int make_pointer_index_valid(Array<T *> &array, int index)
     ++index;
     if (array.size < index && 0 < index - array.size)
         array.ArrayBaseSimpleCopy<T *>::increase_size(
-            array_growth(array.size, array.increment, index));
+            grow_amount(array, index - array.size));
     if (index < array.length)
         index = array.length;
     array.length = index;
@@ -367,7 +365,12 @@ void PtrArray<Good>::walk_data(DataWalk* walk, int mode)
             if (0 < capacity) {
                 size = capacity;
                 unsigned long long bytes = (unsigned long long)(unsigned int)capacity * sizeof(Good*);
+                #if defined(_WIN64)
+                list = (Good**)malloc((size_t)bytes);
+#else
                 list = (Good**)malloc(bytes > 0xffffffffULL ? 0xffffffffU : (unsigned int)bytes);
+#endif
+#line 371
             }
         }
         flags = saved_flags;
@@ -400,7 +403,7 @@ void PtrArray<Good>::walk_data(DataWalk* walk, int mode)
         if (0 < length) {
             do {
                 if (list[i]) {
-                    void* memory = malloc(sizeof(Good) + sizeof(unsigned int));
+                    void* memory = malloc(sizeof(Good) + sizeof(size_t)); // Include the native array cookie.
                     list[i] = memory ? new (memory) Good[1] : 0;
                 }
                 ++i;
@@ -491,13 +494,13 @@ void PtrArray<Item>::walk_data(DataWalk *walk, int mode)
     } else {
         for (; i < length; ++i) {
             walk->walk_function(&present, &present + 1);
-            items.list[i] = (Item *)(unsigned int)present;
+            items.list[i] = (Item *)(uintptr_t)present /* Temporary presence marker; replaced before dereference. */;
         }
     }
     if (walk->input) {
         for (i = 0; i < items.length; ++i) {
             if (items.list[i]) {
-                void *memory = malloc(sizeof(Item) + sizeof(unsigned int));
+                void *memory = malloc(sizeof(Item) + sizeof(size_t)); // Include the native array cookie.
                 items.list[i] = memory ? new (memory) Item[1] : 0;
             }
         }
@@ -636,7 +639,7 @@ void MultiPtrArray<Object>::walk_data(DataWalk* walk, int mode)
     } else if (0 < len) {
         do {
             walk->walk_function(&present, &present + 1);
-            list[i] = (Object*)(unsigned int)present;
+            list[i] = (Object*)(uintptr_t)present /* Temporary presence marker; replaced before dereference. */;
             ++i;
         } while (i < len);
     }
@@ -959,6 +962,17 @@ int Array<ScriptType *>::make_valid(int index)
 // SOURCE: main/basic/array.h:335
 // STATUS: unowned
 // KIND: template-instantiation
+#if defined(_WIN64)
+int Array<Item *>::init(int n, int)
+{
+    // The recovered x86 entry used ECX as a count; x64 uses the declared ABI.
+    delete[] list;
+    size = n;
+    if (n > 0)
+        list = new Item *[n];
+    return 0;
+}
+#else
 int Array<Item *>::init(int, int)
 {
     // LTCG fixes the target to items and passes the allocation count in ECX.
@@ -970,6 +984,8 @@ int Array<Item *>::init(int, int)
         items.list = new Item *[n];
     return 0;
 }
+#endif
+#line 973
 
 // FUNCTION: riseofnations 0x0045db40 96
 // SYMBOL: Array<Item *>::make_valid
@@ -1026,7 +1042,7 @@ String LoadWin::load(const String &title, const String &directory,
                      const String &extension, int include_infowin, int reverse_sort)
 {
     return exec(title, directory, extension, EMPTY_STRING, include_infowin,
-                Load, reverse_sort, (int)this);
+                Load, reverse_sort, (int)(intptr_t)this); // storage_type is ignored by fill_listbox.
 }
 
 // FUNCTION: riseofnations 0x0045de60 94
@@ -1041,7 +1057,7 @@ String LoadWin::save(const String &title, const String &directory,
                      int include_infowin, int reverse_sort)
 {
     // The original ignores both flags in save mode.
-    return exec(title, directory, extension, def_file, 0, Save, 0, (int)this);
+    return exec(title, directory, extension, def_file, 0, Save, 0, (int)(intptr_t)this); // storage_type is ignored by fill_listbox.
 }
 
 // FUNCTION: riseofnations 0x0045dec0 105
@@ -1873,15 +1889,8 @@ void WalkDataGame::walk_data(DataWalk *data)
                     if (GameAccess::objects.lists[who].list[o]) {
                         if (units.lists[who].size < n &&
                             0 < n - units.lists[who].size) {
-                            int grow = units.lists[who].increment < 0
-                                ? units.lists[who].size
-                                : units.lists[who].increment;
-                            int amount = n - units.lists[who].size;
-                            if (amount <= grow)
-                                amount = units.lists[who].increment < 0
-                                    ? units.lists[who].size
-                                    : units.lists[who].increment;
-                            units.lists[who].increase_size(amount);
+                            units.lists[who].increase_size(grow_amount(units.lists[who], n - units.lists[who].size));
+#line 1885
                         }
                         int length = n;
                         if (n < units.lists[who].length)
@@ -3661,17 +3670,17 @@ int SaveGame::verify_save()
     }
 
     sum.accum = 1;
-    ::goods.walk_data(&sum, reinterpret_cast<int>(context));
+    ::goods.walk_data(&sum, (int)(intptr_t)context /* mode is unused by this specialization. */);
     walk_function(&sum.accum, &sum.size);
 
     sum.accum = 1;
-    items.walk_data(&sum, reinterpret_cast<int>(context));
+    items.walk_data(&sum, (int)(intptr_t)context /* mode is unused by this specialization. */);
     walk_function(&sum.accum, &sum.size);
 
     sum.accum = 1;
     data->walk_function(&regions.sea, &regions.coords);
     regions.list.walk_data(&sum, -1);
-    regions.coords.walk_data(&sum, reinterpret_cast<int>(&regions));
+    regions.coords.walk_data(&sum, (int)(intptr_t)&regions /* Array<WCoordData>::walk_data ignores mode. */);
     walk_function(&sum.accum, &sum.size);
 
     sum.accum = 1;

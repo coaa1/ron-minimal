@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<WaveStruct> & operator=(ArrayBase<WaveStruct> &&)
     // compiler-generated: ArrayBase<WaveStruct> & operator=(const ArrayBase<WaveStruct> &)
 };
-static_assert(sizeof(ArrayBase<WaveStruct>) == 24, "ArrayBase<WaveStruct>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<WaveStruct>) == 24, "ArrayBase<WaveStruct>: PDB size 0x18");

@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include <string.h>
+#include <stdint.h>
 #include "Skybox_strformat.hpp"
 
 wchar_t SkyString::m_NullStr[2] = {};
@@ -26,6 +27,13 @@ inline void operator delete[](void *ptr)
 
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include "../types/SkyString.hpp"
+#if defined(_WIN64)
+// x64: the 32-bit build called the out-of-line copy another file emitted; the x64 compiler inlines every use
+// there and emits none, so this file needs its own (x86 code unchanged)
+inline SkyString::SkyString(const SkyString &s)
+    : m_Data(m_NullStr), m_narrowData(0), m_Length(0), m_AllocatedLength(0)
+{ *this = s; }
+#endif
 
 
 // FUNCTION: riseofnations 0x00a1f230 8
@@ -676,7 +684,8 @@ SkyString& SkyString::operator+=(wchar_t ch)
 {
     if (ch != L'\0')
     {
-        SetLength(m_Length + 1, (wchar_t)this);
+        // SetLength ignores padChar, so discarding address bits is harmless.
+        SetLength(m_Length + 1, (wchar_t)(uintptr_t)this);
         m_Data[m_Length - 1] = ch;
     }
     return *this;
@@ -858,7 +867,8 @@ void SkyString::append(const SkyString& other)
     if (other.m_Length != 0)
     {
         oldLength = m_Length;
-        SetLength(other.m_Length + oldLength, (wchar_t)this);
+        // SetLength ignores padChar, so discarding address bits is harmless.
+        SetLength(other.m_Length + oldLength, (wchar_t)(uintptr_t)this);
         memcpy(m_Data + oldLength, other.m_Data, other.m_Length * 2);
     }
 }
@@ -1337,7 +1347,8 @@ SkyString& __thiscall SkyString::operator+=(const wchar_t* text)
 
         if (length != 0)
         {
-            SetLength(oldLength + length, (wchar_t)(text + 1));
+            // SetLength ignores padChar, so discarding address bits is harmless.
+            SetLength(oldLength + length, (wchar_t)(uintptr_t)(text + 1));
             memcpy(m_Data + oldLength, text, length * 2);
         }
         return *this;
@@ -1357,7 +1368,8 @@ SkyString& __thiscall SkyString::operator+=(const SkyString& other)
     if (other.m_Length != 0)
     {
         unsigned int oldLength = m_Length;
-        SetLength(other.m_Length + oldLength, (wchar_t)this);
+        // SetLength ignores padChar, so discarding address bits is harmless.
+        SetLength(other.m_Length + oldLength, (wchar_t)(uintptr_t)this);
         memcpy(m_Data + oldLength, other.m_Data, other.m_Length * 2);
     }
     return *this;

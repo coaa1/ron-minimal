@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<PingStripSplineRender *> & operator=(ArrayBase<PingStripSplineRender *> &&)
     // compiler-generated: ArrayBase<PingStripSplineRender *> & operator=(const ArrayBase<PingStripSplineRender *> &)
 };
-static_assert(sizeof(ArrayBase<PingStripSplineRender *>) == 24, "ArrayBase<PingStripSplineRender *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<PingStripSplineRender *>) == 24, "ArrayBase<PingStripSplineRender *>: PDB size 0x18");

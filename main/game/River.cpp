@@ -17,6 +17,7 @@
 #include "../types/StringTable.hpp"
 #include "../types/Rivers.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include <new>
 #include "../types/RiverSectionOut.hpp"
 #include "../types/TileSet.hpp"
@@ -415,7 +416,8 @@ void River::one_time_init()
     debug_creation_spline_rs.mip_filter[0] = MIP_POINT;
     debug_creation_spline_rs.mipmap_bias[0] = 0.0f;
     debug_creation_spline_rs.add_pshader_situation(int_str_array->list[ISTR_SHADER_SITUATION], int_str_array->list[ISTR_RIVER_SPLINE_SHADER]);
-    width_fractal.init(50, 50, 2, reinterpret_cast<int>(&debug_creation_spline_rs), 2, 0);
+    // Fractal::init ignores argument four; narrowing this address is harmless.
+    width_fractal.init(50, 50, 2, (int)(intptr_t)&debug_creation_spline_rs, 2, 0);
 }
 
 // FUNCTION: riseofnations 0x00883e30 108

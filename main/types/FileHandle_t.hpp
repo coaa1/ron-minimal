@@ -4,6 +4,13 @@
 #pragma once
 
 // DEFINED: e:\agent\_work\2\s\main\basic\skybox_filesystem.h:404
+#if defined(_WIN64)
+#include <stdint.h>
+enum FileHandle_t : uintptr_t {  // holds a Win32 HANDLE
+    INVALID_OS_HANDLE = UINTPTR_MAX,
+};
+#else
 enum FileHandle_t : unsigned int {
     INVALID_OS_HANDLE = 4294967295,
 };
+#endif

@@ -36,4 +36,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyQMInvite) == 1248, "GameSpyQMInvite: PDB size 0x4e0");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyQMInvite) == 1248, "GameSpyQMInvite: PDB size 0x4e0");

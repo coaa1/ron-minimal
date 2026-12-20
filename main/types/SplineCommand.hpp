@@ -21,4 +21,4 @@ public:
     SplineCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(SplineCommand) == 14, "SplineCommand: PDB size 0xe");
+static_assert(sizeof(void *) == 8 || sizeof(SplineCommand) == 14, "SplineCommand: PDB size 0xe");

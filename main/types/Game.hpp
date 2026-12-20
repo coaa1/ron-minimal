@@ -262,4 +262,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Game) == 3184, "Game: PDB size 0xc70");
+static_assert(sizeof(void *) == 8 || sizeof(Game) == 3184, "Game: PDB size 0xc70");

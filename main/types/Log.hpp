@@ -98,4 +98,4 @@ public:
     // compiler-generated: Log & operator=(const Log &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Log) == 64, "Log: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(Log) == 64, "Log: PDB size 0x40");

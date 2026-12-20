@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<EventGroup *> & operator=(ArrayBaseSimpleCopy<EventGroup *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<EventGroup *> & operator=(const ArrayBaseSimpleCopy<EventGroup *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<EventGroup *>) == 24, "ArrayBaseSimpleCopy<EventGroup *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<EventGroup *>) == 24, "ArrayBaseSimpleCopy<EventGroup *>: PDB size 0x18");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: PtrArray<StreamAccount> & operator=(const PtrArray<StreamAccount> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<StreamAccount>) == 28, "PtrArray<StreamAccount>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<StreamAccount>) == 28, "PtrArray<StreamAccount>: PDB size 0x1c");

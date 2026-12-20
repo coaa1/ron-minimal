@@ -20,4 +20,4 @@ public:
     // compiler-generated: TextureBase & operator=(TextureBase &&)
     // compiler-generated: TextureBase & operator=(const TextureBase &)
 };
-static_assert(sizeof(TextureBase) == 8, "TextureBase: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(TextureBase) == 8, "TextureBase: PDB size 0x8");

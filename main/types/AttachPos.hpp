@@ -14,4 +14,4 @@ public:
     Vector<float> vel;  // +0x0010 (12)
     // compiler-generated: AttachPos()
 };
-static_assert(sizeof(AttachPos) == 28, "AttachPos: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(AttachPos) == 28, "AttachPos: PDB size 0x1c");

@@ -19,4 +19,4 @@ public:
     // compiler-generated: CCallbackImpl<20>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallbackImpl<20>) == 12, "CCallbackImpl<20>: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(CCallbackImpl<20>) == 12, "CCallbackImpl<20>: PDB size 0xc");

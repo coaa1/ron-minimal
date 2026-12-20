@@ -28,4 +28,4 @@ public:
     // compiler-generated: StatWinEntry2 & operator=(const StatWinEntry2 &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StatWinEntry2) == 200, "StatWinEntry2: PDB size 0xc8");
+static_assert(sizeof(void *) == 8 || sizeof(StatWinEntry2) == 200, "StatWinEntry2: PDB size 0xc8");

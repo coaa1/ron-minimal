@@ -22,7 +22,7 @@ public:
     // compiler-generated: Crossplay::Lobby::DTO::JoinLobbyDTO & operator=(const Crossplay::Lobby::DTO::JoinLobbyDTO &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(JoinLobbyDTO) == 312, "Crossplay::Lobby::DTO::JoinLobbyDTO: PDB size 0x138");
+static_assert(sizeof(void *) == 8 || sizeof(JoinLobbyDTO) == 312, "Crossplay::Lobby::DTO::JoinLobbyDTO: PDB size 0x138");
 }  // namespace DTO
 }  // namespace Lobby
 }  // namespace Crossplay

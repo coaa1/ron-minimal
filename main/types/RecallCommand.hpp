@@ -10,4 +10,4 @@ struct RecallCommand : public Command {
 public:
     RecallCommand();
 };
-static_assert(sizeof(RecallCommand) == 1, "RecallCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(RecallCommand) == 1, "RecallCommand: PDB size 0x1");

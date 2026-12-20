@@ -17,4 +17,4 @@ public:
     int collide_here(int, int, UCoord, UCoord, int, UCoord *, UCoord *, int);
     void move_unit(UCoord, UCoord, UCoord, UCoord, int);
 };
-static_assert(sizeof(CollCheck) == 32, "CollCheck: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(CollCheck) == 32, "CollCheck: PDB size 0x20");

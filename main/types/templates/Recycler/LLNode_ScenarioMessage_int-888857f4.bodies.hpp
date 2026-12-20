@@ -18,7 +18,7 @@ inline LLNode<ScenarioMessage,int> * Recycler<LLNode<ScenarioMessage,int> >::pop
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(LLNode<ScenarioMessage,int>) + (__has_trivial_destructor(LLNode<ScenarioMessage,int>) ? 0 : sizeof(unsigned int)))) LLNode<ScenarioMessage,int>[1];
+        node = new (malloc(sizeof(LLNode<ScenarioMessage,int>) + (__has_trivial_destructor(LLNode<ScenarioMessage,int>) ? 0 : sizeof(size_t)))) LLNode<ScenarioMessage,int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;

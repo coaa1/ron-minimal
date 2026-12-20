@@ -24,4 +24,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RenderWindow) == 32, "RenderWindow: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(RenderWindow) == 32, "RenderWindow: PDB size 0x20");

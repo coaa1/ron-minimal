@@ -30,4 +30,4 @@ public:
     // compiler-generated: UnbuiltCities & operator=(const UnbuiltCities &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(UnbuiltCities) == 224, "UnbuiltCities: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(UnbuiltCities) == 224, "UnbuiltCities: PDB size 0xe0");

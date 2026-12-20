@@ -22,4 +22,4 @@ public:
     // compiler-generated: ~ScenarioMessage()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScenarioMessage) == 36, "ScenarioMessage: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioMessage) == 36, "ScenarioMessage: PDB size 0x24");

@@ -41,6 +41,7 @@ static __forceinline int transparent_right(const unsigned long *row, int width)
 
 static __forceinline unsigned long *offset_row(unsigned long *row, int pitch)
 {
+    // pitch is a byte stride; both casts preserve the full pointer on x64.
     return reinterpret_cast<unsigned long *>(reinterpret_cast<char *>(row) + pitch);
 }
 

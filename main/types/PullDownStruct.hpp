@@ -22,4 +22,4 @@ public:
     // compiler-generated: PullDownStruct & operator=(const PullDownStruct &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PullDownStruct) == 64, "PullDownStruct: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(PullDownStruct) == 64, "PullDownStruct: PDB size 0x40");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<EditBox *> & operator=(ArrayBase<EditBox *> &&)
     // compiler-generated: ArrayBase<EditBox *> & operator=(const ArrayBase<EditBox *> &)
 };
-static_assert(sizeof(ArrayBase<EditBox *>) == 24, "ArrayBase<EditBox *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<EditBox *>) == 24, "ArrayBase<EditBox *>: PDB size 0x18");

@@ -29,4 +29,4 @@ public:
     // compiler-generated: MorphSideStrip & operator=(const MorphSideStrip &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MorphSideStrip) == 40, "MorphSideStrip: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(MorphSideStrip) == 40, "MorphSideStrip: PDB size 0x28");

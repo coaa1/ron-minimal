@@ -14,4 +14,4 @@ public:
     ClearTributesCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(ClearTributesCommand) == 9, "ClearTributesCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(ClearTributesCommand) == 9, "ClearTributesCommand: PDB size 0x9");

@@ -15,4 +15,4 @@ public:
     // compiler-generated: GSClientDeny_t()
 };
 #pragma pack(pop)
-static_assert(sizeof(GSClientDeny_t) == 140, "GSClientDeny_t: PDB size 0x8c");
+static_assert(sizeof(void *) == 8 || sizeof(GSClientDeny_t) == 140, "GSClientDeny_t: PDB size 0x8c");

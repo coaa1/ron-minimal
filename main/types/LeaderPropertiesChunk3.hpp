@@ -17,4 +17,4 @@ public:
     unsigned char team_color;  // +0x00e4 (1)
     int difficulty;  // +0x00e8 (4)
 };
-static_assert(sizeof(LeaderPropertiesChunk3) == 236, "LeaderPropertiesChunk3: PDB size 0xec");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderPropertiesChunk3) == 236, "LeaderPropertiesChunk3: PDB size 0xec");

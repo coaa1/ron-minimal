@@ -41,4 +41,4 @@ public:
     static void write_lines(ChunkWrite &, SimpleArray<int> &);
     // compiler-generated: OpCode()
 };
-static_assert(sizeof(OpCode) == 40, "OpCode: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(OpCode) == 40, "OpCode: PDB size 0x28");

@@ -15,6 +15,7 @@
 #include "../types/Game.hpp"
 #include "../types/ScenarioEditor.hpp"
 #include <intrin.h>
+#include <stdint.h>
 #include <wchar.h>
 #include "../types/Font.hpp"
 #include "../types/Options.hpp"
@@ -143,7 +144,8 @@ void IFaceEditorUnit::init(Window *parent)
                     size = nation_count.data->capacity + 1;
                     wcscpy_s(nation_count.data->str, size, String::buff);
                 }
-                nations->item(nation_count, count, COLOR_NONE, COLOR_NONE, static_cast<int>(size), reinterpret_cast<int>(buffer));
+                // Safe narrowing: ComboBox::item ignores dy; this value is never used as a pointer.
+                nations->item(nation_count, count, COLOR_NONE, COLOR_NONE, static_cast<int>(size), static_cast<int>(reinterpret_cast<intptr_t>(buffer)));
             }
             nations->selected = 1;
         }
@@ -295,7 +297,7 @@ void IFaceEditorUnit::on_button_up(int /*id*/)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifaceeditorunit.obj_5276a387/00996770.c
 // SOURCE: main/game/ifaceeditorunit.cpp:332
 // STATUS: unowned
-void IFaceEditorUnit::on_button_move(int /*id*/)
+void IFaceEditorUnit::on_button_move(intptr_t /*id*/)
 {
 }
 

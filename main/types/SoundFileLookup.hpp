@@ -28,4 +28,4 @@ public:
     // compiler-generated: SoundFileLookup & operator=(const SoundFileLookup &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SoundFileLookup) == 52, "SoundFileLookup: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(SoundFileLookup) == 52, "SoundFileLookup: PDB size 0x34");

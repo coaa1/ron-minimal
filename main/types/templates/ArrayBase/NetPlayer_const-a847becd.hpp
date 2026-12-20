@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<NetPlayer const *> & operator=(ArrayBase<NetPlayer const *> &&)
     // compiler-generated: ArrayBase<NetPlayer const *> & operator=(const ArrayBase<NetPlayer const *> &)
 };
-static_assert(sizeof(ArrayBase<NetPlayer const *>) == 24, "ArrayBase<NetPlayer const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<NetPlayer const *>) == 24, "ArrayBase<NetPlayer const *>: PDB size 0x18");

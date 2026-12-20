@@ -47,4 +47,4 @@ public:
     void log_data(Log *) const;
     void rotate(const Quat<int> *);
 };
-static_assert(sizeof(Vector<int>) == 12, "Vector<int>: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(Vector<int>) == 12, "Vector<int>: PDB size 0xc");

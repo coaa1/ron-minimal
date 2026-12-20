@@ -26,4 +26,4 @@ public:
     int remove(int, int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(EditorGroup) == 64, "EditorGroup: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(EditorGroup) == 64, "EditorGroup: PDB size 0x40");

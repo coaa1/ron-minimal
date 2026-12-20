@@ -6,6 +6,7 @@
 // FUNCTIONS: 11 (game 11)
 #include "mpdropwin.hpp"
 #include <wchar.h>
+#include <stdint.h>
 #include "game.hpp"
 #include "miscaccess.hpp"
 #include "../basic/str.hpp"
@@ -316,7 +317,8 @@ void MPDropWin::add_chat(const String &new_chat, const NetPlayer *player)
         chat = new_chat;
     StringBox *box = mp_drop_win.find_stringbox(int_str_array->list[491], -1, 0);
     if (box && box->x_stringlist)
-        box->x_stringlist->add(chat, EMPTY_STRING, (int)player, 1, 0);
+        // The sender is a pointer-valued ID; StringList must retain its full width (headers.md).
+        box->x_stringlist->add(chat, EMPTY_STRING, (intptr_t)player, 1, 0);
 }
 // gc40 castfix: receivers of LTCG constant-this callees
 #include "../globals/game/miscaccess.hpp"
@@ -344,7 +346,7 @@ int MPDropWin::on_modal()
 // SOURCE: main/game/mpdropwin.cpp:204
 // STATUS: unowned
 // FUNCLET: 0x00aa67c7 8 __unwindfunclet$?on_button_clicked@MPDropWin@@UAEXH@Z$0
-void MPDropWin::on_button_clicked(int id)
+void MPDropWin::on_button_clicked(intptr_t id)
 {
     if (id < 0)
         return;
@@ -355,7 +357,8 @@ void MPDropWin::on_button_clicked(int id)
         {
             if (netsys && netsys->local_player && netsys->local_player->is_observer())
                 return;
-            netdaemon.send_drop_vote(console.play, id);
+            // Drop-vote options remain 32-bit values in the network protocol.
+            netdaemon.send_drop_vote(console.play, (int)id);
             return;
         }
         save_game.save_game_screen(0, String(L"SVX"), EMPTY_STRING);
@@ -409,7 +412,7 @@ int MPDropWin::on_button_redraw(Button *button, const String &)
         if ((button->Window::flags & 0x18) != 0)
             goto disabled;
 
-        text = int_str_array->list[0x1518 / sizeof(String)];
+        text = int_str_array->list[270]; // Original String-table index: 0x1518 / 20.
         if (button->passover == 0) {
             if (button->has_focus()) {
                 color.rgb = 0xffb4b4b4;
@@ -427,7 +430,7 @@ int MPDropWin::on_button_redraw(Button *button, const String &)
         }
     } else {
 disabled:
-        text = int_str_array->list[0x1504 / sizeof(String)];
+        text = int_str_array->list[269]; // Original String-table index: 0x1504 / 20.
     }
 
     int value = button->gs_buffer ? button->gs_buffer->get_height() : 0;

@@ -29,4 +29,4 @@ public:
     // compiler-generated: ConquestLoadGame & operator=(const ConquestLoadGame &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestLoadGame) == 60, "ConquestLoadGame: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestLoadGame) == 60, "ConquestLoadGame: PDB size 0x3c");

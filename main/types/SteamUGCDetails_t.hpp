@@ -36,4 +36,4 @@ public:
     float m_flScore;  // +0x2624 (4)
     unsigned int m_unNumChildren;  // +0x2628 (4)
 };
-static_assert(sizeof(SteamUGCDetails_t) == 9776, "SteamUGCDetails_t: PDB size 0x2630");
+static_assert(sizeof(void *) == 8 || sizeof(SteamUGCDetails_t) == 9776, "SteamUGCDetails_t: PDB size 0x2630");

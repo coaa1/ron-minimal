@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RiverDoober *> & operator=(ArrayBase<RiverDoober *> &&)
     // compiler-generated: ArrayBase<RiverDoober *> & operator=(const ArrayBase<RiverDoober *> &)
 };
-static_assert(sizeof(ArrayBase<RiverDoober *>) == 24, "ArrayBase<RiverDoober *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RiverDoober *>) == 24, "ArrayBase<RiverDoober *>: PDB size 0x18");

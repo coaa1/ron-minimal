@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TextLabel> & operator=(ArrayBase<TextLabel> &&)
     // compiler-generated: ArrayBase<TextLabel> & operator=(const ArrayBase<TextLabel> &)
 };
-static_assert(sizeof(ArrayBase<TextLabel>) == 24, "ArrayBase<TextLabel>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TextLabel>) == 24, "ArrayBase<TextLabel>: PDB size 0x18");

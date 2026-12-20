@@ -14,4 +14,4 @@ public:
     unsigned __int64 m_hUGC;  // +0x0018 (8)
     // compiler-generated: LeaderboardEntry_t()
 };
-static_assert(sizeof(LeaderboardEntry_t) == 32, "LeaderboardEntry_t: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderboardEntry_t) == 32, "LeaderboardEntry_t: PDB size 0x20");

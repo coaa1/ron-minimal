@@ -13,4 +13,4 @@ public:
     unsigned int m_unTotalMatchingResults;  // +0x0010 (4)
     bool m_bCachedData;  // +0x0014 (1)
 };
-static_assert(sizeof(SteamUGCQueryCompleted_t) == 24, "SteamUGCQueryCompleted_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(SteamUGCQueryCompleted_t) == 24, "SteamUGCQueryCompleted_t: PDB size 0x18");

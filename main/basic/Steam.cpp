@@ -6,6 +6,7 @@
 // FUNCTIONS: 154 (crt-or-library 60, game 80, template-instantiation 14)
 #define _NO_CRT_STDIO_INLINE
 #include "Steam.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/ISteamUser.hpp"
 #include "../types/CSteamAPIContext.hpp"
 #include "../types/ISteamNetworking.hpp"
@@ -39,6 +40,9 @@
 #include "../types/SteamLobbyMgr.hpp"
 #include "../types/SteamLobby.hpp"
 #include "../types/CP2PAuthPlayer.hpp"
+#if defined(_WIN64)
+#include "../types/templates/Array/OnlineService_StatItem-ff650117.hpp"
+#endif
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *STEAM_LOBBY_SCENARIO_DATA$initializer$)(void);  // DATA: riseofnations 0x00ac653c 4
@@ -170,7 +174,7 @@ static __forceinline void append_friend(PtrArray<BHG::RiseUser> &friends, BHG::R
 {
     // LTCG shares this pointer-array growth with the int-array implementation.
     if (friends.size <= friends.length)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&friends)->ArrayBaseSimpleCopy<int>::increase_size(friends.increment);
+        array_grow(friends, friends.increment);
     friends.list[friends.length++] = user;
 }
 
@@ -700,7 +704,7 @@ int ObjectArray<SteamServer>::increase_size(int amount)
         amount = size ? size : 4;
 
     unsigned int count = size + amount;
-    unsigned __int64 bytes = (unsigned __int64)count * sizeof(SteamServer) + sizeof(unsigned int);
+    unsigned __int64 bytes = (unsigned __int64)count * sizeof(SteamServer) + sizeof(size_t); // MSVC's array cookie is pointer-sized.
     SteamServer *new_list = new (malloc(bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes)) SteamServer[count];
 
     size += amount;
@@ -2148,7 +2152,7 @@ void Steam::dealloc_memory()
 void Steam::wipe_data()
 {
     // Preserve the original out-of-line STL assign calls.
-    std::wstring &(std::wstring::*volatile assign)(const wchar_t *, unsigned int) = &std::wstring::assign;
+    std::wstring &(std::wstring::*volatile assign)(const wchar_t *, size_t) = &std::wstring::assign;
 
     OnlineService::m_numberOfCurrentPlayers = -1;
     m_current_lobby = 0;
@@ -2158,7 +2162,12 @@ void Steam::wipe_data()
     m_stats_received = false;
     // OnlineService exposes this Array only as opaque bytes; +4 is its length.
     const int emptyQueueLength = 0;
+#if defined(_WIN64)
+    // The queue's inherited length follows an eight-byte vtable pointer on x64.
+    reinterpret_cast<Array<OnlineService::StatItem> *>(m_stat_achieve_queue)->length = emptyQueueLength;
+#else
     memcpy(m_stat_achieve_queue + 4, &emptyQueueLength, sizeof(emptyQueueLength));
+#endif
     m_userName = 0;
     m_is_player_invited = false;
     (m_invite_server_id.*assign)(L"", 0u);
@@ -2833,12 +2842,20 @@ void __cdecl SBL_GenerateCallStack(_EXCEPTION_POINTERS *exception, int, char *)
     STACKFRAME64 frame;
     memset(&frame, 0, sizeof(frame));
 
+#if defined(_WIN64)
+    frame.AddrPC.Offset = context.Rip;
+    frame.AddrFrame.Offset = context.Rbp;
+    frame.AddrStack.Offset = context.Rsp;
+    const DWORD machine = IMAGE_FILE_MACHINE_AMD64;
+#else
     frame.AddrPC.Offset = context.Eip;
     frame.AddrFrame.Offset = context.Ebp;
+    frame.AddrStack.Offset = context.Esp;
+    const DWORD machine = IMAGE_FILE_MACHINE_I386;
+#endif
     frame.AddrPC.Mode = AddrModeFlat;
     frame.AddrFrame.Mode = AddrModeFlat;
     frame.AddrStack.Mode = AddrModeFlat;
-    frame.AddrStack.Offset = context.Esp;
 
     const int maxStackFrames = 100;
     DWORD64 addresses[maxStackFrames];
@@ -2846,7 +2863,7 @@ void __cdecl SBL_GenerateCallStack(_EXCEPTION_POINTERS *exception, int, char *)
     do {
         HANDLE thread = GetCurrentThread();
         HANDLE currentProcess = GetCurrentProcess();
-        if (!StackWalk64(IMAGE_FILE_MACHINE_I386, currentProcess, thread,
+        if (!StackWalk64(machine, currentProcess, thread,
                          &frame, &context, NULL, SymFunctionTableAccess64,
                          SymGetModuleBase64, NULL))
             break;

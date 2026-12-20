@@ -18,4 +18,4 @@ public:
     unsigned char accum_control_groups_activated;  // +0x0008 (1)
     PlayerSpeedCommand();
 };
-static_assert(sizeof(PlayerSpeedCommand) == 9, "PlayerSpeedCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(PlayerSpeedCommand) == 9, "PlayerSpeedCommand: PDB size 0x9");

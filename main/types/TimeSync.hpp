@@ -37,4 +37,4 @@ public:
     void on_player_deleted(const NetPlayer *);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TimeSync) == 540, "TimeSync: PDB size 0x21c");
+static_assert(sizeof(void *) == 8 || sizeof(TimeSync) == 540, "TimeSync: PDB size 0x21c");

@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 33 (game 33)
 #include "turncontrol.hpp"
+#include <stdint.h>
 #include "miscaccess.hpp"
 #include "../types/CommandManager.hpp"
 #include "../types/Game.hpp"
@@ -695,11 +696,11 @@ void TurnControl::end_cannon_time()
         msg = loc_str_array_orig.list[LSTR_GAME_SPEED];
         msg += ::game_speeds.list.list[speed].name;
         Coord nowhere(-1);
-        // Preserve the original unused add_message arguments.
+        // add_message ignores delta_time/doober; truncating these addresses is safe.
         MiscAccess::message_win.add_message(
             msg, nowhere, nowhere, 0, RED, -1,
-            reinterpret_cast<int>(&msg), 0, nullptr,
-            reinterpret_cast<int>(&msg));
+            (int)(intptr_t)&msg, 0, nullptr,
+            (int)(intptr_t)&msg);
         ::sound_global.play(S_GAME_SPEED_CHANGE);
     }
     cannon_saved_speed = 0;
@@ -801,11 +802,11 @@ void TurnControl::speed_set(int playback, int new_speed, int force)
         selected_speed = playback_speed;
     }
     msg += game_speeds.list.list[selected_speed].name;
-    // Preserve the original unused add_message arguments.
+    // add_message ignores delta_time/doober; truncating these addresses is safe.
     MiscAccess::message_win.add_message(msg,
         nowhere,
         nowhere,
-        0, RED, -1, (int)&msg, 0, 0, (int)&msg);
+        0, RED, -1, (int)(intptr_t)&msg, 0, 0, (int)(intptr_t)&msg);
     ::sound_global.play(S_GAME_SPEED_CHANGE);
 }
 
@@ -1179,8 +1180,9 @@ void TurnControl::check_cannon_time() {
     if (GameAccess::turn_control.cannon_time_who >= 0 &&
         GameAccess::game.frame - GameAccess::turn_control.cannon_time_stamp > 0x4a) {
         msg = loc_str_array_orig.list[LSTR_CANNON_EXPIRED];
+        // add_message ignores delta_time/doober; truncating these addresses is safe.
         MiscAccess::message_win.add_message(msg, Coord(-1), Coord(-1), 0, RED, -1,
-            reinterpret_cast<int>(&msg), 0, nullptr, reinterpret_cast<int>(&msg));
+            (int)(intptr_t)&msg, 0, nullptr, (int)(intptr_t)&msg);
         GameAccess::turn_control.end_cannon_time();
         sound_global.play(S_CANNON_TIME_DEACTIVATED);
         if ((player_profile.notify_flags.ptr[2] & 0x10) != 0) {
@@ -1235,7 +1237,8 @@ void TurnControl::toggle_pause(int play)
                 {
                     String player_name = player->nameWithPlatformSymbol();
                     pause_message = pause_message.parse(player_name, 10 - player->pauses);
-                    unused_message_argument = reinterpret_cast<int>(&player_name);
+                    // add_message ignores delta_time/doober; this address is never dereferenced.
+                    unused_message_argument = (int)(intptr_t)&player_name;
                 }
                 MiscAccess::message_win.add_message(
                     pause_message, Coord(-1), Coord(-1), 0, RED, -1, unused_message_argument, 0, 0, unused_message_argument);

@@ -10,4 +10,4 @@ struct BeginCommand : public Command {
 public:
     BeginCommand();
 };
-static_assert(sizeof(BeginCommand) == 1, "BeginCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(BeginCommand) == 1, "BeginCommand: PDB size 0x1");

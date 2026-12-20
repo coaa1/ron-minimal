@@ -63,4 +63,4 @@ public:
     // compiler-generated: ISteamUserStats & operator=(ISteamUserStats &&)
     // compiler-generated: ISteamUserStats & operator=(const ISteamUserStats &)
 };
-static_assert(sizeof(ISteamUserStats) == 4, "ISteamUserStats: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamUserStats) == 4, "ISteamUserStats: PDB size 0x4");

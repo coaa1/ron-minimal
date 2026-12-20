@@ -267,7 +267,12 @@ void IFaceEditorNationSelect::on_redraw()
     graphsys->update_depth += 2;
     // The original pushes the residual ECX as the unused 'star' argument.
     // Preserve the linked bulk body's buffer-pointer value for that argument.
+#if defined(_WIN64)
+    // draw_scroll never reads its 'star' argument; no buffer pointer is needed.
+    iface_render_manager.draw_scroll(&bounds, 0, 0, BLACK);
+#else
     iface_render_manager.draw_scroll(&bounds, reinterpret_cast<int>(buffer), 0, BLACK);
+#endif
 }
 
 // FUNCTION: riseofnations 0x0098bd40 47
@@ -284,7 +289,12 @@ void IFaceEditorNationSelect::on_button_clicked(Button *button)
     editor->chosen_leader_change = 1;
     // LTCG made exec_index's receiver constant; the original still passes this
     // as its second explicit argument (0x0098bd48).
+#if defined(_WIN64)
+    // exec_index never reads its second argument; no receiver pointer is needed.
+    options.exec_index(static_cast<IFaceButton *>(button)->option, 0);
+#else
     options.exec_index(static_cast<IFaceButton *>(button)->option, (int)this);
+#endif
 }
 
 // FUNCTION: riseofnations 0x0098bd70 1

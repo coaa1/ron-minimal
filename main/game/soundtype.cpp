@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 17 (game 17)
+#include "../basic/arraygrow.hpp"
 #include "soundtype.hpp"
 #include <stdlib.h>
 #include <wchar.h>
@@ -37,8 +38,7 @@ static __forceinline int increase_sound_lookup_capacity(ObjectArray<SoundTypeLoo
     if (lookups.size < required) {
         int growth = required - lookups.size;
         if (growth >= 1) {
-            if (growth <= (lookups.increment < 0 ? lookups.size : lookups.increment))
-                growth = lookups.increment < 0 ? lookups.size : lookups.increment;
+            growth = grow_amount(lookups, growth);
             return lookups.ObjectArray<SoundTypeLookup>::increase_size(growth);
         }
     }

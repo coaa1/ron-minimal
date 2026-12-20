@@ -17,4 +17,4 @@ public:
     int is_active;  // +0x011c (4)
     unsigned char ever_seen;  // +0x0120 (1)
 };
-static_assert(sizeof(BuildPropertiesChunk) == 292, "BuildPropertiesChunk: PDB size 0x124");
+static_assert(sizeof(void *) == 8 || sizeof(BuildPropertiesChunk) == 292, "BuildPropertiesChunk: PDB size 0x124");

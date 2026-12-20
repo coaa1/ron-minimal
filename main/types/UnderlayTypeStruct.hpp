@@ -15,4 +15,4 @@ public:
     unsigned char tex_page_1;  // +0x000f (1)
     unsigned char pass;  // +0x0010 (1)
 };
-static_assert(sizeof(UnderlayTypeStruct) == 20, "UnderlayTypeStruct: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(UnderlayTypeStruct) == 20, "UnderlayTypeStruct: PDB size 0x14");

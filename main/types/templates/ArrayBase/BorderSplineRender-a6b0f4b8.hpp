@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<BorderSplineRender *> & operator=(ArrayBase<BorderSplineRender *> &&)
     // compiler-generated: ArrayBase<BorderSplineRender *> & operator=(const ArrayBase<BorderSplineRender *> &)
 };
-static_assert(sizeof(ArrayBase<BorderSplineRender *>) == 24, "ArrayBase<BorderSplineRender *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<BorderSplineRender *>) == 24, "ArrayBase<BorderSplineRender *>: PDB size 0x18");

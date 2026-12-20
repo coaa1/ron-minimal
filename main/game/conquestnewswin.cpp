@@ -79,13 +79,17 @@ const int NEWS_LEADER_STRIDE = 0x484; // Original passes the tribe's byte offset
 const int KEY_RETURN = 0x0d;
 const int KEY_ESCAPE = 0x1b;
 
-// The recovered headers place on_help_set at 0x4ec. The original dispatches
-// through 0x488, so preserve that slot until the shared header is corrected.
+// The original calls vtable slot 0x488, which the PDB names GraphicWinXML::find_rect(const String &, int, int *)
+// (on_help_set is 0x4ec). x86 keeps the raw slot call; x64 calls find_rect by name, the same slot.
 static __forceinline void set_news_help(ConquestNewsWin *window, const String &id)
 {
+#if defined(_WIN64)
+    window->find_rect(id, -1, 0);
+#else
     typedef int (__thiscall *HelpCallback)(ConquestNewsWin *, const String &, int, const RectTemplate<short> *);
     HelpCallback *vtable = *reinterpret_cast<HelpCallback **>(window);
     vtable[0x488 / sizeof(HelpCallback)](window, id, -1, 0); // slot 0x488
+#endif
 }
 
 // The original expands the same font selection in each draw path.

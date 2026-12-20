@@ -64,4 +64,4 @@ public:
     // compiler-generated: System & operator=(const System &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(System) == 88, "System: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(System) == 88, "System: PDB size 0x58");

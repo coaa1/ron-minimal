@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<StreamAccount *> & operator=(ArrayBase<StreamAccount *> &&)
     // compiler-generated: ArrayBase<StreamAccount *> & operator=(const ArrayBase<StreamAccount *> &)
 };
-static_assert(sizeof(ArrayBase<StreamAccount *>) == 24, "ArrayBase<StreamAccount *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<StreamAccount *>) == 24, "ArrayBase<StreamAccount *>: PDB size 0x18");

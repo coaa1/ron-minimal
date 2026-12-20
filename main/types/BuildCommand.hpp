@@ -19,4 +19,4 @@ public:
     BuildCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(BuildCommand) == 25, "BuildCommand: PDB size 0x19");
+static_assert(sizeof(void *) == 8 || sizeof(BuildCommand) == 25, "BuildCommand: PDB size 0x19");

@@ -33,4 +33,4 @@ public:
     void scenario_data_from_string(const String &);
 };
 #pragma pack(pop)
-static_assert(sizeof(GameConnectionDataFull) == 2031, "GameConnectionDataFull: PDB size 0x7ef");
+static_assert(sizeof(void *) == 8 || sizeof(GameConnectionDataFull) == 2031, "GameConnectionDataFull: PDB size 0x7ef");

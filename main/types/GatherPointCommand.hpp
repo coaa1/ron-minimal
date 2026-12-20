@@ -16,4 +16,4 @@ public:
     GatherPointCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(GatherPointCommand) == 17, "GatherPointCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(GatherPointCommand) == 17, "GatherPointCommand: PDB size 0x11");

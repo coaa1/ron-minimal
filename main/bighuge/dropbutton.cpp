@@ -62,7 +62,7 @@ static __forceinline void append_entry(PtrArray<DropButtonEntry> &entries, DropB
 {
     if (entries.length >= entries.size) {
         // The original shares the int array's pointer-sized storage implementation (LTCG).
-        reinterpret_cast<ArrayBaseSimpleCopy<int> &>(entries).ArrayBaseSimpleCopy<int>::increase_size(entries.increment);
+        reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(entries).ArrayBaseSimpleCopy<intptr_t>::increase_size(entries.increment);
     }
     entries.list[entries.length] = entry;
     ++entries.length;
@@ -176,7 +176,7 @@ void DropButton::clear_after(int start)
 // FUNCLET: 0x00a7f8c0 8 __unwindfunclet$?add_item@DropButton@@QAEXABVString@@H0@Z$0
 void DropButton::add_item(const String &name, int id, const String &value)
 {
-    void *allocation = malloc(sizeof(DropButtonEntry) + sizeof(unsigned int));
+    void *allocation = malloc(sizeof(DropButtonEntry) + sizeof(size_t));
     DropButtonEntry *entry = allocation != 0 ? new (allocation) DropButtonEntry[1] : 0;
     entry->id = id;
     entry->name = name;
@@ -222,7 +222,7 @@ void DropButton::add_item(const String &name, int id, const String &value)
 void DropButton::process_element(const String &tag_name, XMLElement &element, int id, int x_offset, int y_offset)
 {
     if (tag_name == int_str_array->list[ISTR_ENTRY]) {
-        DropButtonEntry *entry = new (malloc(sizeof(DropButtonEntry) + 4)) DropButtonEntry[1];
+        DropButtonEntry *entry = new (malloc(sizeof(DropButtonEntry) + sizeof(size_t))) DropButtonEntry[1];
         entry->id = entries.length;
         entry->name = element.get_attrib(int_str_array->list[ISTR_NAME], EMPTY_STRING);
         entry->value = element.get_attrib(int_str_array->list[ISTR_TITLE], EMPTY_STRING);

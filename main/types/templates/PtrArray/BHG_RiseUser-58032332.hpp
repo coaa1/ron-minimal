@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<BHG::RiseUser> & operator=(const PtrArray<BHG::RiseUser> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<BHG::RiseUser>) == 28, "PtrArray<BHG::RiseUser>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<BHG::RiseUser>) == 28, "PtrArray<BHG::RiseUser>: PDB size 0x1c");

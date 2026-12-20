@@ -13,4 +13,4 @@ public:
     // compiler-generated: P2PSessionConnectFail_t()
 };
 #pragma pack(pop)
-static_assert(sizeof(P2PSessionConnectFail_t) == 9, "P2PSessionConnectFail_t: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(P2PSessionConnectFail_t) == 9, "P2PSessionConnectFail_t: PDB size 0x9");

@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 32 (game 32)
 #include "ifaceresources.hpp"
+#include <stdint.h>
 #include "../types/Console.hpp"
 #include "../types/IFaceMainBase.hpp"
 #include "../types/Leader.hpp"
@@ -225,7 +226,8 @@ int IFaceResources::draw_market_button(Button *button, int resource)
     middle.top = rect.top;
     middle.bottom = (short)((short)(rect.bottom - rect.top) + rect.top);
     tex = market_button_tex[down][1];
-    iface_render_manager.tile_random(&tex, &middle, (int)this,
+    // tile_random ignores this integer argument; no pointer is recovered from it.
+    iface_render_manager.tile_random(&tex, &middle, (int)(intptr_t)this,
         color, IFACERENDERTYPE_HIGHLIGHT);
 
     graphsys->update_depth += 2;
@@ -287,9 +289,9 @@ void IFaceResources::draw_infra(int resource, const RectTemplate<short>* rect)
     if (-1 < who) {
         if (leadersc.list[who].type_avail((TypeIndex)resource, 1) != 0 ||
             (gamec.semaphore.ptr[1] & 8) != 0) {
-            // Preserve the original fallback values for an unexpected resource index.
-            int count = (int)rect;
-            int maximum = (int)rect;
+            // Numeric display fallback only; the truncated values are never used as pointers.
+            int count = (int)(intptr_t)rect;
+            int maximum = (int)(intptr_t)rect;
             switch (resource) {
             case 0:
                 count = farmers;
@@ -1062,7 +1064,8 @@ void IFaceResources::draw_back(const RectTemplate<short> *rect, const Color &col
 {
     RectTemplate<short> r = *rect;
     iface_render_manager.dyna_mode = 1;
-    iface_render_manager.draw_expander(&r, item_back_tex, color, IFACERENDERTYPE_HIGHLIGHT, (int)this, 0);
+    // draw_expander ignores this integer argument; no pointer is recovered from it.
+    iface_render_manager.draw_expander(&r, item_back_tex, color, IFACERENDERTYPE_HIGHLIGHT, (int)(intptr_t)this, 0);
     iface_render_manager.dyna_mode = 0;
     graphsys->update_depth += 2;
 }
@@ -1435,7 +1438,7 @@ void IFaceResources::on_button_toggled(int, int)
 // SOURCE: main/game/ifaceresources.cpp:433
 // STATUS: unowned
 #include "../globals/game/Unit.hpp"
-void IFaceResources::on_button_clicked(int id)
+void IFaceResources::on_button_clicked(intptr_t id)
 {
     OptionIndex opt;
     sound_global.play(S_FEEDBACK);
@@ -1509,7 +1512,7 @@ void IFaceResources::on_button_up(int)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifaceresources.obj_ef1ad8c1/0081b720.c
 // SOURCE: main/game/ifaceresources.cpp:393
 // STATUS: unowned
-void IFaceResources::on_button_move(int id)
+void IFaceResources::on_button_move(intptr_t id)
 {
     MouseOver &hover = MiscAccess::mouseover;
     int option;

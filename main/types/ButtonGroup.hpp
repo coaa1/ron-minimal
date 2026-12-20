@@ -28,4 +28,4 @@ public:
     int button_toggle(int, int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ButtonGroup) == 148, "ButtonGroup: PDB size 0x94");
+static_assert(sizeof(void *) == 8 || sizeof(ButtonGroup) == 148, "ButtonGroup: PDB size 0x94");

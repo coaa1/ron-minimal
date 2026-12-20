@@ -118,7 +118,7 @@ void OptionsWinControl::init(XMLElement *element, Window *parent)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_optionswincontrol.obj_64a867d5/0082b0c0.c
 // SOURCE: main/game/optionswincontrol.cpp:104
 // STATUS: unowned
-void OptionsWinControl::on_button_clicked(int id)
+void OptionsWinControl::on_button_clicked(intptr_t id)
 {
     parent->on_button_clicked(id);
 }

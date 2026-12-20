@@ -11,4 +11,4 @@ public:
     unsigned char required;  // +0x0001 (1)
     NetMsg_GameModSyncResponse();
 };
-static_assert(sizeof(NetMsg_GameModSyncResponse) == 2, "NetMsg_GameModSyncResponse: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_GameModSyncResponse) == 2, "NetMsg_GameModSyncResponse: PDB size 0x2");

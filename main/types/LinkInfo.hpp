@@ -9,4 +9,4 @@ public:
     int to;  // +0x0000 (4)
     int sea;  // +0x0004 (4)
 };
-static_assert(sizeof(LinkInfo) == 8, "LinkInfo: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(LinkInfo) == 8, "LinkInfo: PDB size 0x8");

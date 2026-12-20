@@ -16,4 +16,4 @@ public:
     // compiler-generated: DockOut & operator=(DockOut &&)
     // compiler-generated: DockOut & operator=(const DockOut &)
 };
-static_assert(sizeof(DockOut) == 16, "DockOut: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(DockOut) == 16, "DockOut: PDB size 0x10");

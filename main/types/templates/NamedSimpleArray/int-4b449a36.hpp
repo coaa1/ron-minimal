@@ -22,4 +22,4 @@ public:
     // compiler-generated: NamedSimpleArray<int> & operator=(const NamedSimpleArray<int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NamedSimpleArray<int>) == 28, "NamedSimpleArray<int>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(NamedSimpleArray<int>) == 28, "NamedSimpleArray<int>: PDB size 0x1c");

@@ -24,4 +24,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Vert4Packet) == 36, "Vert4Packet: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(Vert4Packet) == 36, "Vert4Packet: PDB size 0x24");

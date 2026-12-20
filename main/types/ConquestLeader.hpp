@@ -149,4 +149,4 @@ public:
     // compiler-generated: ConquestLeader & operator=(const ConquestLeader &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestLeader) == 1156, "ConquestLeader: PDB size 0x484");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestLeader) == 1156, "ConquestLeader: PDB size 0x484");

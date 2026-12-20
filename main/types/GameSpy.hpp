@@ -98,7 +98,7 @@ public:
         // compiler-generated: GameSpy::ArcadeParams & operator=(const GameSpy::ArcadeParams &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(ArcadeParams) == 196, "GameSpy::ArcadeParams: PDB size 0xc4");
+    static_assert(sizeof(void *) == 8 || sizeof(ArcadeParams) == 196, "GameSpy::ArcadeParams: PDB size 0xc4");
     struct GamespyServerInfo {
     public:
         String hostname;  // +0x0000 (20)
@@ -116,7 +116,7 @@ public:
         // compiler-generated: GameSpy::GamespyServerInfo & operator=(const GameSpy::GamespyServerInfo &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(GamespyServerInfo) == 104, "GameSpy::GamespyServerInfo: PDB size 0x68");
+    static_assert(sizeof(void *) == 8 || sizeof(GamespyServerInfo) == 104, "GameSpy::GamespyServerInfo: PDB size 0x68");
     struct RoomSpecification {
     public:
         int valid_flags;  // +0x0000 (4)
@@ -135,7 +135,7 @@ public:
         // compiler-generated: GameSpy::RoomSpecification & operator=(const GameSpy::RoomSpecification &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(RoomSpecification) == 44, "GameSpy::RoomSpecification: PDB size 0x2c");
+    static_assert(sizeof(void *) == 8 || sizeof(RoomSpecification) == 44, "GameSpy::RoomSpecification: PDB size 0x2c");
     bool m_create_room_result;  // +0x0008 (1)
     int lobby_players_rebuild_count;  // +0x000c (4)
     int lobby_players_sort_count;  // +0x0010 (4)
@@ -523,4 +523,4 @@ public:
     static bool OnLobbyJoined(const Crossplay::Lobby::DTO::JoinLobbyDTO &, bool);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpy) == 25848, "GameSpy: PDB size 0x64f8");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpy) == 25848, "GameSpy: PDB size 0x64f8");

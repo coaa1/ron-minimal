@@ -38,4 +38,4 @@ public:
     // compiler-generated: ScriptGameInterfaceBase & operator=(const ScriptGameInterfaceBase &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptGameInterfaceBase) == 84, "ScriptGameInterfaceBase: PDB size 0x54");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptGameInterfaceBase) == 84, "ScriptGameInterfaceBase: PDB size 0x54");

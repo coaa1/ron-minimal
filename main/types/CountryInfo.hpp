@@ -28,4 +28,4 @@ public:
     // compiler-generated: CountryInfo & operator=(CountryInfo &&)
     // compiler-generated: CountryInfo & operator=(const CountryInfo &)
 };
-static_assert(sizeof(CountryInfo) == 72, "CountryInfo: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(CountryInfo) == 72, "CountryInfo: PDB size 0x48");

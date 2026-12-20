@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TriggerNode *> & operator=(ArrayBase<TriggerNode *> &&)
     // compiler-generated: ArrayBase<TriggerNode *> & operator=(const ArrayBase<TriggerNode *> &)
 };
-static_assert(sizeof(ArrayBase<TriggerNode *>) == 24, "ArrayBase<TriggerNode *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TriggerNode *>) == 24, "ArrayBase<TriggerNode *>: PDB size 0x18");

@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 13 (game 10, template-instantiation 3)
+#include "../basic/arraygrow.hpp"
 #include "specials.hpp"
 #include "../types/Special.hpp"
 #include "../types/Leaders.hpp"
@@ -15,6 +16,7 @@
 #include "../types/StringTable.hpp"
 #include "../basic/stringtable.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Objects.hpp"
 #include "../types/Error.hpp"
 
@@ -231,7 +233,8 @@ void Specials::walk_data(DataWalk *data)
 {
     data->walk_test(int_str_array->list[6188]);
     static unsigned char ignore_always = 0;
-    unsigned char present = (unsigned int)data >> 24;
+    // Only a byte seed, never an address; retaining the low 32 bits is intentional.
+    unsigned char present = (unsigned int)(uintptr_t)data >> 24;
 
     for (int list_index = 0; list_index < 8; ++list_index)
     {
@@ -330,9 +333,7 @@ void Specials::walk_data(DataWalk *data)
                     int amount = length - array.size;
                     if (amount > 0)
                     {
-                        int increment = array.increment < 0 ? array.size : array.increment;
-                        if (amount <= increment)
-                            amount = increment;
+                        amount = grow_amount(array, amount);
                         array.increase_size(amount);
                     }
                 }
@@ -353,7 +354,8 @@ void Specials::walk_data(DataWalk *data)
             for (int i = 0; i < length; ++i)
             {
                 data->walk_function(&present, &present + 1);
-                array.list[i] = (Special *)(unsigned int)present;
+                // Presence sentinel only; replaced by new Special[1] before use.
+                array.list[i] = (Special *)(uintptr_t)present;
             }
         }
 

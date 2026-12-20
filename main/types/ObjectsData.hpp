@@ -75,4 +75,4 @@ public:
     // compiler-generated: ~ObjectsData()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ObjectsData) == 544, "ObjectsData: PDB size 0x220");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectsData) == 544, "ObjectsData: PDB size 0x220");

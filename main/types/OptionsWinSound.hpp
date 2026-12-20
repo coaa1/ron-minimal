@@ -31,7 +31,7 @@ public:
     virtual int on_check_redraw(CheckBox *, int);
     virtual int on_slider(const String &, int);
     virtual int on_slider_redraw(Slider *, const String &);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual int on_check_clicked(const String &, int);
     virtual void do_save();
     virtual void do_load();
@@ -41,4 +41,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OptionsWinSound) == 1216, "OptionsWinSound: PDB size 0x4c0");
+static_assert(sizeof(void *) == 8 || sizeof(OptionsWinSound) == 1216, "OptionsWinSound: PDB size 0x4c0");

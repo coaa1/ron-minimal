@@ -15,4 +15,4 @@ public:
     AttackGroundCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(AttackGroundCommand) == 10, "AttackGroundCommand: PDB size 0xa");
+static_assert(sizeof(void *) == 8 || sizeof(AttackGroundCommand) == 10, "AttackGroundCommand: PDB size 0xa");

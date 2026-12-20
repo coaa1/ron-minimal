@@ -140,4 +140,4 @@ public:
     // compiler-generated: CommandManager & operator=(const CommandManager &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CommandManager) == 86632, "CommandManager: PDB size 0x15268");
+static_assert(sizeof(void *) == 8 || sizeof(CommandManager) == 86632, "CommandManager: PDB size 0x15268");

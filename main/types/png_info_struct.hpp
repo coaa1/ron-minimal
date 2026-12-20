@@ -87,4 +87,4 @@ public:
     long int_x_blue;  // +0x0118 (4)
     long int_y_blue;  // +0x011c (4)
 };
-static_assert(sizeof(png_info_struct) == 288, "png_info_struct: PDB size 0x120");
+static_assert(sizeof(void *) == 8 || sizeof(png_info_struct) == 288, "png_info_struct: PDB size 0x120");

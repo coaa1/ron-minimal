@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 25 (game 25)
+#include "../basic/arraygrow.hpp"
 #include "circle.hpp"
 #include "../types/GSGraphicCard.hpp"
 #include "../types/GraphicCard.hpp"
@@ -88,7 +89,7 @@ static __forceinline void grow_length(ArrayType &array, int count)
     if (array.size < count) {
         int extra = count - array.size;
         if (extra > 0) {
-            int step = array.increment < 0 ? array.size : array.increment;
+            int step = grow_step(array);
             array.increase_size(extra > step ? extra : step); // slot 0x00
         }
     }
@@ -127,8 +128,7 @@ static __forceinline void append_rectangle_colors(unsigned long rgb, int count)
     if (rectangle_colors.size - rectangle_colors.length < count) {
         int extra = rectangle_colors.length + count - rectangle_colors.size;
         if (extra > 0) {
-            int step = rectangle_colors.increment < 0
-                ? rectangle_colors.size : rectangle_colors.increment;
+            int step = grow_step(rectangle_colors);
             rectangle_colors.increase_size(extra > step ? extra : step); // slot 0x00
         }
     }
@@ -879,10 +879,7 @@ void __cdecl draw_thick_rectangle(Coord x, Coord y, Coord z, int x_size, int y_s
             if (rectangle_colors.size - rectangle_colors.length < 2) {
                 int n = rectangle_colors.length + 2 - rectangle_colors.size;
                 if (n > 0) {
-                    int inc = rectangle_colors.increment < 0
-                        ? rectangle_colors.size : rectangle_colors.increment;
-                    if (n <= inc)
-                        n = inc;
+                    n = grow_amount(rectangle_colors, n);
                     rectangle_colors.increase_size(n);
                     world = &GameAccessConst::worldc;
                 }
@@ -975,10 +972,7 @@ void __cdecl draw_thick_rectangle(Coord x, Coord y, Coord z, int x_size, int y_s
         if (rectangle_colors.size - rectangle_colors.length < 4) {
             int n = rectangle_colors.length + 4 - rectangle_colors.size;
             if (n > 0) {
-                int inc = rectangle_colors.increment < 0
-                    ? rectangle_colors.size : rectangle_colors.increment;
-                if (n <= inc)
-                    n = inc;
+                n = grow_amount(rectangle_colors, n);
                 rectangle_colors.increase_size(n);
             }
         }
@@ -1095,8 +1089,13 @@ void CircleRender::registration()
     fixed_width = 1;
     subdivs = 30;
 
+#if defined(_WIN64)
+    // Close the pointer array through its own specialization on x64.
+    registered_params.close();
+#else
     // ICF: the original uses the shared NamedArray<int>::close implementation.
     reinterpret_cast<NamedArray<int> *>(&registered_params)->close();
+#endif
     if (registered_param_descs.list)
         free(registered_param_descs.list);
     registered_param_descs.list = 0;

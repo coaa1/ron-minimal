@@ -183,4 +183,4 @@ public:
     static int dice(int, int);
     static int rnd(int, const char *, int, const char *);
 };
-static_assert(sizeof(GameAccess) == 1, "GameAccess: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(GameAccess) == 1, "GameAccess: PDB size 0x1");

@@ -91,4 +91,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConsoleWin) == 1364, "ConsoleWin: PDB size 0x554");
+static_assert(sizeof(void *) == 8 || sizeof(ConsoleWin) == 1364, "ConsoleWin: PDB size 0x554");

@@ -54,7 +54,7 @@ public:
         // compiler-generated: SetupWin::HelpBlock & operator=(const SetupWin::HelpBlock &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(HelpBlock) == 24, "SetupWin::HelpBlock: PDB size 0x18");
+    static_assert(sizeof(void *) == 8 || sizeof(HelpBlock) == 24, "SetupWin::HelpBlock: PDB size 0x18");
     Popup file_transfer_popup;  // +0x04b0 (6548)
     String save_game_name;  // +0x1e44 (20)
     String default_scen_path;  // +0x1e58 (20)
@@ -251,4 +251,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SetupWin) == 13484, "SetupWin: PDB size 0x34ac");
+static_assert(sizeof(void *) == 8 || sizeof(SetupWin) == 13484, "SetupWin: PDB size 0x34ac");

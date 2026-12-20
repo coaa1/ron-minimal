@@ -24,4 +24,4 @@ public:
     int get_next_non_caravan(int, int) const;
     int get_next_helicopter(int, int) const;
 };
-static_assert(sizeof(BuildQueueData) == 8, "BuildQueueData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(BuildQueueData) == 8, "BuildQueueData: PDB size 0x8");

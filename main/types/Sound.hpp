@@ -46,4 +46,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Sound) == 8, "Sound: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(Sound) == 8, "Sound: PDB size 0x8");

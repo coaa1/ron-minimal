@@ -27,4 +27,4 @@ public:
     // compiler-generated: BuildQueue & operator=(const BuildQueue &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BuildQueue) == 16, "BuildQueue: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(BuildQueue) == 16, "BuildQueue: PDB size 0x10");

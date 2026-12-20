@@ -15,4 +15,4 @@ public:
     // compiler-generated: ~SoundTypeLookup()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SoundTypeLookup) == 32, "SoundTypeLookup: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(SoundTypeLookup) == 32, "SoundTypeLookup: PDB size 0x20");

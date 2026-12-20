@@ -131,7 +131,7 @@ void PtrArray<Texture>::clean()
 int ArrayBase<IFaceButton *>::add(IFaceButton *value)
 {
     if (length >= size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(this)->ArrayBaseSimpleCopy<int>::increase_size(increment);
+        this->increase_size(increment);  // arraybase.h: the virtual call (LTCG had made it direct)
     list[length] = value;
     length++;
     return length - 1;
@@ -142,7 +142,7 @@ int ArrayBase<IFaceButton *>::add(IFaceButton *value)
 int ArrayBase<LinkVert *>::add(LinkVert * value)
 {
     if (length >= size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(this)->ArrayBaseSimpleCopy<int>::increase_size(increment);
+        this->increase_size(increment);  // arraybase.h: the virtual call (LTCG had made it direct)
     list[length] = value;
     length++;
     return length - 1;
@@ -153,7 +153,7 @@ int ArrayBase<LinkVert *>::add(LinkVert * value)
 int ArrayBase<SymType *>::add(SymType * value)
 {
     if (length >= size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(this)->ArrayBaseSimpleCopy<int>::increase_size(increment);
+        this->increase_size(increment);  // arraybase.h: the virtual call (LTCG had made it direct)
     list[length] = value;
     length++;
     return length - 1;
@@ -454,7 +454,7 @@ int MainMenuBase::on_button_redraw(Button *button, const String &)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_mainmenubase.obj_3247c84e/0059a970.c
 // SOURCE: main/game/mainmenubase.cpp:199
 // STATUS: unowned
-void MainMenuBase::on_button_clicked(int button_id)
+void MainMenuBase::on_button_clicked(intptr_t button_id)
 {
     if (button_id >= 0) {
         result = button_id;
@@ -567,7 +567,7 @@ void MainMenuBase::add_item(int button_id, const String &text, const String &id_
     IFaceButton *button;
     // The one-element placement array needs a four-byte cookie before the object.
     // Preserve the original allocation-failure behavior.
-    void *storage = malloc(sizeof(IFaceButton) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(IFaceButton) + sizeof(size_t));
     if (storage)
         button = new (storage) IFaceButton[1];
     else

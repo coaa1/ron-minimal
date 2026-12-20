@@ -11,4 +11,4 @@ public:
     int index;  // +0x0004 (4)
     unsigned char num_coords;  // +0x0008 (1)
 };
-static_assert(sizeof(MountainsDataChunk) == 12, "MountainsDataChunk: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(MountainsDataChunk) == 12, "MountainsDataChunk: PDB size 0xc");

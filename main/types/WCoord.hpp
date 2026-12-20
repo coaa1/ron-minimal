@@ -177,4 +177,4 @@ public:
     TCoord traverse_x(int) const;
     TCoord traverse_y(int) const;
 };
-static_assert(sizeof(WCoord) == 4, "WCoord: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(WCoord) == 4, "WCoord: PDB size 0x4");

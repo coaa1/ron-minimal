@@ -17,4 +17,4 @@ public:
     unsigned long decal_shadow_color;  // +0x0028 (4)
     // compiler-generated: DecalRDataStruct()
 };
-static_assert(sizeof(DecalRDataStruct) == 44, "DecalRDataStruct: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(DecalRDataStruct) == 44, "DecalRDataStruct: PDB size 0x2c");

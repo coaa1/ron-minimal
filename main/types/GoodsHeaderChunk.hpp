@@ -8,4 +8,4 @@ struct GoodsHeaderChunk {
 public:
     int num_goods;  // +0x0000 (4)
 };
-static_assert(sizeof(GoodsHeaderChunk) == 4, "GoodsHeaderChunk: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(GoodsHeaderChunk) == 4, "GoodsHeaderChunk: PDB size 0x4");

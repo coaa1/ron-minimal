@@ -586,9 +586,9 @@ void Button::on_mouse_move(int x, int y)
                     pressed_timer.start(
                         Button::timer_callback_daemon,
                         1,
-                        (int)this,
+                        (INT_PTR)this,
                         pressed_delay,
-                        (int)Button::timer_callback_daemon); // Original uses the callback address as resolution.
+                        (int)(INT_PTR)Button::timer_callback_daemon); // Numeric only: Time::start ignores resolution and uses 5 ms.
                 }
 
                 state |= BUTTON_DOWN;
@@ -718,7 +718,7 @@ void Button::on_right_down(int x, int y)
         }
 
         if (pressed_delay != -1)
-            pressed_timer.pulse(timer_callback_daemon, 1, (int)this, pressed_delay, 0);
+            pressed_timer.pulse(timer_callback_daemon, 1, (INT_PTR)this, pressed_delay, 0);
     }
 }
 
@@ -825,7 +825,7 @@ void Button::on_left_down(int x, int y)
             pressed_timer.close();
             pressed_timer.callback = 0;
             pressed_timer.callback_extra = Button::timer_callback_daemon;
-            pressed_timer.extra_data = (int)this;
+            pressed_timer.extra_data = (INT_PTR)this;
             pressed_timer.id = 1;
             pressed_timer.delay = repeat_delay;
             pressed_timer.resolution = 5;
@@ -835,7 +835,7 @@ void Button::on_left_down(int x, int y)
     }
     if (pressed_delay == -1)
         return;
-    pressed_timer.init(Button::timer_callback_daemon, 1, (int)this, pressed_delay, 5);
+    pressed_timer.init(Button::timer_callback_daemon, 1, (INT_PTR)this, pressed_delay, 5);
     pressed_timer.pulse();
 }
 
@@ -858,7 +858,7 @@ void Button::on_left_up(int x, int y)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_button.obj_c97c098d/00525e00.c
 // SOURCE: main/bighuge/button.cpp:674
 // STATUS: unowned
-void Button::timer_callback_daemon(int id, int extra)
+void Button::timer_callback_daemon(int id, INT_PTR extra)
 {
     if (extra != 0)
         reinterpret_cast<Button *>(extra)->timer_callback(id);
@@ -883,7 +883,7 @@ void Button::timer_callback(int id)
             timer->close();
             timer->callback = 0;
             timer->callback_extra = timer_callback_daemon;
-            timer->extra_data = (int)this;
+            timer->extra_data = (INT_PTR)this;
             timer->id = 2;
             timer->delay = delay;
             timer->resolution = 5;

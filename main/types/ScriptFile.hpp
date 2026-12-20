@@ -79,4 +79,4 @@ public:
     // compiler-generated: ScriptFile & operator=(const ScriptFile &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptFile) == 224, "ScriptFile: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptFile) == 224, "ScriptFile: PDB size 0xe0");

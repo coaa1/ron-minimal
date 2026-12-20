@@ -42,6 +42,7 @@
 #include "../types/templates/PtrArray/UnitType-db53f79f.hpp"
 #include <intrin.h>
 #include <cstdlib>
+#include <cstdint>
 
 #include "../globals/basic/error.hpp"
 #include "../globals/basic/stringtable.hpp"
@@ -534,11 +535,19 @@ void SimpleArray<float>::walk_data(DataWalk *walk, int)
         }
     } else {
         if (sz == 0) {
+#if defined(_WIN64)
+            close(); // Use the actual array type; the x86 call was linker-folded.
+#else
             reinterpret_cast<Array<StringListEntry *> *>(this)->close();
+#endif
             return;
         }
         if (!list || sz != size) {
+#if defined(_WIN64)
+            close(); // Use the actual array type; the x86 call was linker-folded.
+#else
             reinterpret_cast<Array<StringListEntry *> *>(this)->close();
+#endif
             length = 0;
             if (sz > size)
                 init(sz, increment);
@@ -1049,10 +1058,15 @@ int ObjectArray<Array<InfraTypeSpec>>::init(int count, int)
     delete[] list;
     size = count;
     if (0 < count) {
+#if defined(_WIN64)
+        // new[] accounts for the pointer-sized array cookie and allocation size.
+        list = new Array<InfraTypeSpec>[count];
+#else
         unsigned __int64 product = (unsigned __int64)(unsigned int)count * sizeof(Array<InfraTypeSpec>);
         unsigned int bytes = (product >> 32) ? 0xffffffffu : (unsigned int)product;
-        bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + 4;
+        bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + sizeof(size_t);
         list = new (malloc(bytes)) Array<InfraTypeSpec>[count];
+#endif
     }
     return 0;
 }
@@ -2486,8 +2500,9 @@ void ConquestGame::setup_scenario_bonuses(int who)
             !(cg.difficulty < 2 && opponent == cg.player_tribe);
         use_cards = select;
 
+        // unused_node is ignored; the truncated address is never dereferenced.
         cg.conquest_leaders.list[tribe].select_tactical_cards(
-            select, (int)&cg, node, 0, cg.link);
+            select, (int)(intptr_t)&cg, node, 0, cg.link);
         if (use_cards == 0)
             return;
     }
@@ -2928,10 +2943,11 @@ void ConquestGame::setup_scenario_rules()
                 tribe = leader;
         }
 
+        // pick_style ignores its fifth parameter; no address is recovered from it.
         if (tribe == player_tribe) {
             game_style = game_styles.pick_style(
                 1, available_links.list[link]->sea,
-                selected_link->from, node, reinterpret_cast<int>(&available_links.list[link]),
+                selected_link->from, node, (int)(intptr_t)&available_links.list[link],
                 &style_index1, &style_index2);
             game_style->set_game_rules();
         } else {
@@ -2944,7 +2960,7 @@ void ConquestGame::setup_scenario_rules()
 
             game_style = game_styles.pick_style(
                 (tribe >> 31) & 2, available_links.list[link]->sea,
-                selected_link->from, node, reinterpret_cast<int>(&available_links.list[link]),
+                selected_link->from, node, (int)(intptr_t)&available_links.list[link],
                 &style_index1, &style_index2);
             game_style->set_game_rules();
             game.info.starting_town = 2;
@@ -3767,8 +3783,9 @@ int ConquestGame::return_from_scen()
         conquest->advance_round();
         GameAccess::conquest_game.conquest_pieces.reset_moves(0);
         // The original passes a dead register for include_peace (0x0078f273).
+        // include_peace is unused; this address is never recovered from the int.
         conquest->find_available_links(conquest->player_tribe,
-            (int)&GameAccess::conquest_game.conquest_pieces);
+            (int)(intptr_t)&GameAccess::conquest_game.conquest_pieces);
     }
     conquest->conquest_win->cur_country = -1;
     conquest->conquest_win->cur_link = -1;
@@ -4483,7 +4500,8 @@ void ConquestGame::shall_we_play_a_game(int tribe, int tribe2)
         short metric = (short)GameAccess::conquest_game.random.get(0,10000);
         LLNode<int,short> *node;
         if (Recycler<LLNode<int,short> >::temp_pool.length == 0) {
-            node = ::new (malloc(sizeof(LLNode<int,short>) + sizeof(int))) LLNode<int,short>[1];
+            // The placement array cookie is size_t-sized (four bytes on x86).
+            node = ::new (malloc(sizeof(LLNode<int,short>) + sizeof(size_t))) LLNode<int,short>[1];
         } else {
             if (Recycler<LLNode<int,short> >::temp_pool.length < 1)
                 Recycler<LLNode<int,short> >::temp_pool.length = 1;
@@ -4639,7 +4657,8 @@ void ConquestGame::the_only_move_is_not_to_play(int tribe, int tribe2)
     if (current_conquest->ret_from_scen < 0) {
         tribe2 = tribe;
     }
-    current_conquest->find_available_links(tribe2, (int)current_conquest);
+    // include_peace is unused; this address is never recovered from the int.
+    current_conquest->find_available_links(tribe2, (int)(intptr_t)current_conquest);
     GameAccess::conquest_game.step_ai = 0;
 }
 
@@ -5218,7 +5237,8 @@ void ConquestGame::resolve_overrun(int link_index)
     overrun_armies.add(army);
     conquest_news.add_overrun(tribe, old_tribe, to, from);
     conquest_game.assign_bonuses();
-    conquest_game.find_available_links(tribe, reinterpret_cast<int>(&conquest_game));
+    // include_peace is unused; this address is never recovered from the int.
+    conquest_game.find_available_links(tribe, (int)(intptr_t)&conquest_game);
     if (tribe == conquest_game.player_tribe || old_tribe == conquest_game.player_tribe) {
         conquest_game.conquest_win->map.init_mini_map();
         conquest_game.conquest_win->resolving_overrun = 0;
@@ -7406,15 +7426,17 @@ void ConquestGame::walk_data(DataWalk *walk)
 
     conquest_team_colors.walk_data(walk, 0);
     walk->walk_test(int_str_array->list[ISTR_CONQUESTLEADERS]);
+    // The walk_data length parameters below are ignored, including forwarded len.
+    // Explicit narrowing preserves the recovered x86 calls; no pointer is recovered.
     ObjectArray<ConquestLeader> *leaders = &cg.conquest_leaders;
     leaders->walk_data(walk, 0);
     walk->walk_test(int_str_array->list[ISTR_CONQUESTNODES]);
     ObjectArray<ConquestNode> *nodes = &cg.conquest_nodes;
     nodes->walk_data(walk, 0);
     ObjectArray<ConquestColony> *colonies = &cg.conquest_colonies;
-    colonies->walk_data(walk, (int)nodes);
-    cg.conquest_continents.walk_data(walk, (int)colonies);
-    cg.barbarian_files.walk_data(walk, (int)&cg.conquest_continents);
+    colonies->walk_data(walk, (int)(intptr_t)nodes);
+    cg.conquest_continents.walk_data(walk, (int)(intptr_t)colonies);
+    cg.barbarian_files.walk_data(walk, (int)(intptr_t)&cg.conquest_continents);
     cg.map_file.walk_data(walk);
     cg.battle_script_file.walk_data(walk);
     cg.post_turn_script_file.walk_data(walk);
@@ -7425,10 +7447,10 @@ void ConquestGame::walk_data(DataWalk *walk)
     cg.initialization_script.walk_data(walk);
     cg.strategy_script.walk_data(walk);
     cg.post_ai_script.walk_data(walk);
-    cg.map_size_scale.walk_data(walk, (int)&cg.post_ai_script);
+    cg.map_size_scale.walk_data(walk, (int)(intptr_t)&cg.post_ai_script);
     cg.conquest_pieces.walk_data(walk);
     SplashScreen::refresh();
-    cg.reinforcements.walk_data(walk, (int)&cg.conquest_pieces);
+    cg.reinforcements.walk_data(walk, (int)(intptr_t)&cg.conquest_pieces);
 
     DynamicBitMask &shown = cg.help_pointers_shown;
     int old_size = shown.size;
@@ -7439,15 +7461,15 @@ void ConquestGame::walk_data(DataWalk *walk)
         walk->walk_function(shown.ptr, shown.ptr + shown.size);
 
     cg.conquest_news.headlines.walk_data(walk, 0);
-    cg.conquest_news.data.walk_data(walk, (int)&cg.conquest_news.headlines);
+    cg.conquest_news.data.walk_data(walk, (int)(intptr_t)&cg.conquest_news.headlines);
     cg.valid_tribes.walk_data_simple(walk);
-    cg.overrun_armies.walk_data(walk, (int)&cg.valid_tribes);
-    cg.continents_captured.walk_data(walk, (int)&cg.overrun_armies);
-    cg.bonus_card_deck.walk_data(walk, (int)&cg.continents_captured);
-    cg.game_styles.walk_data(walk, (int)&cg.bonus_card_deck);
-    cg.stored_ints.walk_data(walk, (int)&cg.game_styles);
-    cg.stored_strs.walk_data(walk, (int)&cg.stored_ints);
-    cg.diplo_deals.walk_data(walk, (int)&cg.stored_strs);
+    cg.overrun_armies.walk_data(walk, (int)(intptr_t)&cg.valid_tribes);
+    cg.continents_captured.walk_data(walk, (int)(intptr_t)&cg.overrun_armies);
+    cg.bonus_card_deck.walk_data(walk, (int)(intptr_t)&cg.continents_captured);
+    cg.game_styles.walk_data(walk, (int)(intptr_t)&cg.bonus_card_deck);
+    cg.stored_ints.walk_data(walk, (int)(intptr_t)&cg.game_styles);
+    cg.stored_strs.walk_data(walk, (int)(intptr_t)&cg.stored_ints);
+    cg.diplo_deals.walk_data(walk, (int)(intptr_t)&cg.stored_strs);
     walk->walk_test(int_str_array->list[ISTR_TRIBES_6937]);
     cg.ctw_tribes.list.walk_data(walk, 0);
     cg.end_game_text.walk_data(walk);
@@ -7458,7 +7480,7 @@ void ConquestGame::walk_data(DataWalk *walk)
     cg.victory_conditions.walk_data(walk);
     cg.sub_goal1.walk_data(walk);
     cg.sub_goal2.walk_data(walk);
-    cg.allied_punks.walk_data(walk, (int)&cg.sub_goal2);
+    cg.allied_punks.walk_data(walk, (int)(intptr_t)&cg.sub_goal2);
 
     if (walk->input) {
         GameAccess::conquest_game.init_rules_data();
@@ -8055,8 +8077,9 @@ void ConquestGame::setup_scenario(int link_index, int reverse)
             conquest->conquest_leaders.list[player_tribe].bonus_cards_selected.init(
                 conquest->conquest_leaders.list[player_tribe].bonus_cards.length);
             if (conquest->game_style->default_style != 0) {
+                // exec ignores barbarian_scen; this address is never dereferenced.
                 conquest->conquest_win->card_win.exec(
-                    (Window *)0, (int)conquest,
+                    (Window *)0, (int)(intptr_t)conquest,
                     &conquest->conquest_leaders.list[player_tribe].bonus_cards_selected, 0, 1);
             }
         }

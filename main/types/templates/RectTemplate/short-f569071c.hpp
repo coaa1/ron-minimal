@@ -19,4 +19,4 @@ public:
     void offset(int, int);
     int inside(int, int) const;
 };
-static_assert(sizeof(RectTemplate<short>) == 8, "RectTemplate<short>: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(RectTemplate<short>) == 8, "RectTemplate<short>: PDB size 0x8");

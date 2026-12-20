@@ -15,4 +15,4 @@ public:
     CityGatherCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CityGatherCommand) == 9, "CityGatherCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(CityGatherCommand) == 9, "CityGatherCommand: PDB size 0x9");

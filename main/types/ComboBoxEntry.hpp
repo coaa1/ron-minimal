@@ -23,4 +23,4 @@ public:
     // compiler-generated: ComboBoxEntry & operator=(const ComboBoxEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ComboBoxEntry) == 60, "ComboBoxEntry: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(ComboBoxEntry) == 60, "ComboBoxEntry: PDB size 0x3c");

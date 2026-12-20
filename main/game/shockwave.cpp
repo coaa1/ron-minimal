@@ -79,10 +79,15 @@ static const float COORDS_PER_VISIBILITY_REGION = 768.0f;
 
 static __forceinline int shockwave_index_capacity(GSIndexBuffer *buffer)
 {
+#if defined(_WIN64)
+    // Use the named virtual method instead of a recovered x86 vtable call.
+    return static_cast<int>(buffer->get_length());
+#else
     // The recovered GSIndexBuffer header puts get_size at 0x20, but this call
     // uses 0x1c in the original. Preserve the original slot until it is resolved.
     typedef int (__thiscall *GetCapacity)(GSIndexBuffer *);
     return reinterpret_cast<GetCapacity>((*reinterpret_cast<void ***>(buffer))[0x1c / 4])(buffer); // slot 0x1c
+#endif
 }
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
@@ -278,7 +283,12 @@ void ShockWave::flush()
         if (ibuf.gs_indexbuffer)
             capacity = static_cast<int>(ibuf.gs_indexbuffer->get_length()); // slot 0x1c
         if (length > capacity)
+#if defined(_WIN64)
+            // IndexBuffer::copy ignores the offset and always copies at zero.
+            ibuf.copy(0, &f);
+#else
             ibuf.copy(reinterpret_cast<int>(ibuf.gs_indexbuffer), &f);
+#endif
         if (ibuf.gs_indexbuffer)
             ibuf.gs_indexbuffer->adjust_valid_length(f.length); // slot 0x24
 

@@ -19,4 +19,4 @@ public:
     static void clear_stored(int);
     static void init_stored(int);
 };
-static_assert(sizeof(Recycler<LLNode<int,String> >) == 1, "Recycler<LLNode<int,String> >: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Recycler<LLNode<int,String> >) == 1, "Recycler<LLNode<int,String> >: PDB size 0x1");

@@ -55,4 +55,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StringBox) == 3056, "StringBox: PDB size 0xbf0");
+static_assert(sizeof(void *) == 8 || sizeof(StringBox) == 3056, "StringBox: PDB size 0xbf0");

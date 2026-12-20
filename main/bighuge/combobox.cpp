@@ -384,7 +384,7 @@ Liberr ComboBox::item(const String &string, int id, Color color, Color color2, i
 
     // The game allocates one-element arrays through malloc. Keep the count
     // cookie so clear_entries/close can destroy and free the entry with delete[].
-    int *allocation = static_cast<int *>(malloc(sizeof(int) + sizeof(ComboBoxEntry)));
+    intptr_t *allocation = static_cast<intptr_t *>(malloc(sizeof(intptr_t) + sizeof(ComboBoxEntry))); // count: size_t on x64
     ComboBoxEntry *entry = 0;
     if (allocation) {
         *allocation = 1;

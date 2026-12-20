@@ -50,4 +50,4 @@ public:
     // compiler-generated: CaravanData & operator=(CaravanData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CaravanData) == 68, "CaravanData: PDB size 0x44");
+static_assert(sizeof(void *) == 8 || sizeof(CaravanData) == 68, "CaravanData: PDB size 0x44");

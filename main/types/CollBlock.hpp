@@ -21,11 +21,11 @@ public:
         flags = b.flags;
         memcpy(ptr, b.ptr, size);
     }
-    static void * operator new(unsigned int);
+    static void * operator new(size_t);
     static void operator delete(void *);
     void set(UCoord, UCoord, int);
     int get(UCoord, UCoord);
     // compiler-generated: ~CollBlock()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CollBlock) == 108, "CollBlock: PDB size 0x6c");
+static_assert(sizeof(void *) == 8 || sizeof(CollBlock) == 108, "CollBlock: PDB size 0x6c");

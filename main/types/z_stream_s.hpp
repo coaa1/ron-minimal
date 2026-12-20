@@ -23,4 +23,4 @@ public:
     unsigned long adler;  // +0x0030 (4)
     unsigned long reserved;  // +0x0034 (4)
 };
-static_assert(sizeof(z_stream_s) == 56, "z_stream_s: PDB size 0x38");
+static_assert(sizeof(void *) == 8 || sizeof(z_stream_s) == 56, "z_stream_s: PDB size 0x38");

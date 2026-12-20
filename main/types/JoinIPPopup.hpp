@@ -20,4 +20,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(JoinIPPopup) == 6548, "JoinIPPopup: PDB size 0x1994");
+static_assert(sizeof(void *) == 8 || sizeof(JoinIPPopup) == 6548, "JoinIPPopup: PDB size 0x1994");

@@ -16,4 +16,4 @@ public:
     GarrisonCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(GarrisonCommand) == 13, "GarrisonCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(GarrisonCommand) == 13, "GarrisonCommand: PDB size 0xd");

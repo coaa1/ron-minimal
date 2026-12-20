@@ -51,4 +51,4 @@ public:
     // compiler-generated: ScreenArrowSpline & operator=(const ScreenArrowSpline &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScreenArrowSpline) == 72, "ScreenArrowSpline: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(ScreenArrowSpline) == 72, "ScreenArrowSpline: PDB size 0x48");

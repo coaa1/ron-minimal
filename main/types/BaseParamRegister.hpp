@@ -36,4 +36,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BaseParamRegister) == 60, "BaseParamRegister: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(BaseParamRegister) == 60, "BaseParamRegister: PDB size 0x3c");

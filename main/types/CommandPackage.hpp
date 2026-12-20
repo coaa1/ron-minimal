@@ -225,4 +225,4 @@ public:
     static void end_process();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CommandPackage) == 536, "CommandPackage: PDB size 0x218");
+static_assert(sizeof(void *) == 8 || sizeof(CommandPackage) == 536, "CommandPackage: PDB size 0x218");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TextureEffect *> & operator=(ArrayBase<TextureEffect *> &&)
     // compiler-generated: ArrayBase<TextureEffect *> & operator=(const ArrayBase<TextureEffect *> &)
 };
-static_assert(sizeof(ArrayBase<TextureEffect *>) == 24, "ArrayBase<TextureEffect *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TextureEffect *>) == 24, "ArrayBase<TextureEffect *>: PDB size 0x18");

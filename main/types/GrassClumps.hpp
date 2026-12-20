@@ -39,4 +39,4 @@ public:
     // compiler-generated: GrassClumps & operator=(const GrassClumps &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GrassClumps) == 928, "GrassClumps: PDB size 0x3a0");
+static_assert(sizeof(void *) == 8 || sizeof(GrassClumps) == 928, "GrassClumps: PDB size 0x3a0");

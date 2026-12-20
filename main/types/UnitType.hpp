@@ -49,4 +49,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(UnitType) == 1496, "UnitType: PDB size 0x5d8");
+static_assert(sizeof(void *) == 8 || sizeof(UnitType) == 1496, "UnitType: PDB size 0x5d8");

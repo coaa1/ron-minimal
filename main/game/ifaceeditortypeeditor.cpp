@@ -836,7 +836,8 @@ int IFaceEditorTypeEditor::on_button_redraw(Button *button, const String &id)
         rect.top = 0;
         rect.bottom = 0;
     }
-    iface_render_manager.draw_expander(&rect, textures, WHITE, IFACERENDERTYPE_ALPHA, (int)button->gs_buffer, 0);
+    // draw_expander ignores its fifth argument; truncating this unused value is safe.
+    iface_render_manager.draw_expander(&rect, textures, WHITE, IFACERENDERTYPE_ALPHA, (int)(intptr_t)button->gs_buffer, 0);
     if (button->state & 1) {
         rect.left += 2;
         rect.right += 2;

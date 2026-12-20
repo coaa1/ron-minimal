@@ -50,4 +50,4 @@ public:
     // compiler-generated: LinkListBase<ConquestBonusCard,int,LLNode<ConquestBonusCard,int> > & operator=(const LinkListBase<ConquestBonusCard,int,LLNode<ConquestBonusCard,int> > &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkListBase<ConquestBonusCard,int,LLNode<ConquestBonusCard,int> >) == 36, "LinkListBase<ConquestBonusCard,int,LLNode<ConquestBonusCard,int> >: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(LinkListBase<ConquestBonusCard,int,LLNode<ConquestBonusCard,int> >) == 36, "LinkListBase<ConquestBonusCard,int,LLNode<ConquestBonusCard,int> >: PDB size 0x24");

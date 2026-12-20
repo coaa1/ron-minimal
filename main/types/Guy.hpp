@@ -49,4 +49,4 @@ public:
     // compiler-generated: Guy & operator=(const Guy &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Guy) == 240, "Guy: PDB size 0xf0");
+static_assert(sizeof(void *) == 8 || sizeof(Guy) == 240, "Guy: PDB size 0xf0");

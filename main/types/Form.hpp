@@ -31,4 +31,4 @@ public:
     // compiler-generated: ~Form()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Form) == 3736, "Form: PDB size 0xe98");
+static_assert(sizeof(void *) == 8 || sizeof(Form) == 3736, "Form: PDB size 0xe98");

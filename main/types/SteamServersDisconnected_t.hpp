@@ -9,4 +9,4 @@ struct SteamServersDisconnected_t {
 public:
     EResult m_eResult;  // +0x0000 (4)
 };
-static_assert(sizeof(SteamServersDisconnected_t) == 4, "SteamServersDisconnected_t: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(SteamServersDisconnected_t) == 4, "SteamServersDisconnected_t: PDB size 0x4");

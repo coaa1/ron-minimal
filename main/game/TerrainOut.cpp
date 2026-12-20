@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 102 (game 84, template-instantiation 18)
+#include "../basic/arraygrow.hpp"
 #include "TerrainOut.hpp"
 #include <stdlib.h>
 #include <string.h>
@@ -240,8 +241,7 @@ inline int Array<Vector<float> >::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -251,8 +251,7 @@ inline int Array<Point<float> >::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -262,8 +261,7 @@ inline int SimpleArray<unsigned short>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -273,8 +271,7 @@ inline int SimpleArray<unsigned long>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -3136,7 +3133,7 @@ void TerrainOut::render(int large)
                 if (source->length > dest->size - dest->length) {
                     int needed = dest->length + source->length - dest->size;
                     if (needed >= 1) {
-                        int step = dest->increment < 0 ? dest->size : dest->increment;
+                        int step = grow_step(*dest);
                         int amount = needed > step ? needed : step;
                         dest->increase_size(amount);
                     }
@@ -5439,7 +5436,7 @@ void TerrainOut::generate_land_lists()
     diagonal_start = 1;
     if (1 < extent) {
         do {
-            TerrainList *list = terrainlist + ((world->ys - column_or_last_row) - diagonal_start) + extent - 1;
+            TerrainList *list = terrainlist + (int)(((world->ys - column_or_last_row) - diagonal_start) + extent - 1);
             unsigned int row = column_or_last_row;
             unsigned int column = diagonal_start;
             if ((int)diagonal_start < extent) {
@@ -5518,16 +5515,14 @@ void TerrainOut::generate_land(int fast_balance_build, int is_from_load)
     Vert3Array *norms = master_land.norms.list[master_land.cur_pass];
     int n = count - norms->size;
     if (n > 0) {
-        int increment = norms->increment < 0 ? norms->size : norms->increment;
-        if (n <= increment) n = increment;
+        n = grow_amount(*norms, n);
         norms->increase_size(n);
     }
     norms = master_land.norms.list[master_land.cur_pass];
     if (norms->size < count) {
         n = count - norms->size;
         if (n > 0) {
-            int increment = norms->increment < 0 ? norms->size : norms->increment;
-            if (n <= increment) n = increment;
+            n = grow_amount(*norms, n);
             norms->increase_size(n);
         }
     }
@@ -5536,16 +5531,14 @@ void TerrainOut::generate_land(int fast_balance_build, int is_from_load)
     Vert3Array *tangents = master_land.tangents.list[master_land.cur_pass];
     n = count - tangents->size;
     if (n > 0) {
-        int increment = tangents->increment < 0 ? tangents->size : tangents->increment;
-        if (n <= increment) n = increment;
+        n = grow_amount(*tangents, n);
         tangents->increase_size(n);
     }
     tangents = master_land.tangents.list[master_land.cur_pass];
     if (tangents->size < count) {
         n = count - tangents->size;
         if (n > 0) {
-            int increment = tangents->increment < 0 ? tangents->size : tangents->increment;
-            if (n <= increment) n = increment;
+            n = grow_amount(*tangents, n);
             tangents->increase_size(n);
         }
     }
@@ -6381,9 +6374,7 @@ void TerrainOut::generate_water()
     if (available < temp_ocean_colors.length) {
         int grow = temp_ocean_colors.length - really_temp_ocean_colors.size + really_temp_ocean_colors.length;
         if (grow > 0) {
-            int increment = really_temp_ocean_colors.increment < 0 ? really_temp_ocean_colors.size : really_temp_ocean_colors.increment;
-            if (grow <= increment)
-                grow = really_temp_ocean_colors.increment < 0 ? really_temp_ocean_colors.size : really_temp_ocean_colors.increment;
+            grow = grow_amount(really_temp_ocean_colors, grow);
             really_temp_ocean_colors.increase_size(grow);
         }
     }
@@ -6720,9 +6711,7 @@ void TerrainOut::create_transition_renderables()
                 if (faces.size - faces.length < get_mesh_wcoord_faces[0].length) {
                     int grow = get_mesh_wcoord_faces[0].length - faces.size + faces.length;
                     if (grow > 0) {
-                        int increment = faces.increment < 0 ? faces.size : faces.increment;
-                        if (grow <= increment)
-                            grow = faces.increment < 0 ? faces.size : faces.increment;
+                        grow = grow_amount(faces, grow);
                         faces.increase_size(grow);
                     }
                 }
@@ -6733,17 +6722,13 @@ void TerrainOut::create_transition_renderables()
                 TexArray &texcoords = patch->trans_texcoords1;
                 int grow = count - texcoords.size;
                 if (grow > 0) {
-                    int increment = texcoords.increment < 0 ? texcoords.size : texcoords.increment;
-                    if (grow <= increment)
-                        grow = texcoords.increment < 0 ? texcoords.size : texcoords.increment;
+                    grow = grow_amount(texcoords, grow);
                     texcoords.increase_size(grow);
                 }
                 if (texcoords.size < count) {
                     grow = count - texcoords.size;
                     if (grow > 0) {
-                        int increment = texcoords.increment < 0 ? texcoords.size : texcoords.increment;
-                        if (grow <= increment)
-                            grow = texcoords.increment < 0 ? texcoords.size : texcoords.increment;
+                        grow = grow_amount(texcoords, grow);
                         texcoords.increase_size(grow);
                     }
                 }

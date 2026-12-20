@@ -9,6 +9,7 @@
 #include "../../Error.hpp"
 #include "../../String.hpp"
 #include <stdlib.h>
+#include "../../../basic/arraygrow.hpp"
 #include <new>
 
 void ObjectArray<ScenarioRevealPoint>::walk_data(DataWalk * walk, int unused)

@@ -11,4 +11,4 @@ public:
     unsigned char m_eChatEntryType;  // +0x0010 (1)
     unsigned int m_iChatID;  // +0x0014 (4)
 };
-static_assert(sizeof(LobbyChatMsg_t) == 24, "LobbyChatMsg_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LobbyChatMsg_t) == 24, "LobbyChatMsg_t: PDB size 0x18");

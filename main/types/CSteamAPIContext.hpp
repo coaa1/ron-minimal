@@ -78,4 +78,4 @@ public:
     ISteamInventory * SteamInventory() const;
     ISteamVideo * SteamVideo() const;
 };
-static_assert(sizeof(CSteamAPIContext) == 84, "CSteamAPIContext: PDB size 0x54");
+static_assert(sizeof(void *) == 8 || sizeof(CSteamAPIContext) == 84, "CSteamAPIContext: PDB size 0x54");

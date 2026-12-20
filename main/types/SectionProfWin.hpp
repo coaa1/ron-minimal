@@ -33,4 +33,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SectionProfWin) == 1180, "SectionProfWin: PDB size 0x49c");
+static_assert(sizeof(void *) == 8 || sizeof(SectionProfWin) == 1180, "SectionProfWin: PDB size 0x49c");

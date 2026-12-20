@@ -23,4 +23,4 @@ public:
     // compiler-generated: SpriteBase & operator=(SpriteBase &&)
     // compiler-generated: SpriteBase & operator=(const SpriteBase &)
 };
-static_assert(sizeof(SpriteBase) == 12, "SpriteBase: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(SpriteBase) == 12, "SpriteBase: PDB size 0xc");

@@ -41,7 +41,7 @@ public:
     virtual void setup_buttons();
     virtual void on_modal_end();
     virtual int on_key_click(int, int);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     // compiler-generated: MainMenuBase(MainMenuBase &&)
     // compiler-generated: MainMenuBase(const MainMenuBase &)
     MainMenuBase();
@@ -51,4 +51,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MainMenuBase) == 1412, "MainMenuBase: PDB size 0x584");
+static_assert(sizeof(void *) == 8 || sizeof(MainMenuBase) == 1412, "MainMenuBase: PDB size 0x584");

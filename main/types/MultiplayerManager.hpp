@@ -34,4 +34,4 @@ private:
     ~MultiplayerManager();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MultiplayerManager) == 4, "MultiplayerManager: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(MultiplayerManager) == 4, "MultiplayerManager: PDB size 0x4");

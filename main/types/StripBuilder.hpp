@@ -33,4 +33,4 @@ public:
     // compiler-generated: StripBuilder & operator=(const StripBuilder &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StripBuilder) == 88, "StripBuilder: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(StripBuilder) == 88, "StripBuilder: PDB size 0x58");

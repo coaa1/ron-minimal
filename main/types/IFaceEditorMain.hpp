@@ -71,4 +71,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceEditorMain) == 47720, "IFaceEditorMain: PDB size 0xba68");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceEditorMain) == 47720, "IFaceEditorMain: PDB size 0xba68");

@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 7 (game 7)
 #include "syncdisplay.hpp"
+#include <stdint.h>
 #include "../basic/str.hpp"
 #include "../types/SyncFile.hpp"
 #include "../types/StringTable.hpp"
@@ -205,7 +206,8 @@ int SyncDisplay::on_button_redraw(Button *button, const String &)
         textures[i] = *texture;
     }
     button->get_rect(&rect); // GSBuffer::get_rect slot 0xcc
-    iface_render_manager.draw_expander(&rect, textures, color, IFACERENDERTYPE_ALPHAHIGHLIGHT, (int)button->gs_buffer, 0);
+    // draw_expander ignores this legacy parameter, so narrowing the pointer is harmless.
+    iface_render_manager.draw_expander(&rect, textures, color, IFACERENDERTYPE_ALPHAHIGHLIGHT, (int)(intptr_t)button->gs_buffer, 0);
     // Recheck after rendering; enabled state may have changed during the calls.
     if ((button->state & 1) != 0 ||
         (button->parent && !button->parent->is_enabled()) ||

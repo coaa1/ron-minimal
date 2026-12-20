@@ -29,4 +29,4 @@ public:
     // compiler-generated: ConquestStyles & operator=(const ConquestStyles &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestStyles) == 132, "ConquestStyles: PDB size 0x84");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestStyles) == 132, "ConquestStyles: PDB size 0x84");

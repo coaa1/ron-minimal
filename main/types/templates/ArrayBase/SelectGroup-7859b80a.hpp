@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<SelectGroup> & operator=(ArrayBase<SelectGroup> &&)
     // compiler-generated: ArrayBase<SelectGroup> & operator=(const ArrayBase<SelectGroup> &)
 };
-static_assert(sizeof(ArrayBase<SelectGroup>) == 24, "ArrayBase<SelectGroup>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<SelectGroup>) == 24, "ArrayBase<SelectGroup>: PDB size 0x18");

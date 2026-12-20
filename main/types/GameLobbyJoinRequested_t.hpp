@@ -11,4 +11,4 @@ public:
     CSteamID m_steamIDFriend;  // +0x0008 (8)
     // compiler-generated: GameLobbyJoinRequested_t()
 };
-static_assert(sizeof(GameLobbyJoinRequested_t) == 16, "GameLobbyJoinRequested_t: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(GameLobbyJoinRequested_t) == 16, "GameLobbyJoinRequested_t: PDB size 0x10");

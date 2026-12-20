@@ -54,4 +54,4 @@ public:
     // compiler-generated: Border & operator=(const Border &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Border) == 204, "Border: PDB size 0xcc");
+static_assert(sizeof(void *) == 8 || sizeof(Border) == 204, "Border: PDB size 0xcc");

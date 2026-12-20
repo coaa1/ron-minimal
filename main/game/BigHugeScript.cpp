@@ -549,6 +549,13 @@ struct LexerAccess : public Lexer
 
 int yyerror(const char *msg)
 {
+#if defined(_WIN64)
+    // x64: calling the member as a free function would pass the result buffer as `this`
+    LexerAccess::begin(lexer, 9);
+    const String current = lexer.get_curr_line();
+    script_compiler.comp_error(String(loc_str_array_orig.list[3739]).parse(current), 0, 0);
+    return 0;
+#else
     auto get_line = &Lexer::get_curr_line;
     LexerAccess::begin(lexer, 9);
     String *line = static_cast<String *>(_alloca(sizeof(String)));
@@ -558,6 +565,7 @@ int yyerror(const char *msg)
         String(loc_str_array_orig.list[3739]).parse(current), 0, 0);
     line->~String();
     return 0;
+#endif
 }
 
 // FUNCTION: riseofnations 0x009ba420 6

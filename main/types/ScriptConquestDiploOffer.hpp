@@ -38,4 +38,4 @@ public:
     // compiler-generated: ScriptConquestDiploOffer & operator=(const ScriptConquestDiploOffer &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptConquestDiploOffer) == 44, "ScriptConquestDiploOffer: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptConquestDiploOffer) == 44, "ScriptConquestDiploOffer: PDB size 0x2c");

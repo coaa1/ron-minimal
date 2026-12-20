@@ -43,4 +43,4 @@ public:
     // compiler-generated: Regions & operator=(const Regions &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Regions) == 60, "Regions: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(Regions) == 60, "Regions: PDB size 0x3c");

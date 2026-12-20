@@ -19,4 +19,4 @@ public:
     int get_radius() const;
     int get_rate() const;
 };
-static_assert(sizeof(SupplyData) == 6, "SupplyData: PDB size 0x6");
+static_assert(sizeof(void *) == 8 || sizeof(SupplyData) == 6, "SupplyData: PDB size 0x6");

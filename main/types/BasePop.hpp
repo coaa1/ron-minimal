@@ -298,7 +298,7 @@ public:
     static void set_def_external_window(GraphicWin *, int, int, int, int);
     static void sprite_cursor_click(int, int);
     static void sprite_cursor_double_click(int, int);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual void on_left_down(int, int);
     static void double_click(int);
     virtual void on_redraw();
@@ -328,4 +328,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BasePop) == 6388, "BasePop: PDB size 0x18f4");
+static_assert(sizeof(void *) == 8 || sizeof(BasePop) == 6388, "BasePop: PDB size 0x18f4");

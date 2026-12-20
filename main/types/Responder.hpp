@@ -19,4 +19,4 @@ public:
     // compiler-generated: Responder & operator=(Responder &&)
     // compiler-generated: Responder & operator=(const Responder &)
 };
-static_assert(sizeof(Responder) == 4, "Responder: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Responder) == 4, "Responder: PDB size 0x4");

@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 24 (game 24)
+#include "../basic/arraygrow.hpp"
 #include "conquestpieces.hpp"
 #include "../types/ConquestNode.hpp"
 #include "../types/ConquestLeader.hpp"
@@ -19,6 +20,7 @@
 #include "../types/GraphicPieces.hpp"
 #include "../types/Error.hpp"
 #include <intrin.h>
+#include <stdint.h>
 #include "../types/RData.hpp"
 #include "../types/BoundingVolumePacket.hpp"
 #include "../types/ConquestStyle.hpp"
@@ -327,8 +329,8 @@ void ConquestPiece::init(int country, float x, float y, const String &graphic_na
     loc.v[2] = 0.0f;
     move_node = -1;
     visible = 1;
-    // Preserve the recovered lookup hint, including its pointer value.
-    int graphic_index = conquest_game.conquest_win->conquest_gpieces.find(graphic_name, int(this));
+    // find ignores its second argument; truncating this recovered hint is harmless.
+    int graphic_index = conquest_game.conquest_win->conquest_gpieces.find(graphic_name, (int)(intptr_t)this);
     type = graphic_index;
     ConquestGraphicPieces &graphics = conquest_game.conquest_win->conquest_gpieces;
     Vector<float> *graphic_offsets = graphics.offsets.list;
@@ -507,9 +509,7 @@ void ConquestPieces::walk_data(DataWalk *walk)
                 if (array.size < length) {
                     int amount = length - array.size;
                     if (amount > 0) {
-                        int step = array.increment < 0 ? array.size : array.increment;
-                        if (amount <= step)
-                            amount = step;
+                        amount = grow_amount(array, amount);
                         array.increase_size(amount);
                     }
                 }
@@ -523,7 +523,8 @@ void ConquestPieces::walk_data(DataWalk *walk)
         if (walk->input) {
             for (int i = 0; i < length; ++i) {
                 walk->walk_function(&present, &present + 1);
-                array.list[i] = (ConquestPiece *)(unsigned int)present;
+                // A byte-sized presence sentinel, tested only for null before replacement.
+                array.list[i] = (ConquestPiece *)(uintptr_t)present;
             }
         } else {
             for (int i = 0; i < length; ++i) {
@@ -585,8 +586,9 @@ void ConquestPieces::draw_all()
         GraphicChad chad;
         win->mouse_to_xy_plane(win->mouse_x, win->mouse_y, &mouse_x, &mouse_y, 0);
         chad.gpiece = win->conquest_gpieces.find(int_str_array->list[ISTR_ARMY], 0);
+        // find ignores its second argument; no pointer is recovered from this hint.
         if (conquest_game.strategic_nukes != 0 && conquest_game.player_tribe == kAmericanTribe)
-            chad.gpiece = win->conquest_gpieces.find(int_str_array->list[ISTR_ARMY_USA], (int)&conquest_game);
+            chad.gpiece = win->conquest_gpieces.find(int_str_array->list[ISTR_ARMY_USA], (int)(intptr_t)&conquest_game);
         chad.who = (char)conquest_game.player_tribe;
         chad.loc.x = (float)mouse_x.value;
         chad.loc.z = 0.0f;
@@ -906,8 +908,8 @@ int ConquestPieces::drop_piece(int tribe, int piece, int node, int no_dangerous_
             link_from = conquest_game.available_links.list[old_link]->from;
             link_to = conquest_game.available_links.list[old_link]->to;
         }
-        // The original passes the game pointer as this lookup's second argument.
-        conquest_game.find_available_links(tribe, (int)&conquest_game);
+        // find_available_links ignores this argument, so truncating the recovered hint is safe.
+        conquest_game.find_available_links(tribe, (int)(intptr_t)&conquest_game);
         if (old_link >= 0)
             conquest_game.conquest_win->cur_link = conquest_game.find_link_index(link_from, link_to);
         if (conquest_game.playing_teleport_card) {
@@ -1035,7 +1037,8 @@ void ConquestPieces::add_army(int node, int can_move)
     if (owner < 0 || (tribe = GameAccess::conquest_game.conquest_leaders.list[owner].vassal_of) < 0)
         tribe = owner;
 
-    ConquestPiece *piece = new (malloc(sizeof(ConquestPiece) + sizeof(unsigned int))) ConquestPiece[1];
+    // MSVC stores the new[] element count in a size_t cookie before the first piece.
+    ConquestPiece *piece = new (malloc(sizeof(ConquestPiece) + sizeof(size_t))) ConquestPiece[1];
     String name;
     if (tribe == GameAccess::conquest_game.player_tribe)
         name = int_str_array->list[ISTR_ARMY];

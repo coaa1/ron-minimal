@@ -10,6 +10,7 @@
 #include "../types/TokenString.hpp"
 #include "../types/XML.hpp"
 #include "../types/XMLElement.hpp"
+#include <stdint.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -219,8 +220,8 @@ Version::Version()
 // SOURCE: main/game/version.cpp:51
 Version::Version(const String &string_format)
 {
-    // Preserve the shipped call's unused increment argument.
-    init(string_format, (int)this);
+    // Truncation is safe: the parser never uses its increment argument.
+    init(string_format, (int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x0092eef0 14
@@ -296,8 +297,8 @@ void Version::init(int from_xml)
             version = element.get_attrib(L"current_version", EMPTY_STRING);
         if (version != L"")
         {
-            // Preserve the baseline's value for the parser's unused increment argument.
-            init(version, reinterpret_cast<int>(&version));
+            // Truncation is safe: the parser never uses its increment argument.
+            init(version, (int)(intptr_t)&version);
             return;
         }
     }

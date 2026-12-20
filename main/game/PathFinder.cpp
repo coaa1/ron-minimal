@@ -46,6 +46,7 @@
 #include <new>
 #include "../types/GameDaemon.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *??temp_pool$initializer$@?$Recycler@VPathNode@@@@2P6AXXZA@@3P6AXXZA)(void);  // DATA: riseofnations 0x00ac5ec0 4
@@ -383,7 +384,7 @@ void Recycler<PathData>::init_stored(int)
         return;
     }
     for (; temp_pool.length < 500; ++temp_pool.length) {
-        PathData *p = static_cast<PathData *>(malloc(16));
+        PathData *p = static_cast<PathData *>(malloc(sizeof(PathData)));
         if (p) {
             p->to_x.value = 0;
             p->to_y.value = 0;
@@ -603,6 +604,37 @@ int BRTree<int, unsigned long>::seek(unsigned long metric)
     return 0;
 }
 
+#if defined(_WIN64)
+// The pointer specialization needs its own layout and full-width current_data.
+int BRTree<PathNode *, unsigned long>::seek(unsigned long metric)
+{
+    BRTreeNode<PathNode *, unsigned long> *node = head_node;
+    if (node == 0)
+        return 0;
+    current_parent = 0;
+    do {
+        if (node->metric > metric) {
+            current_parent = node;
+            node = node->left;
+        } else {
+            if (node->metric >= metric) {
+                if (node->removed)
+                    break;
+                current_node = node;
+                current_data = node->data;
+                current_metric = node->metric;
+                return 1;
+            }
+            current_parent = node;
+            node = node->right;
+        }
+    } while (node != 0);
+    current_parent = 0;
+    current_node = 0;
+    return 0;
+}
+#endif
+
 // ALIAS: ?seek@?$BRTree@PAV?$TreeNode@PAVPathNode@@H@@K@@QAEHK@Z
 // AT: 0x00479b90 (rep ?seek@?$BRTree@HK@@QAEHK@Z, brtree.h); belongs: main/game/PathFinder.cpp
 int BRTree<TreeNode<PathNode *, int> *, unsigned long>::seek(unsigned long metric)
@@ -791,6 +823,7 @@ Tree<CollBlock *, int> *Recycler<Tree<CollBlock *, int> >::pop()
     t->length = 0;
     return t;
 }
+
 
 BRTreeNode<PathNode *, unsigned long> *Recycler<BRTreeNode<PathNode *, unsigned long> >::pop()
 {
@@ -1941,8 +1974,12 @@ int PathFinder::astar_path(Stack<PathData> *path, int step, int finish)
                         candidate->y.value == end_y.value)
                         cost /= 2;
                     candidate->length = current->length + cost;
+#if defined(_WIN64)
+                    int found = data->closedlist->seek(candidate->metric);
+#else
                     int found = ((BRTree<int, unsigned long> *)data->closedlist)->seek(
                         candidate->metric);
+#endif
                     if (found && !data->closedlist->current_node->removed &&
                         data->closedlist->current_data)
                         break;
@@ -2264,7 +2301,12 @@ int PathFinder::calc_cost(Coord x0, Coord y0, Coord x1, Coord y1, int diag, int 
                 extra += 5000;
         }
     }
+#if defined(_WIN64)
+    // needs_transport reads the global world, not the recovered integer receiver.
+    int nt = pathing_unit->needs_transport(tx0, ty0, tx1, ty1);
+#else
     int nt = reinterpret_cast<UnitData *>(ty0.value)->needs_transport(tx0, ty0, tx1, ty1);
+#endif
     if (nt > 0
         && (((pathing_unit->unit_masks & 0x800000) && !(pathing_unit->unit_masks2 & 0x2000)) || (((UnitType *)pathing_unit->ptype)->unit_flags & 0x10))
         && depth >= 2) {
@@ -2281,7 +2323,11 @@ int PathFinder::calc_cost(Coord x0, Coord y0, Coord x1, Coord y1, int diag, int 
         *transport = 1;
     }
     else if (depth == 1) {
+#if defined(_WIN64)
+        nt = pathing_unit->needs_transport(sx, sy, tx1, ty1);
+#else
         nt = reinterpret_cast<UnitData *>(nt)->needs_transport(sx, sy, tx1, ty1);
+#endif
         if (nt > 0
             && (((pathing_unit->unit_masks & 0x800000) && !(pathing_unit->unit_masks2 & 0x2000)) || (((UnitType *)pathing_unit->ptype)->unit_flags & 0x10))) {
             if (avoid_sea == 2)
@@ -2529,15 +2575,20 @@ int PathFinder::astar_caravan_road(Stack<PathData> *path, int start_object, int 
                         ++count;
                         next->parent = node;
                         step = ::pathfinder.calc_road_cost(
-                            next, start_player, end_player, step, (int)&pathfinder.openlist);
+                            // calc_road_cost ignores its last argument; truncation is harmless.
+                            next, start_player, end_player, step, (int)(intptr_t)&pathfinder.openlist);
 
                         if (next->x.value == target_x && next->y.value == target_y)
                             step /= 2;
 
                         next->length = node->length + step;
 
+#if defined(_WIN64)
+                        if (!pathfinder.closedlist->seek(next->metric)
+#else
                         if (!((BRTree<int, unsigned long> *)
                                   pathfinder.closedlist)->seek(next->metric)
+#endif
                             || pathfinder.closedlist->current_node->removed
                             || !pathfinder.closedlist->current_data) {
                             PathNode *old = pathfinder.find_node_open(next);
@@ -2910,12 +2961,12 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                         if (increment < 0)
                             increment = pool.size ? pool.size : 1;
                         unsigned long long bytes =
-                            (unsigned long long)(unsigned int)(pool.size + increment) * 4;
+                            (unsigned long long)(unsigned int)(pool.size + increment) * sizeof(PathNode *);
                         PathNode **list = (PathNode **)malloc(
                             bytes > 0xffffffffULL ? (size_t)-1 : (size_t)bytes);
                         pool.size += increment;
                         if (pool.list) {
-                            memcpy(list, pool.list, pool.length * 4);
+                            memcpy(list, pool.list, pool.length * sizeof(PathNode *));
                             if (pool.list)
                                 free(pool.list);
                         }
@@ -2939,12 +2990,12 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                         if (increment < 0)
                             increment = pool.size ? pool.size : 1;
                         unsigned long long bytes =
-                            (unsigned long long)(unsigned int)(pool.size + increment) * 4;
+                            (unsigned long long)(unsigned int)(pool.size + increment) * sizeof(PathNode *);
                         PathNode **list = (PathNode **)malloc(
                             bytes > 0xffffffffULL ? (size_t)-1 : (size_t)bytes);
                         pool.size += increment;
                         if (pool.list) {
-                            memcpy(list, pool.list, pool.length * 4);
+                            memcpy(list, pool.list, pool.length * sizeof(PathNode *));
                             if (pool.list)
                                 free(pool.list);
                         }
@@ -2995,8 +3046,12 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                         x >= world->tile_xs * 192 || y >= world->tile_ys * 192)
                         break;
 
+#if defined(_WIN64)
+                    if (::pathfinder.openlistrefs->seek(candidate->metric)) {
+#else
                     if (((BRTree<int, unsigned long> *)::pathfinder.openlistrefs)
                             ->seek(candidate->metric)) {
+#endif
                         ::pathfinder.openlist->current_node =
                             ::pathfinder.openlistrefs->current_data;
                         ::pathfinder.openlist->current_parent =
@@ -3010,8 +3065,12 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                             break;
                     }
 
+#if defined(_WIN64)
+                    if (::pathfinder.closedlist->seek(candidate->metric) &&
+#else
                     if (((BRTree<int, unsigned long> *)::pathfinder.closedlist)
                             ->seek(candidate->metric) &&
+#endif
                         !::pathfinder.closedlist->current_node->removed &&
                         ::pathfinder.closedlist->current_data)
                         break;
@@ -3161,8 +3220,13 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                     WCoord land_x = start_x, land_y = start_y;
                     city_x.value = land_x.value = wx;
                     city_y.value = land_y.value = candidate_y;
+#if defined(_WIN64)
+                    // start_city_rad_wcoord uses global world data; its receiver is unused.
+                    if (GameAccess::world.start_city_rad_wcoord(city_x, city_y) ||
+#else
                     if (((WorldData *)((wx + width * candidate_y) * 7))
                             ->start_city_rad_wcoord(city_x, city_y) ||
+#endif
                         cell->blocked || (cell_flags & 8)) {
                         call_increase = true;
                         break;
@@ -3221,12 +3285,12 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                                 if (increment < 0)
                                     increment = pool.size ? pool.size : 1;
                                 unsigned long long bytes =
-                                    (unsigned long long)(unsigned int)(pool.size + increment) * 4;
+                                    (unsigned long long)(unsigned int)(pool.size + increment) * sizeof(PathNode *);
                                 PathNode **list = (PathNode **)malloc(
                                     bytes > 0xffffffffULL ? (size_t)-1 : (size_t)bytes);
                                 pool.size += increment;
                                 if (pool.list) {
-                                    memcpy(list, pool.list, pool.length * 4);
+                                    memcpy(list, pool.list, pool.length * sizeof(PathNode *));
                                     if (pool.list)
                                         free(pool.list);
                                 }
@@ -3254,12 +3318,12 @@ int PathFinder::astar_river(WCoord start_x, WCoord start_y,
                         if (increment < 0)
                             increment = pool.size ? pool.size : 1;
                         unsigned long long bytes =
-                            (unsigned long long)(unsigned int)(pool.size + increment) * 4;
+                            (unsigned long long)(unsigned int)(pool.size + increment) * sizeof(PathNode *);
                         PathNode **list = (PathNode **)malloc(
                             bytes > 0xffffffffULL ? (size_t)-1 : (size_t)bytes);
                         pool.size += increment;
                         if (pool.list) {
-                            memcpy(list, pool.list, pool.length * 4);
+                            memcpy(list, pool.list, pool.length * sizeof(PathNode *));
                             if (pool.list)
                                 free(pool.list);
                         }
@@ -3473,7 +3537,8 @@ int PathFinder::valid_ucoord(Coord x, Coord y, unsigned long metric)
     if (invalid == 0)
     {
         invalid = pathing_unit->detect_unit_collision(
-            x, y, 1, 1, (int)pathing_unit, 1, 0);
+            // detect_unit_collision ignores this integer argument.
+            x, y, 1, 1, (int)(intptr_t)pathing_unit, 1, 0);
         valid = (unsigned int)(invalid == 0);
     }
 
@@ -3492,7 +3557,8 @@ int PathFinder::valid_tcoord(Coord x, Coord y)
 {
     return pathing_unit->invalid_loc(
         TCoord(div_3_table[x.value >> 6]), TCoord(div_3_table[y.value >> 6]),
-        0, 1, 1, 1, 0, (int)this) == 0;
+        // invalid_loc ignores ignore_iroquois; this value is never a pointer again.
+        0, 1, 1, 1, 0, (int)(intptr_t)this) == 0;
 }
 
 // FUNCTION: riseofnations 0x00687da0 150
@@ -3608,7 +3674,11 @@ void PathFinder::clear()
 PathNode* PathFinderData::find_node_closed(PathNode* data, int step) const
 {
     // seek is shared with the integer specialization in the original.
+#if defined(_WIN64)
+    int found = closedlist->seek(data->metric);
+#else
     int found = ((BRTree<int, unsigned long>*)this->closedlist)->seek(data->metric);
+#endif
     if ((found != 0) && (this->closedlist->current_node->removed == 0)) {
         return this->closedlist->current_data;
     }
@@ -3625,7 +3695,11 @@ PathNode* PathFinderData::find_node_closed(PathNode* data, int step) const
 PathNode *PathFinderData::find_node_open(PathNode *data) const
 {
     // seek is ICF-shared with the integer specialization in the original.
+#if defined(_WIN64)
+    if (openlistrefs->seek(data->metric)) {
+#else
     if (reinterpret_cast<BRTree<int, unsigned long> *>(openlistrefs)->seek(data->metric)) {
+#endif
         openlist->current_node = openlistrefs->current_data;
         openlist->current_parent = openlist->current_node->parent;
         openlist->current_data = openlist->current_node->data;
@@ -3725,7 +3799,8 @@ void PathFinderOut::dbg_tree_depth() const
     x.value = -1;
     Coord y;
     y.value = -1;
-    MiscAccess::message_win.add_message(msg, x, y, 0, RED, -1, (int)message_tree, 0, 0, (int)message_tree);
+    // add_message ignores delta_time and doober; these truncated values are unused.
+    MiscAccess::message_win.add_message(msg, x, y, 0, RED, -1, (int)(intptr_t)message_tree, 0, 0, (int)(intptr_t)message_tree);
     BRTree<int, unsigned long> *valid_tree_base = validlist;
     BRTreeNode<int, unsigned long> *valid_node = valid_tree_base->head_node;
     depth = 0;
@@ -3778,7 +3853,8 @@ void PathFinderOut::dbg_tree_depth() const
             }
         }
     }
-    MiscAccess::message_win.add_message(msg, x, y, 0, RED, -1, (int)valid_tree, 0, 0, (int)valid_tree);
+    // add_message ignores delta_time and doober; these truncated values are unused.
+    MiscAccess::message_win.add_message(msg, x, y, 0, RED, -1, (int)(intptr_t)valid_tree, 0, 0, (int)(intptr_t)valid_tree);
 }
 
 // FUNCTION: riseofnations 0x00688730 1
@@ -4065,7 +4141,11 @@ int PathFinder::find_upath_restore(Stack<PathData> *path, int who, int object_in
     ObjectData *object = GameAccess::objects.lists[who].list[object_index];
     Coord y(object->y_internal.value ^ kCoordinateMask);
     // LTCG ignores the receiver: preserve the original argument used as ecx.
+#if defined(_WIN64)
+    PathFinder *receiver = &::pathfinder;
+#else
     PathFinder *receiver = reinterpret_cast<PathFinder *>(y.value);
+#endif
     int result = receiver->find_upath(path,
         Coord(object->x_internal.value ^ kCoordinateMask), y, who, object_index, 0);
     ::pathfinder.saving = 0;
@@ -4602,8 +4682,13 @@ int PathFinder::init()
     ::pathfinder.avoid_sea = 0;
     ::pathfinder.avoid_land = 0;
     // The original passes no stack argument; these LTCG callees ignore their declared size.
+#if defined(_WIN64)
+    Recycler<PathNode>::init_stored(0);
+    Recycler<PathData>::init_stored(0);
+#else
     ((void (__cdecl *)())&Recycler<PathNode>::init_stored)();
     ((void (__cdecl *)())&Recycler<PathData>::init_stored)();
+#endif
     return 0;
 }
 
@@ -4668,3 +4753,20 @@ void Recycler<BRTree<int, unsigned long> >::push()
     temp_pool.list[temp_pool.length] = (BRTree<int, unsigned long> *)this;
     temp_pool.length = temp_pool.length + 1;
 }
+
+#if defined(_WIN64)
+// x64 only: the 32-bit link keeps binding the name to the folded copy (/ALTERNATENAME, tools/source_build.py),
+// so the x86 object stays as it was (a body here would be inlined into PathFinder::close).
+// Recycler<Tree<CollBlock *,int> >::push (main/basic/recycler.h:67). The original link folded it into the
+// Tree<PathNode *,int> instantiation (the same code, Unit.cpp); its own body here (at the end: no line moves for __LINE__) lets a link without that fold
+// (the x64 build) resolve it.
+void Recycler<Tree<CollBlock *, int> >::push()
+{
+    ((Tree<CollBlock *, int> *)this)->clear();
+    if (temp_pool.size <= temp_pool.length) {
+        temp_pool.increase_size((int)temp_pool.increment);
+    }
+    temp_pool.list[temp_pool.length] = (Tree<CollBlock *, int> *)this;
+    temp_pool.length = temp_pool.length + 1;
+}
+#endif

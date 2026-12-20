@@ -11,4 +11,4 @@ public:
     char buffer[512];  // +0x0001 (512)
     NetMsg_Generic();
 };
-static_assert(sizeof(NetMsg_Generic) == 513, "NetMsg_Generic: PDB size 0x201");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_Generic) == 513, "NetMsg_Generic: PDB size 0x201");

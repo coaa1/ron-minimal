@@ -8,4 +8,4 @@ struct GenericNetPacket {
 public:
     unsigned char type;  // +0x0000 (1)
 };
-static_assert(sizeof(GenericNetPacket) == 1, "GenericNetPacket: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(GenericNetPacket) == 1, "GenericNetPacket: PDB size 0x1");

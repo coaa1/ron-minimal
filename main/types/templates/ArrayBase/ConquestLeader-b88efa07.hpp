@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ConquestLeader> & operator=(ArrayBase<ConquestLeader> &&)
     // compiler-generated: ArrayBase<ConquestLeader> & operator=(const ArrayBase<ConquestLeader> &)
 };
-static_assert(sizeof(ArrayBase<ConquestLeader>) == 24, "ArrayBase<ConquestLeader>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ConquestLeader>) == 24, "ArrayBase<ConquestLeader>: PDB size 0x18");

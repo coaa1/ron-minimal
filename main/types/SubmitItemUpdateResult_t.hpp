@@ -10,4 +10,4 @@ public:
     EResult m_eResult;  // +0x0000 (4)
     bool m_bUserNeedsToAcceptWorkshopLegalAgreement;  // +0x0004 (1)
 };
-static_assert(sizeof(SubmitItemUpdateResult_t) == 8, "SubmitItemUpdateResult_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(SubmitItemUpdateResult_t) == 8, "SubmitItemUpdateResult_t: PDB size 0x8");

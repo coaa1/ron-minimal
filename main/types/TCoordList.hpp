@@ -18,4 +18,4 @@ public:
     // compiler-generated: TCoordList & operator=(const TCoordList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TCoordList) == 28, "TCoordList: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(TCoordList) == 28, "TCoordList: PDB size 0x1c");

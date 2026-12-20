@@ -19,4 +19,4 @@ public:
     // compiler-generated: AlphaInfoCandidate & operator=(const AlphaInfoCandidate &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AlphaInfoCandidate) == 32, "AlphaInfoCandidate: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(AlphaInfoCandidate) == 32, "AlphaInfoCandidate: PDB size 0x20");

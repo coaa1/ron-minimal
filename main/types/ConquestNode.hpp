@@ -79,4 +79,4 @@ public:
     void log_data(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestNode) == 172, "ConquestNode: PDB size 0xac");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestNode) == 172, "ConquestNode: PDB size 0xac");

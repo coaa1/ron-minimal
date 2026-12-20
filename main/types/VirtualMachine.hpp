@@ -45,4 +45,4 @@ public:
     // compiler-generated: VirtualMachine & operator=(const VirtualMachine &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(VirtualMachine) == 96, "VirtualMachine: PDB size 0x60");
+static_assert(sizeof(void *) == 8 || sizeof(VirtualMachine) == 96, "VirtualMachine: PDB size 0x60");

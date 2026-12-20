@@ -9,4 +9,4 @@ public:
     short x;  // +0x0000 (2)
     short y;  // +0x0002 (2)
 };
-static_assert(sizeof(IFacePoint) == 4, "IFacePoint: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(IFacePoint) == 4, "IFacePoint: PDB size 0x4");

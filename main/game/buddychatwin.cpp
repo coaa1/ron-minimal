@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 24 (game 22, template-instantiation 2)
 #include "buddychatwin.hpp"
+#include <stdint.h>
 #include "../types/GameSpy.hpp"
 #include "../types/StringTable.hpp"
 #include "../types/EditBox.hpp"
@@ -561,7 +562,8 @@ inline Liberr GraphicWinXML::resize_xml(const XMLElement *element, int x, int y)
     static int guard;
     if (guard == 0) {
         guard = 1;
-        resize_elements(element, (int)this, x, y, 0, 0, 0);
+        // Safe narrowing: resize_elements never reads its legacy unused_id argument.
+        resize_elements(element, (int)(intptr_t)this, x, y, 0, 0, 0);
         guard = 0;
     }
     return (Liberr)0;

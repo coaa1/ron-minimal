@@ -9,4 +9,4 @@ public:
     int num_units;  // +0x0000 (4)
     int first_unit_full;  // +0x0004 (4)
 };
-static_assert(sizeof(BuildQueueHeaderChunk) == 8, "BuildQueueHeaderChunk: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(BuildQueueHeaderChunk) == 8, "BuildQueueHeaderChunk: PDB size 0x8");

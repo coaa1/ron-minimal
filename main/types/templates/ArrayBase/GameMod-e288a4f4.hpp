@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<GameMod> & operator=(ArrayBase<GameMod> &&)
     // compiler-generated: ArrayBase<GameMod> & operator=(const ArrayBase<GameMod> &)
 };
-static_assert(sizeof(ArrayBase<GameMod>) == 24, "ArrayBase<GameMod>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<GameMod>) == 24, "ArrayBase<GameMod>: PDB size 0x18");

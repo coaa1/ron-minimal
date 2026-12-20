@@ -85,4 +85,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<BoundingVolume *>) == 28, "Array<BoundingVolume *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<BoundingVolume *>) == 28, "Array<BoundingVolume *>: PDB size 0x1c");

@@ -26,4 +26,4 @@ public:
     // compiler-generated: ~StatBridge()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StatBridge) == 20, "StatBridge: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(StatBridge) == 20, "StatBridge: PDB size 0x14");

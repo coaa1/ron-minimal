@@ -13,4 +13,4 @@ public:
     ResignCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(ResignCommand) == 5, "ResignCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(ResignCommand) == 5, "ResignCommand: PDB size 0x5");

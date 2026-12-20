@@ -4,8 +4,14 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 134 (game 84, template-instantiation 50)
+#include "../basic/arraygrow.hpp"
 #include "Objects.hpp"
 #include <stdlib.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#include "../types/AnimationPacket.hpp"
+#endif
 #include <string.h>
 #include "gameaccess.hpp"
 #include "coord.hpp"
@@ -150,8 +156,7 @@ inline int ObjectArray<DeathObj>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return ObjectArray<DeathObj>::increase_size(grow);
     }
     return 0;
@@ -485,11 +490,22 @@ static __forceinline bool console_sees_all()
            (!(semaphore & 4) || !(GameAccessConst::gamec.info.flags & 0x80));
 }
 
+#if defined(_WIN64)
+__forceinline const Coord DeathObjOut::get_scary_center_x() const { return center_x; }
+__forceinline const Coord DeathObjOut::get_scary_center_y() const { return center_y; }
+__forceinline const Coord DeathObjOut::get_scary_center_z() const { return center_z; }
+__forceinline int DeathObjOut::get_scary_turned_off() const { return turned_off; }
+#endif
+
 template<class T>
 static __forceinline void delete_object_array(T *object)
 {
     if (!object)
         return;
+#if defined(_WIN64)
+    // Let the compiler locate the size_t array cookie and deleting destructor.
+    delete[] object;
+#else
     int *cookie = reinterpret_cast<int *>(object) - 1;
     if (*cookie == 0) {
         free(cookie);
@@ -497,6 +513,7 @@ static __forceinline void delete_object_array(T *object)
         void **vtable = *reinterpret_cast<void ***>(object);
         reinterpret_cast<void (__thiscall *)(T *, int)>(vtable[0x74 / 4])(object, 7); // slot 0x74
     }
+#endif
 }
 
 
@@ -812,7 +829,7 @@ void PtrArray<Ammo>::walk_data(DataWalk *walk, int)
             length = len;
         }
     }
-    unsigned char present = (unsigned int)walk >> 24;
+    unsigned char present = (unsigned int)(uintptr_t)walk >> 24; // Only an initial byte; overwritten before save/read use.
     if (!walk->input) {
         for (int i = 0; i < len; i++) {
             present = list[i] != 0;
@@ -2187,7 +2204,7 @@ int Objects::init_good(TypeIndex type, Coord x, Coord y)
         goods.length = goods.length + 1;
 
         // The allocation includes the single-element array cookie.
-        void *memory = malloc(sizeof(Good) + sizeof(unsigned int));
+        void *memory = malloc(sizeof(Good) + sizeof(size_t));
         Good *good;
 
         if (memory == 0)
@@ -2296,10 +2313,11 @@ void Objects::walk_data(DataWalk *walk)
 
     ObjectsArray *objects = lists;
     int count = 9;
-    int walk_context = reinterpret_cast<int>(walk);
+    // These recovered context arguments are ignored by all three walkers.
+    int walk_context = (int)(intptr_t)walk;
     do {
         objects->walk_data(walk, walk_context);
-        walk_context = reinterpret_cast<int>(objects);
+        walk_context = (int)(intptr_t)objects; // Unused walker argument, never decoded as a pointer.
         ++objects;
         --count;
     } while (count != 0);
@@ -2341,7 +2359,7 @@ void Objects::walk_data(DataWalk *walk)
     }
 
     ammo_objs.walk_data(walk, walk_context);
-    death_objs.walk_data(walk, reinterpret_cast<int>(&ammo_objs));
+    death_objs.walk_data(walk, (int)(intptr_t)&ammo_objs); // Unused walker argument.
 }
 
 // FUNCTION: riseofnations 0x006543c0 449
@@ -2359,7 +2377,12 @@ Liberr ObjectsOut::draw_deaths() const
     for (int i = 0; i < objects.death_orders.length; ++i) {
         const DeathObj *death = objects.death_orders.current_data;
         // DeathObjOut::center_x/y are protected; keep the verified layout access.
+#if defined(_WIN64)
+        Coord center_values[3] = {death->get_scary_center_x(), death->get_scary_center_y(), death->get_scary_center_z()};
+        const Coord *center = center_values;
+#else
         const Coord *center = reinterpret_cast<const Coord *>(reinterpret_cast<const char *>(death) + 0x5c);
+#endif
         int row = div_3_table[center[1].value >> 8];
         FCoord x, y;
         x.value = div_3_table[center[0].value >> 8];
@@ -2378,7 +2401,13 @@ Liberr ObjectsOut::draw_deaths() const
                  (!(GameAccessConst::gamec.semaphore.ptr[0] & 4) ||
                   !(GameAccessConst::gamec.info.flags & 0x80)))) {
                 death = objects.death_orders.current_data;
+#if defined(_WIN64)
+                center_values[0] = death->get_scary_center_x();
+                center_values[1] = death->get_scary_center_y();
+                center_values[2] = death->get_scary_center_z();
+#else
                 center = reinterpret_cast<const Coord *>(reinterpret_cast<const char *>(death) + 0x5c);
+#endif
                 int cx, cy;
                 int result = MiscAccess::world_to_console(
                     center[0], center[1], center[2], &cx, &cy, -1, -1);
@@ -2403,11 +2432,19 @@ Liberr ObjectsOut::draw_death_underlays() const
 {
     for (int i = 0; i < objects.death_objs.length; ++i) {
         const DeathObj &death = objects.death_objs.list[i];
+#if defined(_WIN64)
+        if (!death.valid || death.get_scary_turned_off())
+#else
         const int *fields = &death.valid;
         if (!fields[0] || fields[22])
+#endif
             continue;
 
+#if defined(_WIN64)
+        const Coord center[3] = {death.get_scary_center_x(), death.get_scary_center_y(), death.get_scary_center_z()};
+#else
         const Coord *center = &death.x + 20;
+#endif
         int cx = center[0].value;
         int cy = center[1].value;
         int ty = div_3_table[cy >> 8];
@@ -2434,7 +2471,11 @@ Liberr ObjectsOut::draw_death_underlays() const
         }
 
         const DeathObj &shown = objects.death_objs.list[i];
+#if defined(_WIN64)
+        const Coord pos[3] = {shown.get_scary_center_x(), shown.get_scary_center_y(), shown.get_scary_center_z()};
+#else
         const Coord *pos = &shown.x + 20;
+#endif
         int screen_x, screen_y;
         int clipped = world_to_console(pos[0], pos[1], pos[2],
                                        &screen_x, &screen_y, -1, -1);
@@ -2836,6 +2877,10 @@ void ObjectsOut::draw_overlays() const
                         chad.sz *= scale;
                         RData *piece = MiscAccess::graphic_pieces.data_pieces.list[gpiece];
                         if (piece != 0 && piece->packets[19] != 0) {
+#if defined(_WIN64)
+                            // The packet owns action_ids; its method uses the native layout.
+                            int frames = static_cast<AnimationPacket *>(piece->packets[19])->get_game_frames(0);
+#else
                             Array<int> *times = reinterpret_cast<Array<int> *>(piece->packets[19] + 2);
                             int frames;
                             if (times->length < 1 || times->list[0] < 0 ||
@@ -2845,6 +2890,7 @@ void ObjectsOut::draw_overlays() const
                                 animmgr.force_load(times->list[0], 0, 0);
                                 frames = animmgr.frames.list[times->list[0]];
                             }
+#endif
                             unsigned long duration = (frames * 200) / 3;
                             chad.cur_time = (unsigned long)((1.0f - fraction) * (float)(int)duration);
                             if ((int)chad.cur_time < 0 || (int)duration < 0) {
@@ -3208,10 +3254,16 @@ void ObjectsOut::sort_deaths() const
         const Game &game = GameAccessConst::gamec;
         const DeathObj &d = objects.death_objs.list[i];
         const DeathObjOut &out = d;
+#if defined(_WIN64)
+        int x = out.get_scary_center_x().value;
+        int y = out.get_scary_center_y().value;
+        if (!d.valid || out.get_scary_turned_off() != 0)
+#else
         const char *raw = reinterpret_cast<const char *>(&out);
         int x = *reinterpret_cast<const int *>(raw + 92);
         int y = *reinterpret_cast<const int *>(raw + 96);
         if (!d.valid || *reinterpret_cast<const int *>(raw + 88) != 0)
+#endif
             continue;
         int wy = div_3_table[y >> 8];
         int wx = div_3_table[x >> 8];
@@ -3379,8 +3431,8 @@ void ObjectsOut::sort_trees(int, unsigned long *) const
         static_cast<Camera *>(BaseCamera::active_camera)->camera_changed != 0) {
         RTreeData *tree_data = MiscAccess::graphic_pieces.tree_data;
         if (tree_data != 0) {
-            tree_data->clear((int)tree_data);
-            MiscAccess::graphic_pieces.tree_sprite_data->clear((int)tree_data);
+            tree_data->clear((int)(intptr_t)tree_data); // clear ignores this recovered argument.
+            MiscAccess::graphic_pieces.tree_sprite_data->clear((int)(intptr_t)tree_data); // clear ignores this recovered argument.
         }
 
         GraphicChad chad;
@@ -3462,7 +3514,7 @@ void ObjectsOut::sort_trees(int, unsigned long *) const
                 tree_data = MiscAccess::graphic_pieces.tree_sprite_data;
             }
 
-            tree_data->adjust_tree_colors(&tree_coords, color.rgb, (int)tree_data);
+            tree_data->adjust_tree_colors(&tree_coords, color.rgb, (int)(intptr_t)tree_data); // adjust_tree_colors ignores its last argument.
         }
     } else if (alter_last_frame) {
         RTreeData *tree_data = MiscAccess::graphic_pieces.tree_data;
@@ -3474,7 +3526,7 @@ void ObjectsOut::sort_trees(int, unsigned long *) const
         }
 
         tree_data->adjust_tree_colors(
-            &tree_coords, color.rgb, (int)&MiscAccess::graphic_pieces);
+            &tree_coords, color.rgb, (int)(intptr_t)&MiscAccess::graphic_pieces); // Unused argument, never a pointer.
         alter_last_frame = false;
     }
 
@@ -3532,7 +3584,7 @@ void ObjectsOut::sort_trees(int, unsigned long *) const
     }
 
     tree_data->adjust_tree_colors(
-        coords, color.rgb, (int)&MiscAccess::graphic_pieces);
+        coords, color.rgb, (int)(intptr_t)&MiscAccess::graphic_pieces); // Unused argument, never a pointer.
 }
 
 // FUNCTION: riseofnations 0x00657200 285
@@ -3870,7 +3922,11 @@ void ObjectsOut::draw_ammo() const
 int ObjectsData::find_good_at(const Coord x, const Coord y, int who, int return_o) const
 {
     // LTCG specializes the callee to the global object set and ignores who/return_o.
+#if defined(_WIN64)
+    return this->find_good_at(
+#else
     return ((ObjectsData *)(x.value >> 8))->find_good_at(
+#endif
         *(WCoord *)&div_3_table[x.value >> 8],
         *(WCoord *)&div_3_table[y.value >> 8],
         -1, 1, 0);
@@ -4257,7 +4313,11 @@ int Objects::add_ammo(GameDataPackage &pack)
             if ((growth <= minimum_growth) && (growth = length_or_size, -1 < increment)) {
                 growth = (int)increment;
             }
+#if defined(_WIN64)
+            array_grow(object_set->ammo_objs, growth);
+#else
             ((ArrayBaseSimpleCopy<int> *)&object_set->ammo_objs)->ArrayBaseSimpleCopy<int>::increase_size(growth);
+#endif
         }
 
         length_or_size = index + 1;
@@ -4524,9 +4584,7 @@ void Objects::kill_guy(int who, int o, int g, char anim, int attacker, float dam
                 if (objs->ammo_objs.size < n) {
                     int amount = n - objs->ammo_objs.size;
                     if (amount > 0) {
-                        int increment = objs->ammo_objs.increment < 0 ? objs->ammo_objs.size : objs->ammo_objs.increment;
-                        if (amount <= increment)
-                            amount = increment;
+                        amount = grow_amount(objs->ammo_objs, amount);
                         objs->ammo_objs.ArrayBaseSimpleCopy<Ammo *>::increase_size(amount);
                     }
                 }
@@ -4740,7 +4798,11 @@ int ObjectsData::find_any_building(Coord x, Coord y, SearchIndexBH sbh, int who,
     int r = (dist + 0x2ff) / 0x300;
     if (dist < 0 || r > 9) {
         for (int s = 0; s < 8; s++) {
+#if defined(_WIN64)
+            // The decompiled Search pointer was unused.
+#else
             Search *sp = (Search *)s;
+#endif
             if ((GameAccessConst::leadersc.list[s].leader_flags & 1) && (s < 0 || Search().valid_search(s, sbh, who))) {
                 int j = 1;
                 do {
@@ -4780,7 +4842,11 @@ int ObjectsData::find_any_building(Coord x, Coord y, SearchIndexBH sbh, int who,
                         s = o->down_who;
                         i = o->down;
                         if (cs < 8 && (cs < 0 || Search().valid_search(cs, sbh, who)) && objects.lists[cs].list[ci]->is_valid_wall()) {
+#if defined(_WIN64)
+                            // The decompiled Search pointer was unused.
+#else
                             Search *sp = (Search *)cs;
+#endif
                             if ((objects.lists[cs].list[ci]->is_started() || cs == who)
                                 && ((unsigned)(f1 - FILTER_TYPE) > 0x16 || Search().valid_filter(cs, ci, f1, a1, b1))
                                 && ((unsigned)(f2 - FILTER_TYPE) > 0x16 || Search().valid_filter(cs, ci, f2, a2, b2))) {
@@ -5124,13 +5190,13 @@ int Objects::find_free(int who, int start, int end, int *mark, int force_o)
                     {
                         if (who < 8)
                         {
-                            void *memory = malloc(sizeof(Unit) + sizeof(unsigned int));
+                            void *memory = malloc(sizeof(Unit) + sizeof(size_t));
                             Unit *unit = memory != 0 ? new (memory) Unit[1] : 0;
                             this->lists[who].list[index] = unit;
                         }
                         else
                         {
-                            void *memory = malloc(sizeof(Animal) + sizeof(unsigned int));
+                            void *memory = malloc(sizeof(Animal) + sizeof(size_t));
                             Animal *animal = memory != 0 ? new (memory) Animal[1] : 0;
                             this->lists[who].list[index] = animal;
                         }
@@ -5141,13 +5207,13 @@ int Objects::find_free(int who, int start, int end, int *mark, int force_o)
                     }
                     else if (start == 2000)
                     {
-                        void *memory = malloc(sizeof(Build) + sizeof(unsigned int));
+                        void *memory = malloc(sizeof(Build) + sizeof(size_t));
                         Build *build = memory != 0 ? new (memory) Build[1] : 0;
                         this->lists[who].list[index] = build;
                     }
                     else
                     {
-                        void *memory = malloc(sizeof(Wall) + sizeof(unsigned int));
+                        void *memory = malloc(sizeof(Wall) + sizeof(size_t));
                         Wall *wall = memory != 0 ? new (memory) Wall[1] : 0;
                         this->lists[who].list[index] = wall;
                     }
@@ -5195,13 +5261,13 @@ int Objects::find_free(int who, int start, int end, int *mark, int force_o)
         {
             if (who < 8)
             {
-                void *memory = malloc(sizeof(Unit) + sizeof(unsigned int));
+                void *memory = malloc(sizeof(Unit) + sizeof(size_t));
                 Unit *unit = memory != 0 ? new (memory) Unit[1] : 0;
                 this->lists[who].list[index] = unit;
             }
             else
             {
-                void *memory = malloc(sizeof(Animal) + sizeof(unsigned int));
+                void *memory = malloc(sizeof(Animal) + sizeof(size_t));
                 Animal *animal = memory != 0 ? new (memory) Animal[1] : 0;
                 this->lists[who].list[index] = animal;
             }
@@ -5216,13 +5282,13 @@ int Objects::find_free(int who, int start, int end, int *mark, int force_o)
 
         if (start == 2000)
         {
-            void *memory = malloc(sizeof(Build) + sizeof(unsigned int));
+            void *memory = malloc(sizeof(Build) + sizeof(size_t));
             Build *build = memory != 0 ? new (memory) Build[1] : 0;
             this->lists[who].list[index] = build;
         }
         else
         {
-            void *memory = malloc(sizeof(Wall) + sizeof(unsigned int));
+            void *memory = malloc(sizeof(Wall) + sizeof(size_t));
             Wall *wall = memory != 0 ? new (memory) Wall[1] : 0;
             this->lists[who].list[index] = wall;
         }
@@ -5473,7 +5539,11 @@ int ObjectsData::find_city_at(Coord x, Coord y, int who, int type, int skip_chec
     if (!skip_check) {
         int tx = div_3_table[x.value >> 6];
         int ty = div_3_table[y.value >> 6];
+#if defined(_WIN64)
+        if (!worldc.WorldData::is_city_at(
+#else
         if (!reinterpret_cast<const WorldData *>(who)->WorldData::is_city_at(
+#endif
                 reinterpret_cast<const TCoord &>(tx),
                 reinterpret_cast<const TCoord &>(ty), who))
             return -1;
@@ -6332,7 +6402,7 @@ void Objects::reload_data()
             do {
                 if ((GameAccess::objects.lists[who].list[o]->get_build()->flags & 1) != 0) {
                     GameAccess::objects.lists[who].list[o]->get_build()->update_gpiece(
-                        (int)GameAccess::objects.lists[who].list[o]);
+                        (int)(intptr_t)GameAccess::objects.lists[who].list[o]); // update_gpiece ignores force_load.
                     MiscAccess::graphic_pieces.get_build_gpiece(
                         GameAccess::objects.lists[who].list[o]->get_build()->ptype->type,
                         who, 1, 1, 1, 0);
@@ -6345,7 +6415,7 @@ void Objects::reload_data()
             do {
                 if ((GameAccess::objects.lists[who].list[o]->get_wall()->flags & 1) != 0)
                     GameAccess::objects.lists[who].list[o]->get_wall()->update_gpiece(
-                        (int)GameAccess::objects.lists[who].list[o]);
+                        (int)(intptr_t)GameAccess::objects.lists[who].list[o]); // update_gpiece ignores force_load.
                 ++o;
             } while (o < objects.wall_mark[who]);
         }
@@ -6425,7 +6495,7 @@ void Objects::inc_time()
         if (death.valid)
             death.inc_time();
     }
-    GameAccess::farms.inc_time(reinterpret_cast<int>(context));
+    GameAccess::farms.inc_time((int)(intptr_t)context); // Farms::inc_time ignores this argument.
     doobers.inc_time();
     ::surf.inc_time();
 }

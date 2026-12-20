@@ -30,13 +30,13 @@ public:
     void init(Window *);
     virtual void close();
     virtual void update_visibility();
-    virtual void on_button_move(int);
-    virtual void on_button_clicked(int);
-    virtual void on_button_right_clicked(int);
+    virtual void on_button_move(intptr_t);
+    virtual void on_button_clicked(intptr_t);
+    virtual void on_button_right_clicked(intptr_t);
     virtual int on_button_redraw(Button *, const String &);
     virtual void on_redraw();
     // compiler-generated: IFaceGarrison & operator=(const IFaceGarrison &)
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceGarrison) == 1168, "IFaceGarrison: PDB size 0x490");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceGarrison) == 1168, "IFaceGarrison: PDB size 0x490");

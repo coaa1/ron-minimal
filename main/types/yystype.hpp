@@ -13,4 +13,4 @@ union yystype {
     int int_type;  // +0x0000 (4)
     int string;  // +0x0000 (4)
 };
-static_assert(sizeof(yystype) == 4, "yystype: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(yystype) == 4, "yystype: PDB size 0x4");

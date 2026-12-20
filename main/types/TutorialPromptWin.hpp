@@ -37,7 +37,7 @@ public:
     virtual void on_modal_end();
     virtual void set_layout();
     virtual int on_key_click(int, int);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     // compiler-generated: TutorialPromptWin(TutorialPromptWin &&)
     // compiler-generated: TutorialPromptWin(const TutorialPromptWin &)
     // compiler-generated: TutorialPromptWin()
@@ -47,4 +47,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TutorialPromptWin) == 1408, "TutorialPromptWin: PDB size 0x580");
+static_assert(sizeof(void *) == 8 || sizeof(TutorialPromptWin) == 1408, "TutorialPromptWin: PDB size 0x580");

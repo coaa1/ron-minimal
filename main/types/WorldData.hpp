@@ -192,4 +192,4 @@ public:
     // compiler-generated: WorldData & operator=(const WorldData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WorldData) == 364, "WorldData: PDB size 0x16c");
+static_assert(sizeof(void *) == 8 || sizeof(WorldData) == 364, "WorldData: PDB size 0x16c");

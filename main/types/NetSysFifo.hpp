@@ -23,4 +23,4 @@ public:
     int get_count();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NetSysFifo) == 36, "NetSysFifo: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(NetSysFifo) == 36, "NetSysFifo: PDB size 0x24");

@@ -23,4 +23,4 @@ public:
     bool IsInfinity() const;
     bool IsNaN() const;
 };
-static_assert(sizeof(FPPrintInfo) == 36, "FPPrintInfo: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(FPPrintInfo) == 36, "FPPrintInfo: PDB size 0x24");

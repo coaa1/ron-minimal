@@ -68,4 +68,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TArray<TFileInfo,132628>) == 16, "TArray<TFileInfo,132628>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(TArray<TFileInfo,132628>) == 16, "TArray<TFileInfo,132628>: PDB size 0x10");

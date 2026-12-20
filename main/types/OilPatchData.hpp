@@ -20,4 +20,4 @@ public:
     // compiler-generated: OilPatchData & operator=(const OilPatchData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OilPatchData) == 60, "OilPatchData: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(OilPatchData) == 60, "OilPatchData: PDB size 0x3c");

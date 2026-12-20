@@ -48,4 +48,4 @@ public:
     // compiler-generated: RenderTechnique & operator=(const RenderTechnique &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RenderTechnique) == 492, "RenderTechnique: PDB size 0x1ec");
+static_assert(sizeof(void *) == 8 || sizeof(RenderTechnique) == 492, "RenderTechnique: PDB size 0x1ec");

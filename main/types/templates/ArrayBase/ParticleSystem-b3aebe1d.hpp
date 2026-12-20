@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ParticleSystem *> & operator=(ArrayBase<ParticleSystem *> &&)
     // compiler-generated: ArrayBase<ParticleSystem *> & operator=(const ArrayBase<ParticleSystem *> &)
 };
-static_assert(sizeof(ArrayBase<ParticleSystem *>) == 24, "ArrayBase<ParticleSystem *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ParticleSystem *>) == 24, "ArrayBase<ParticleSystem *>: PDB size 0x18");

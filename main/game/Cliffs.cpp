@@ -1930,7 +1930,12 @@ Liberr CliffsOut::init_class()
 // FUNCLET: 0x00a9e64b 8 __unwindfunclet$?walk_data@CliffsData@@QAEXPAUDataWalk@@@Z$0
 void CliffsData::walk_data(DataWalk *data)
 {
+#if defined(_WIN64)
+    // The recovered walker ignores its second argument; no pointer is needed.
+    all_cliffs.walk_data(data, 0);
+#else
     all_cliffs.walk_data(data, (int)this);
+#endif
 
     int size = tcoord_cliffs.size;
     DynamicBitMask *cliffs_mask = &tcoord_cliffs;
@@ -1970,8 +1975,15 @@ void CliffsData::walk_data(DataWalk *data)
         } while (i < all_cliffs.length);
     }
 
+#if defined(_WIN64)
+    // Both walkers ignore this argument. Avoid narrowing pointers (and reading
+    // the uninitialized cliff local when the input branch did not run).
+    cliff_group_sizes.walk_data(data, 0);
+    cliff_mining_data.walk_data(data, 0);
+#else
     cliff_group_sizes.walk_data(data, (int)cliff);
     cliff_mining_data.walk_data(data, (int)&cliff_group_sizes);
+#endif
 
     if (tilesets.cur_tileset != 0) {
         tilesets.cur_tileset->cliff_tex.init(
@@ -1980,7 +1992,12 @@ void CliffsData::walk_data(DataWalk *data)
             tilesets.cur_tileset->cliff_tex.memtype,
             tilesets.cur_tileset->cliff_tex.usage,
             tilesets.cur_tileset->cliff_tex.miplevels,
+#if defined(_WIN64)
+            // Texture::init's final flags argument is unused, not a pointer.
+            0);
+#else
             (int)&tilesets.cur_tileset->cliff_tex);
+#endif
     }
 }
 

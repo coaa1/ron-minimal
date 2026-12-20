@@ -53,7 +53,7 @@ public:
     virtual int on_key_up(int);
     virtual void on_button_move(Button *);
     virtual void on_button_clicked(Button *);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual void on_button_clicked(const String &);
     virtual int on_button_redraw(Button *, const String &);
     virtual int on_slider_redraw(Slider *, const String &);
@@ -68,4 +68,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TutorialWin) == 1504, "TutorialWin: PDB size 0x5e0");
+static_assert(sizeof(void *) == 8 || sizeof(TutorialWin) == 1504, "TutorialWin: PDB size 0x5e0");

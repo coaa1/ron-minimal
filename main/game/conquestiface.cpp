@@ -507,9 +507,10 @@ void ConquestIFace::on_mouse_move(int x, int y) {
             rect.right += dx;
             rect.left += dx;
             rect.top += dy;
+            // Packed 16-bit coordinates, not an address; the callee ignores this argument.
             GameAccess::conquest_game.conquest_win->show_help_pointer(
                 help, rect.left, rect.top, &rect,
-                (Window *)(((unsigned int)(unsigned short)window->rect_client.right << 16) |
+                (Window *)(uintptr_t)(((unsigned int)(unsigned short)window->rect_client.right << 16) |
                            (unsigned short)rect.left));
         }
     }
@@ -610,7 +611,8 @@ void ConquestIFace::on_button_clicked(const String &button) {
                         if (owner < 0 || (leader = conquest_game.conquest_leaders.list[owner].vassal_of) < 0)
                             leader = owner;
                         ConquestWin *win = conquest_game.conquest_win;
-                        win->card_win.exec(win, (int)win,
+                        // The recovered barbarian_scen argument is unused, so truncation is harmless.
+                        win->card_win.exec(win, (int)(intptr_t)win,
                                            &conquest_game.conquest_leaders.list[player].bonus_cards_selected,
                                            (unsigned int)leader >> 31, 0);
                         if (conquest_game.conquest_win->card_win.result != 0)
@@ -1330,8 +1332,8 @@ void ConquestIFace::draw_resources(IFaceWindow *window) {
     short s4;
 
     graphsys->update_depth = graphsys->update_depth + 2;
-    tex = window->find_tex(*(String *)((char *)int_str_array->list + 0x51cc), 0);
-    rect = window->find_rect(*(String *)((char *)int_str_array->list + 0x5244), 0);
+    tex = window->find_tex(int_str_array->list[ISTR_ITEM_SOCKET], 0);
+    rect = window->find_rect(int_str_array->list[ISTR_RESOURCE_SOCKET_RECT], 0);
     if (rect != 0) {
         iface_render_manager.add_smooth(tex, (float)(int)(short)rect->left, (float)(int)(short)rect->top,
                                         (float)(int)(short)(rect->right - rect->left),
@@ -1377,7 +1379,7 @@ void ConquestIFace::draw_resources(IFaceWindow *window) {
                     resource_tex.rect.left = resource_tex.rect.left + s1;
                 }
             }
-            msg = *(String *)((char *)int_str_array->list + 0x5258);
+            msg = int_str_array->list[1054]; // 0x5258 / 20-byte x86 String; resource rectangle prefix.
             msg += string_index;
             rect = window->find_rect(msg, 0);
             if (rect != 0) {

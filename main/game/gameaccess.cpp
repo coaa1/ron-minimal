@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 398 (game 278, template-instantiation 120)
+#include "../basic/arraygrow.hpp"
 #include "gameaccess.hpp"
 #include "../types/Console.hpp"
 #include "../types/SelectGroups.hpp"
@@ -357,8 +358,7 @@ inline int ObjectArray<ConquestStyle>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -370,8 +370,7 @@ inline int ObjectArray<ConquestBonusCard>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -383,8 +382,7 @@ inline int ObjectArray<Array<InfraTypeSpec> >::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -396,8 +394,7 @@ inline int Array<WCoordData>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -409,8 +406,7 @@ inline int Array<int>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -422,8 +418,7 @@ inline int Array<LinkInfo>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -442,8 +437,7 @@ inline int Array<InfraTypeSpec>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -792,8 +786,7 @@ inline int Array<float>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -805,8 +798,7 @@ inline int Array<UVPair>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -818,8 +810,7 @@ inline int SimpleArray<int>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -3086,8 +3077,13 @@ Achieve::Achieve()
              times.flags = 0,
              times))
 {
+#if defined(_WIN64)
+    // Keep the member-call ABI on x64, including the this argument.
+    clear();
+#else
     void (Achieve::*method)() = &Achieve::clear;
     reinterpret_cast<void (__cdecl *&)()>(method)();
+#endif
 }
 
 // FUNCTION: riseofnations 0x0042f8e0 130
@@ -3106,11 +3102,11 @@ void ObjectArray<ConquestBonusCard>::operator=(const ObjectArray<ConquestBonusCa
         int diff = copy.size - size;
         if (diff > 0)
         {
-            int inc = increment < 0 ? size : increment;
+            int inc = grow_step(*this);
             if (diff > inc)
                 ObjectArray<ConquestBonusCard>::increase_size(diff);
             else
-                ObjectArray<ConquestBonusCard>::increase_size(increment < 0 ? size : increment);
+                ObjectArray<ConquestBonusCard>::increase_size(grow_step(*this));
         }
     }
     length = copy.length;
@@ -3160,8 +3156,8 @@ void SimpleArray<int>::operator=(const SimpleArray<int> &other)
 {
     int add = other.size - size;
     if (other.size > size && add > 0) {
-        int inc = increment < 0 ? size : increment;
-        increase_size(add > inc ? add : (increment < 0 ? size : increment));
+        int inc = grow_step(*this);
+        increase_size(add > inc ? add : grow_step(*this));
     }
     length = other.length;
     memcpy(list, other.list, length * sizeof(int));

@@ -20,4 +20,4 @@ public:
     // compiler-generated: TCoordData & operator=(TCoordData &&)
     // compiler-generated: TCoordData & operator=(const TCoordData &)
 };
-static_assert(sizeof(TCoordData) == 8, "TCoordData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(TCoordData) == 8, "TCoordData: PDB size 0x8");

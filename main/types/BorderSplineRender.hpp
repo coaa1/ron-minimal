@@ -40,4 +40,4 @@ public:
     // compiler-generated: BorderSplineRender & operator=(const BorderSplineRender &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BorderSplineRender) == 116, "BorderSplineRender: PDB size 0x74");
+static_assert(sizeof(void *) == 8 || sizeof(BorderSplineRender) == 116, "BorderSplineRender: PDB size 0x74");

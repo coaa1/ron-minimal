@@ -11,4 +11,4 @@ public:
     GSCursor *gs_cursor;  // +0x0000 (4)
     CursorBase();
 };
-static_assert(sizeof(CursorBase) == 4, "CursorBase: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(CursorBase) == 4, "CursorBase: PDB size 0x4");

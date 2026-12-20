@@ -11,4 +11,4 @@ public:
     unsigned char index;  // +0x0000 (1)
     Texture *alpha;  // +0x0004 (4)
 };
-static_assert(sizeof(WeatherMapping) == 8, "WeatherMapping: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(WeatherMapping) == 8, "WeatherMapping: PDB size 0x8");

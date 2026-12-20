@@ -127,6 +127,7 @@ inline SelectGroup &Array<SelectGroup>::operator[](int i) const
 
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/templates/PtrLinkList/MouseOverScriptText_int-989a5aaf.hpp"
 #include "../types/LandIndex.hpp"
 
@@ -192,8 +193,9 @@ static const int kSetLandDiagnosticLine = 1305;
 static __forceinline void describe_hover_option(MouseOver &hover, OptionIndex option,
                                                 int data, int whom = -1, int city = -1)
 {
+    // Safe truncation: this overload ignores its third argument.
     reinterpret_cast<Options *>(&hover)->describe(
-        option, data, reinterpret_cast<int>(&hover), whom, city);
+        option, data, (int)(intptr_t)&hover, whom, city);
 }
 
 static __forceinline void add_hover_info(const String &text)
@@ -741,7 +743,8 @@ void MouseOver::describe()
                 case HOVER_OPTION_INDEX:
                     if (hover.index < 0)
                         return;
-                    options.describe(&options.list[hover.index], reinterpret_cast<int>(&options), -1, -1);
+                    // Safe truncation: the Option* overload never reads disp_cost.
+                    options.describe(&options.list[hover.index], (int)(intptr_t)&options, -1, -1);
                     return;
 
                 case HOVER_HILITE:

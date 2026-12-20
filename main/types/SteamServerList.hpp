@@ -45,4 +45,4 @@ public:
     // compiler-generated: SteamServerList & operator=(const SteamServerList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamServerList) == 68, "SteamServerList: PDB size 0x44");
+static_assert(sizeof(void *) == 8 || sizeof(SteamServerList) == 68, "SteamServerList: PDB size 0x44");

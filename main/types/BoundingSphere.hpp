@@ -30,4 +30,4 @@ public:
     // compiler-generated: BoundingSphere & operator=(const BoundingSphere &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BoundingSphere) == 20, "BoundingSphere: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(BoundingSphere) == 20, "BoundingSphere: PDB size 0x14");

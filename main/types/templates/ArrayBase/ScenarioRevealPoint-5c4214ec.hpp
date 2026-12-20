@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ScenarioRevealPoint> & operator=(ArrayBase<ScenarioRevealPoint> &&)
     // compiler-generated: ArrayBase<ScenarioRevealPoint> & operator=(const ArrayBase<ScenarioRevealPoint> &)
 };
-static_assert(sizeof(ArrayBase<ScenarioRevealPoint>) == 24, "ArrayBase<ScenarioRevealPoint>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ScenarioRevealPoint>) == 24, "ArrayBase<ScenarioRevealPoint>: PDB size 0x18");

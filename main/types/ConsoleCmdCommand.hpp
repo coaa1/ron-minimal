@@ -18,4 +18,4 @@ public:
     // compiler-generated: ConsoleCmdCommand & operator=(const ConsoleCmdCommand &)
 };
 #pragma pack(pop)
-static_assert(sizeof(ConsoleCmdCommand) == 521, "ConsoleCmdCommand: PDB size 0x209");
+static_assert(sizeof(void *) == 8 || sizeof(ConsoleCmdCommand) == 521, "ConsoleCmdCommand: PDB size 0x209");

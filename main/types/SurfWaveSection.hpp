@@ -29,4 +29,4 @@ public:
     // compiler-generated: SurfWaveSection & operator=(const SurfWaveSection &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SurfWaveSection) == 92, "SurfWaveSection: PDB size 0x5c");
+static_assert(sizeof(void *) == 8 || sizeof(SurfWaveSection) == 92, "SurfWaveSection: PDB size 0x5c");

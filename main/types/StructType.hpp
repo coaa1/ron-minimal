@@ -33,4 +33,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StructType) == 72, "StructType: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(StructType) == 72, "StructType: PDB size 0x48");

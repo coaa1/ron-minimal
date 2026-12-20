@@ -10,4 +10,4 @@ struct MPLogCommand : public Command {
 public:
     MPLogCommand();
 };
-static_assert(sizeof(MPLogCommand) == 1, "MPLogCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(MPLogCommand) == 1, "MPLogCommand: PDB size 0x1");

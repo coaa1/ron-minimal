@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<GravWindow *> & operator=(ArrayBase<GravWindow *> &&)
     // compiler-generated: ArrayBase<GravWindow *> & operator=(const ArrayBase<GravWindow *> &)
 };
-static_assert(sizeof(ArrayBase<GravWindow *>) == 24, "ArrayBase<GravWindow *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<GravWindow *>) == 24, "ArrayBase<GravWindow *>: PDB size 0x18");

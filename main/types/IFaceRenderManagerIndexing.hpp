@@ -24,4 +24,4 @@ public:
     short colors_len;  // +0x002e (2)
     // compiler-generated: IFaceRenderManagerIndexing()
 };
-static_assert(sizeof(IFaceRenderManagerIndexing) == 48, "IFaceRenderManagerIndexing: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceRenderManagerIndexing) == 48, "IFaceRenderManagerIndexing: PDB size 0x30");

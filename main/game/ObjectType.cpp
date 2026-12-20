@@ -305,7 +305,8 @@ int ObjectArray<SoundTypeLookup>::increase_size(int amount)
             return 0;
     } else if (amount < 0)
         amount = size ? size : 4;
-    SoundTypeLookup *new_list = new (malloc(sizeof(SoundTypeLookup) * (size + amount) + sizeof(unsigned int))) SoundTypeLookup[size + amount];
+    // MSVC's nontrivial array cookie is size_t-sized on each architecture.
+    SoundTypeLookup *new_list = new (malloc(sizeof(SoundTypeLookup) * (size + amount) + sizeof(size_t))) SoundTypeLookup[size + amount];
     size += amount;
     if (flags & 0x80)
         length = size;
@@ -572,9 +573,15 @@ void ObjectType::walk_rules_data(DataWalk *data_walk)
     if (data_walk->checksum == 0)
         display_name.walk_data(data_walk);
     data_walk->walk_function(&obj_masks, &is_list);
+#if defined(_WIN64)
+    // walk_data ignores its int argument; no pointer bits need to be passed.
+    is_list.walk_data(data_walk, 0);
+    is_strict_list.walk_data(data_walk, 0);
+#else
     // These recovered stack arguments are ignored by walk_data; preserve the call layout.
     is_list.walk_data(data_walk, (int)data_walk);
     is_strict_list.walk_data(data_walk, (int)&is_list);
+#endif
 }
 
 // FUNCTION: riseofnations 0x0065fc00 5262

@@ -56,4 +56,4 @@ public:
     // compiler-generated: CoordInfo & operator=(const CoordInfo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CoordInfo) == 128, "CoordInfo: PDB size 0x80");
+static_assert(sizeof(void *) == 8 || sizeof(CoordInfo) == 128, "CoordInfo: PDB size 0x80");

@@ -33,4 +33,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceMarket) == 1620, "IFaceMarket: PDB size 0x654");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceMarket) == 1620, "IFaceMarket: PDB size 0x654");

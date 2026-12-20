@@ -30,7 +30,7 @@ public:
     Liberr add(const String &, int);
     Liberr add(const String &, int, int);
     Liberr add(const String &, int, int, int);
-    Liberr add(const String &, const String &, int, int, int);
+    Liberr add(const String &, const String &, intptr_t, int, int);
     int find_pos(const String &);
     int find_pos(int);
     void clip_ids(unsigned long);
@@ -44,4 +44,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StringList) == 32, "StringList: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(StringList) == 32, "StringList: PDB size 0x20");

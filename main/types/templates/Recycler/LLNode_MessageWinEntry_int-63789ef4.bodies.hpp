@@ -18,7 +18,7 @@ inline LLNode<MessageWinEntry *,int> * Recycler<LLNode<MessageWinEntry *,int> >:
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(LLNode<MessageWinEntry *,int>) + (__has_trivial_destructor(LLNode<MessageWinEntry *,int>) ? 0 : sizeof(unsigned int)))) LLNode<MessageWinEntry *,int>[1];
+        node = new (malloc(sizeof(LLNode<MessageWinEntry *,int>) + (__has_trivial_destructor(LLNode<MessageWinEntry *,int>) ? 0 : sizeof(size_t)))) LLNode<MessageWinEntry *,int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;

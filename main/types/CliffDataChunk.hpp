@@ -15,4 +15,4 @@ public:
     // compiler-generated: CliffDataChunk & operator=(CliffDataChunk &&)
     // compiler-generated: CliffDataChunk & operator=(const CliffDataChunk &)
 };
-static_assert(sizeof(CliffDataChunk) == 16, "CliffDataChunk: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(CliffDataChunk) == 16, "CliffDataChunk: PDB size 0x10");

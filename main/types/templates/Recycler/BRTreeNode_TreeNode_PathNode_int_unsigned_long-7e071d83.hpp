@@ -21,4 +21,4 @@ public:
     static void clear_stored(int);
     static void init_stored(int);
 };
-static_assert(sizeof(Recycler<BRTreeNode<TreeNode<PathNode *,int> *,unsigned long> >) == 1, "Recycler<BRTreeNode<TreeNode<PathNode *,int> *,unsigned long> >: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Recycler<BRTreeNode<TreeNode<PathNode *,int> *,unsigned long> >) == 1, "Recycler<BRTreeNode<TreeNode<PathNode *,int> *,unsigned long> >: PDB size 0x1");

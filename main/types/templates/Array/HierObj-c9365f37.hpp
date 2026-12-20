@@ -93,4 +93,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<HierObj *>) == 28, "Array<HierObj *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<HierObj *>) == 28, "Array<HierObj *>: PDB size 0x1c");

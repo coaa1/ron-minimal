@@ -33,4 +33,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceComboBox) == 1460, "IFaceComboBox: PDB size 0x5b4");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceComboBox) == 1460, "IFaceComboBox: PDB size 0x5b4");

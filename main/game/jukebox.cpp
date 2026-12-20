@@ -95,7 +95,8 @@ static __forceinline void destroy_sound_array(Sound *sound)
         return;
     // Game arrays carry a count before the first object. A zero count frees
     // the allocation directly; otherwise the virtual vector destructor owns it.
-    unsigned int *cookie = reinterpret_cast<unsigned int *>(sound) - 1;
+    // MSVC's array cookie is size_t: four bytes on x86, eight on x64.
+    size_t *cookie = reinterpret_cast<size_t *>(sound) - 1;
     if (*cookie == 0) {
         if (cookie)
             free(cookie);
@@ -333,7 +334,7 @@ void JukeBox::play(int who, int age, int index)
 int JukeBox::add_track(const XMLElement &element, int age, int who, int mood)
 {
     String unused; // The original constructs this otherwise unused String.
-    Sound *sound = new (malloc(sizeof(Sound) + sizeof(unsigned int))) Sound[1];
+    Sound *sound = new (malloc(sizeof(Sound) + sizeof(size_t))) Sound[1];
     if (!sound)
         return 1;
 

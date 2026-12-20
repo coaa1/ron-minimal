@@ -6,6 +6,7 @@
 #include "../../templates/SimpleArray/unsigned_char-9d64a0f2.hpp"
 #include <stdlib.h>
 #include <string.h>
+#include "../../../basic/arraygrow.hpp"
 
 int SimpleArray<unsigned char>::increase_size(int amount)
 {

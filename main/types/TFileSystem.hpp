@@ -45,7 +45,7 @@ public:
         // compiler-generated: TFileSystem::StoragePointInfo & operator=(const TFileSystem::StoragePointInfo &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(StoragePointInfo) == 64, "TFileSystem::StoragePointInfo: PDB size 0x40");
+    static_assert(sizeof(void *) == 8 || sizeof(StoragePointInfo) == 64, "TFileSystem::StoragePointInfo: PDB size 0x40");
     struct MappedFileInfo {
     public:
         SkyString m_FileName;  // +0x0000 (16)
@@ -58,7 +58,7 @@ public:
         // compiler-generated: TFileSystem::MappedFileInfo & operator=(const TFileSystem::MappedFileInfo &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(MappedFileInfo) == 32, "TFileSystem::MappedFileInfo: PDB size 0x20");
+    static_assert(sizeof(void *) == 8 || sizeof(MappedFileInfo) == 32, "TFileSystem::MappedFileInfo: PDB size 0x20");
     struct OpenFileInfo {
     public:
         TFile *m_File;  // +0x0000 (4)
@@ -67,7 +67,7 @@ public:
         ~OpenFileInfo();
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(OpenFileInfo) == 8, "TFileSystem::OpenFileInfo: PDB size 0x8");
+    static_assert(sizeof(void *) == 8 || sizeof(OpenFileInfo) == 8, "TFileSystem::OpenFileInfo: PDB size 0x8");
 private:
     FileResult::Error m_LastResult;  // +0x0000 (4)
     unsigned long m_LastOSError;  // +0x0004 (4)
@@ -78,9 +78,16 @@ private:
     bool m_LastFileClosedErrorFree;  // +0x003c (1)
     SkyStringList m_MacroNames;  // +0x0040 (20)
     SkyStringList m_MacroValues;  // +0x0054 (20)
+#if defined(_WIN64)
+    // x64: native TArray objects live in these buffers (a pointer + three unsigned ints: 24 bytes, 8-aligned)
+    alignas(TArray<OpenFileInfo, 4096>) unsigned char m_OpenFiles[sizeof(TArray<OpenFileInfo, 4096>)];
+    alignas(TArray<MappedFileInfo, 136532>) unsigned char m_MappedFiles[sizeof(TArray<MappedFileInfo, 136532>)];
+    alignas(TArray<StoragePointInfo, 136532>) unsigned char m_StoragePoints[sizeof(TArray<StoragePointInfo, 136532>)];
+#else
     unsigned char m_OpenFiles[16];  // +0x0068 (16)  (placeholder: TArray<TFileSystem::OpenFileInfo,4096> not definable here)
     unsigned char m_MappedFiles[16];  // +0x0078 (16)  (placeholder: TArray<TFileSystem::MappedFileInfo,136532> not definable here)
     unsigned char m_StoragePoints[16];  // +0x0088 (16)  (placeholder: TArray<TFileSystem::StoragePointInfo,136532> not definable here)
+#endif
     TFileSystem(const TFileSystem &);
 public:
     TFileSystem();
@@ -163,4 +170,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TFileSystem) == 152, "TFileSystem: PDB size 0x98");
+static_assert(sizeof(void *) == 8 || sizeof(TFileSystem) == 152, "TFileSystem: PDB size 0x98");

@@ -899,9 +899,9 @@ void Types::close()
             Type *type = this->list.list[i];
             if (type != 0) {
                 // Entries were allocated as new Type[1]; retain the array-cookie deletion path.
-                if (((int *)type)[-1] == 0) {
-                    if ((int *)type - 1 != 0) {
-                        free((int *)type - 1);
+                if (((intptr_t *)type)[-1] == 0) {
+                    if ((intptr_t *)type - 1 != 0) {
+                        free((intptr_t *)type - 1);
                     }
                 } else {
                     type->__vecDelDtor(7); // slot 0x0: vector deleting destructor

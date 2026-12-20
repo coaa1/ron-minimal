@@ -18,4 +18,4 @@ public:
     // compiler-generated: CitiesOut & operator=(const CitiesOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CitiesOut) == 228, "CitiesOut: PDB size 0xe4");
+static_assert(sizeof(void *) == 8 || sizeof(CitiesOut) == 228, "CitiesOut: PDB size 0xe4");

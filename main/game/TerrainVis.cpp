@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 25 (game 24, template-instantiation 1)
+#include "../basic/arraygrow.hpp"
 #include "TerrainVis.hpp"
 #include <stdlib.h>
 #include <string.h>
@@ -73,8 +74,7 @@ inline int Array<CoordInfo *>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -149,8 +149,7 @@ inline int SimpleArray<int>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -321,10 +320,7 @@ static __forceinline void init_coord_buckets(PtrArray<CoordInfo> &buckets)
     if (buckets.size < kInitialBuckets) {
         int growth = kInitialBuckets - buckets.size;
         if (growth > 0) {
-            int increment = buckets.increment;
-            int minimum_growth = increment < 0 ? buckets.size : increment;
-            if (growth <= minimum_growth)
-                growth = increment >= 0 ? increment : buckets.size;
+            growth = grow_amount(buckets, growth);
             buckets.increase_size(growth);
         }
     }

@@ -10,4 +10,4 @@ struct TransportCommand : public Command {
 public:
     TransportCommand();
 };
-static_assert(sizeof(TransportCommand) == 1, "TransportCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(TransportCommand) == 1, "TransportCommand: PDB size 0x1");

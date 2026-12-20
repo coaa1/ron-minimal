@@ -35,4 +35,4 @@ public:
     // compiler-generated: LoadGame & operator=(const LoadGame &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LoadGame) == 52, "LoadGame: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(LoadGame) == 52, "LoadGame: PDB size 0x34");

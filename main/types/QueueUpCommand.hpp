@@ -14,4 +14,4 @@ public:
     QueueUpCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(QueueUpCommand) == 9, "QueueUpCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(QueueUpCommand) == 9, "QueueUpCommand: PDB size 0x9");

@@ -49,4 +49,4 @@ public:
     // compiler-generated: AnimNotice & operator=(const AnimNotice &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AnimNotice) == 100, "AnimNotice: PDB size 0x64");
+static_assert(sizeof(void *) == 8 || sizeof(AnimNotice) == 100, "AnimNotice: PDB size 0x64");

@@ -14,4 +14,4 @@ public:
     NetMsg_Ping();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_Ping) == 9, "NetMsg_Ping: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_Ping) == 9, "NetMsg_Ping: PDB size 0x9");

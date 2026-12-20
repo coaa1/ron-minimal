@@ -21,4 +21,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(InvitationPopupRequest) == 28, "InvitationPopupRequest: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(InvitationPopupRequest) == 28, "InvitationPopupRequest: PDB size 0x1c");

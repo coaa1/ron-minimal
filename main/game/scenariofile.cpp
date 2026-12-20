@@ -5,6 +5,10 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 58 (game 56, template-instantiation 2)
 #include "scenariofile.hpp"
+#include "../basic/arraygrow.h"
+#if defined(_WIN64)
+#include "../types/templates/Array/HierObj-c9365f37.hpp"
+#endif
 #include <stdlib.h>
 #include "../types/TransportType.hpp"
 #include "../types/ScenFilePreviewData.hpp"
@@ -634,6 +638,143 @@ void ScenarioWrite::save_orders_chunk(ChunkWrite &chunk)
 // FUNCLET: 0x00aaa304 8 __unwindfunclet$?save_cities_chunk@ScenarioWrite@@QAEXAAVChunkWrite@@@Z$0
 // FUNCLET: 0x00aaa30c 8 __unwindfunclet$?save_cities_chunk@ScenarioWrite@@QAEXAAVChunkWrite@@@Z$1
 // STATIC-LOCAL: ignore_always
+#if defined(_WIN64)
+void ScenarioWrite::save_cities_chunk(ChunkWrite &chunk) {
+    static unsigned char ignore_always;
+    auto write_data = [&chunk](void *data, int size) {
+        if (chunk.adjust_buffer_size(size) == 0) {
+            memcpy(chunk.data + chunk.current_data, data, size);
+            chunk.current_data += size;
+            chunk.free_space -= size;
+            for (int i = 0; i < ChunkWrite::chunk_stack.length; ++i) {
+                ChunkHeader *header = reinterpret_cast<ChunkHeader *>(
+                    chunk.data + ChunkWrite::chunk_stack.list[i]);
+                header->size += size;
+            }
+        }
+    };
+    int tribe = 0;
+    do {
+        int object_index = 2000;
+        if (2000 < GameAccess::objects.build_mark[tribe]) {
+            do {
+                Object *object = GameAccess::objects.lists[tribe][object_index];
+                if (object->is_valid_build() != 0 &&
+                    (object->get_build()->flags & 0x20) != 0) {
+                    chunk.chunk_begin(0x1b);
+                    int city_type = object->get_build()->city;
+                    chunk.chunk_begin(CHUNK_CITY_PROPERTIES);
+                    CityPropertiesChunk city_chunk;
+                    city_chunk.who = tribe;
+                    city_chunk.o = object_index;
+                    city_chunk.damage = object->get_build()->damage;
+                    city_chunk.city_flags = 0;
+                    city_chunk.cx = object->get_build()->get_x().value;
+                    city_chunk.cy = object->get_build()->get_y().value;
+                    {
+                        String *name = &object->get_build()->ptype->name;
+                        StringGuts *data = name->data;
+                        if (data == 0 || data->str == 0 || name->curr_len == 0)
+                            city_chunk.type[0] = 0;
+                        else {
+                            wchar_t *source = (name->flags & 1)
+                                ? const_cast<wchar_t *>(name->const_string + name->offset)
+                                : data->str + name->offset;
+                            wcscpy_s(city_chunk.type, 256, source);
+                        }
+                    }
+                    Build *build = object->get_build();
+                    city_chunk.is_active = (build->flags & 1) != 0 &&
+                        build->is_build() != 0 && build->is_active() != 0;
+                    City *city = 0;
+                    int has_owner = city_chunk.is_active;
+                    if (city_type < 0) {
+                        if (!has_owner) {
+                            city_chunk.founder = -1;
+                        } else if (!ignore_always) {
+                            String message("Build of City type not associated with a City Object");
+                            String source(L"scenariofile.cpp");
+                            if (error.report(0, message, 543, source, &ignore_always, 2))
+                                __debugbreak();
+                            message.close();
+                            source.close();
+                        }
+                    } else {
+                        city = GameAccess::cities.lists[tribe][city_type];
+                        if ((city->city_flags & 0x10) != 0) city_chunk.city_flags |= 1;
+                        if ((city->city_flags & 0x4000) != 0) city_chunk.city_flags |= 2;
+                        city_chunk.founder = city->founder;
+                        String *name = &city->name;
+                        StringGuts *data = name->data;
+                        if (data == 0 || data->str == 0 || name->curr_len == 0) city_chunk.name[0] = 0;
+                        else {
+                            wchar_t *source;
+                            if ((name->flags & 1) == 0)
+                                source = data->str + name->offset;
+                            else
+                                source = const_cast<wchar_t *>(name->const_string + name->offset);
+                            wcscpy_s(city_chunk.name, 100, source);
+                        }
+                        add_localized_string(city->name);
+                    }
+                    write_data(&city_chunk, sizeof(city_chunk));
+                    chunk.chunk_end();
+                    chunk.chunk_begin(CHUNK_BUILD_QUEUE);
+                    chunk.chunk_begin(0x21);
+                    int count = 0;
+                    int item = 0;
+                    if (object->get_build()->queued != 0) {
+                        do {
+                            if (item < object->get_build()->build_queue.queue_size &&
+                                0 < object->get_build()->build_queue.queue[item].type)
+                                ++count;
+                            ++item;
+                        } while (item < object->get_build()->queued);
+                    }
+                    int first = object->get_build()->build_queue.queue_size < 1
+                        ? -1 : object->get_build()->build_queue.queue[0].job_counter;
+                    int header[2] = { count, first != 0 };
+                    write_data(header, sizeof(header));
+                    chunk.chunk_end();
+                    chunk.chunk_begin(0x23);
+                    int entry = 0;
+                    while (entry < count) {
+                        if (entry < object->get_build()->build_queue.queue_size &&
+                            object->get_build()->build_queue.queue[entry].type >= 0) {
+                            TypeData *type = types.list[object->get_build()->build_queue.queue[entry].type];
+                            if (type->is_unit_type()) {
+                                {
+                                    wchar_t type_name[256];
+                                    String *name = &type->name;
+                                    StringGuts *data = name->data;
+                                    if (data == 0 || data->str == 0 || name->curr_len == 0)
+                                        type_name[0] = 0;
+                                    else {
+                                        wchar_t *source;
+                                        if ((name->flags & 1) == 0)
+                                            source = data->str + name->offset;
+                                        else
+                                            source = const_cast<wchar_t *>(name->const_string + name->offset);
+                                        wcscpy_s(type_name, 0x100, source);
+                                    }
+                                    write_data(type_name, sizeof(type_name));
+                                }
+                            }
+                        }
+                        ++entry;
+                    }
+                    chunk.chunk_end();
+                    chunk.chunk_end();
+                    chunk.chunk_end();
+                }
+                ++object_index;
+            } while (object_index < GameAccess::objects.build_mark[tribe]);
+        }
+        ++tribe;
+        if (7 < tribe) return;
+    } while (true);
+}
+#else
 void ScenarioWrite::save_cities_chunk(ChunkWrite &chunk) {
     static unsigned char ignore_always;
     auto write_data = [&chunk](void *data, int size) {
@@ -769,6 +910,7 @@ void ScenarioWrite::save_cities_chunk(ChunkWrite &chunk) {
         if (7 < tribe) return;
     } while (true);
 }
+#endif
 
 // FUNCTION: riseofnations 0x009a6680 3316
 // SYMBOL: ScenarioWrite::save_objects_chunk
@@ -1847,13 +1989,17 @@ Liberr ScenarioRead::load_types_chunk(ChunkRead &chunk)
             }
             ChunkHeader *header = reader->header;
             ChunkHeader *payload_header = header == 0 ? 0 : header + 1;
-            if ((unsigned char *)((int)&payload_header[-1].size + header->size) <= reader->current_data) {
+            if ((unsigned char *)((INT_PTR)&payload_header[-1].size + header->size) <= reader->current_data) {
                 return LIBERR_INVALID_FILE_TYPE;
             }
             header = reader->header;
             if ((int)ChunkRead::header_stack.length >= (int)ChunkRead::header_stack.size) {
+#if defined(_WIN64)
+                array_grow(ChunkRead::header_stack, (int)(short)ChunkRead::header_stack.increment);
+#else
                 ((ArrayBaseSimpleCopy<int> *)&ChunkRead::header_stack)->increase_size(
                     (int)(short)ChunkRead::header_stack.increment);
+#endif
             }
             ChunkRead::header_stack.list[ChunkRead::header_stack.length] = header;
             ChunkRead::header_stack.length = ChunkRead::header_stack.length + 1;
@@ -1868,13 +2014,17 @@ Liberr ScenarioRead::load_types_chunk(ChunkRead &chunk)
                     }
                     header = reader->header;
                     payload_header = header == 0 ? 0 : header + 1;
-                    if ((unsigned char *)((int)&payload_header[-1].size + header->size) <= reader->current_data) {
+                    if ((unsigned char *)((INT_PTR)&payload_header[-1].size + header->size) <= reader->current_data) {
                         return LIBERR_INVALID_FILE_TYPE;
                     }
                     header = reader->header;
                     if ((int)ChunkRead::header_stack.length >= (int)ChunkRead::header_stack.size) {
+#if defined(_WIN64)
+                        array_grow(ChunkRead::header_stack, (int)(short)ChunkRead::header_stack.increment);
+#else
                         ((ArrayBaseSimpleCopy<int> *)&ChunkRead::header_stack)->increase_size(
                             (int)(short)ChunkRead::header_stack.increment);
+#endif
                     }
                     ChunkRead::header_stack.list[ChunkRead::header_stack.length] = header;
                     ChunkRead::header_stack.length = ChunkRead::header_stack.length + 1;
@@ -1885,15 +2035,25 @@ Liberr ScenarioRead::load_types_chunk(ChunkRead &chunk)
                         ObjectTypeBak *unit_backup = (ObjectTypeBak *)reader->get_chunk_data();
                         wchar_t *saved_name = unit_backup->type_name;
                         read_type_name(type_name, saved_name);
-                        type_index = types.get_type_index(type_name, reinterpret_cast<int>(&types));
+                        type_index = types.get_type_index(type_name, static_cast<int>(reinterpret_cast<INT_PTR>(&types)) /* unused ignore_case argument */);
                         if (type_index >= 0) {
                             ObjectType *unit_type = GameAccess::unittypes.list[type_index];
                             if (unit_backup != 0) {
+#if defined(_WIN64)
+                                // The recovered ObjectType[1] writes address UnitType's extension.
+                                UnitType *unit = GameAccess::unittypes.list[type_index];
+                                UnitTypeBak *backup = reinterpret_cast<UnitTypeBak *>(unit_backup);
+                                unit->moves = backup->moves;
+                                unit->turn_speed = backup->turn_speed;
+                                unit->mana = backup->mana;
+                                unit->control_cost = backup->control_cost;
+#else
                                 // Preserve the recovered layout writes; these are not UnitType::restore.
                                 unit_type[1].job_time = unit_backup[1].job_time;
                                 unit_type[1].res_time = unit_backup[1].type;
                                 unit_type[1].preq[1] = (TypeIndex)unit_backup[1].tribe_mask;
                                 unit_type[1].preq[2] = (TypeIndex)*(int *)unit_backup[1].type_name;
+#endif
                                 unit_type->ObjectType::restore(unit_backup);
                             }
                             types.list.list[type_index]->modified = 1;
@@ -1902,7 +2062,7 @@ Liberr ScenarioRead::load_types_chunk(ChunkRead &chunk)
                         BuildTypeBak *build_backup = reinterpret_cast<BuildTypeBak *>(reader->get_chunk_data());
                         wchar_t *saved_name = build_backup->type_name;
                         read_type_name(type_name, saved_name);
-                        type_index = types.get_type_index(type_name, reinterpret_cast<int>(&types));
+                        type_index = types.get_type_index(type_name, static_cast<int>(reinterpret_cast<INT_PTR>(&types)) /* unused ignore_case argument */);
                         if (type_index >= 0) {
                             GameAccess::buildtypes.list[type_index]->restore((BuildTypeBak *)build_backup);
                             types.list.list[type_index]->modified = 1;
@@ -1911,7 +2071,7 @@ Liberr ScenarioRead::load_types_chunk(ChunkRead &chunk)
                         TypeBak *tech_backup = (TypeBak *)reader->get_chunk_data();
                         wchar_t *saved_name = tech_backup->type_name;
                         read_type_name(type_name, saved_name);
-                        type_index = types.get_type_index(type_name, reinterpret_cast<int>(&types));
+                        type_index = types.get_type_index(type_name, static_cast<int>(reinterpret_cast<INT_PTR>(&types)) /* unused ignore_case argument */);
                         if (type_index >= 0) {
                             TechType **list = GameAccess::techtypes.list;
                             list[type_index]->Type::restore(tech_backup);
@@ -1993,7 +2153,7 @@ Liberr ScenarioRead::load_orders_chunk(ChunkRead &chunk)
             return LIBERR_INVALID_FILE_TYPE;
         ChunkHeader *parent = chunk.header;
         if (ChunkRead::header_stack.length >= ChunkRead::header_stack.size)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&ChunkRead::header_stack)->ArrayBaseSimpleCopy<int>::increase_size(static_cast<short>(ChunkRead::header_stack.increment));
+            array_grow(ChunkRead::header_stack, static_cast<short>(ChunkRead::header_stack.increment));
         ChunkRead::header_stack.list[ChunkRead::header_stack.length++] = parent;
         chunk.header = reinterpret_cast<ChunkHeader *>(chunk.current_data);
         chunk.current_data += sizeof(ChunkHeader);
@@ -2007,7 +2167,7 @@ Liberr ScenarioRead::load_orders_chunk(ChunkRead &chunk)
                 return LIBERR_INVALID_FILE_TYPE;
             parent = chunk.header;
             if (ChunkRead::header_stack.length >= ChunkRead::header_stack.size)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&ChunkRead::header_stack)->ArrayBaseSimpleCopy<int>::increase_size(static_cast<short>(ChunkRead::header_stack.increment));
+                array_grow(ChunkRead::header_stack, static_cast<short>(ChunkRead::header_stack.increment));
             ChunkRead::header_stack.list[ChunkRead::header_stack.length++] = parent;
             chunk.header = reinterpret_cast<ChunkHeader *>(chunk.current_data);
             chunk.current_data += sizeof(ChunkHeader);
@@ -2087,8 +2247,12 @@ Liberr ScenarioRead::load_city_chunk(ChunkRead& reader)
             }
 
             if (ChunkRead::header_stack.size <= ChunkRead::header_stack.length)
+#if defined(_WIN64)
+                array_grow(ChunkRead::header_stack, (short)ChunkRead::header_stack.increment);
+#else
                 ((ArrayBaseSimpleCopy<int>*)&ChunkRead::header_stack)->increase_size(
                     (short)ChunkRead::header_stack.increment);
+#endif
             ChunkRead::header_stack.list[ChunkRead::header_stack.length] = parent;
             ++ChunkRead::header_stack.length;
 
@@ -2484,7 +2648,7 @@ Liberr ScenarioRead::load_unit_chunk(ChunkRead &chunk, Array<InsideData> &inside
                             ((SpellType *)::units.lists[who].list[o])->cast_unpack(o, who);
                     }
                     Unit *u = ::units.lists[who].list[o];
-                    u->set_angle(u->angle, (int)u, 1);
+                    u->set_angle(u->angle, (int)(INT_PTR)u, 1); // The second argument is unused by Unit::set_angle.
                     if (p[tail + 3] >= 0) {
                         InsideData d;
                         d.who = who;
@@ -2567,7 +2731,7 @@ Liberr ScenarioRead::load_objects_chunk(ChunkRead &chunk)
 
         header = chunk.header;
         if (ChunkRead::header_stack.length >= ChunkRead::header_stack.size)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&ChunkRead::header_stack)->ArrayBaseSimpleCopy<int>::increase_size(
+            array_grow(ChunkRead::header_stack, 
                 ChunkRead::header_stack.increment);
         int stack_height = ChunkRead::header_stack.length;
         ChunkRead::header_stack.list[stack_height] = header;
@@ -2693,7 +2857,7 @@ Liberr ScenarioRead::load_leader_preview_chunk(ChunkRead &chunk, ScenFilePreview
             p = 0;
         else
             p = h + 1;
-        if ((unsigned char *)((int)&p[-1].size + h->size) <= chunk.current_data)
+        if ((unsigned char *)((INT_PTR)&p[-1].size + h->size) <= chunk.current_data)
             return LIBERR_INVALID_FILE_TYPE;
         ChunkHeader *saved = chunk.header;
         if (ChunkRead::header_stack.length >= ChunkRead::header_stack.size)
@@ -3563,9 +3727,14 @@ Liberr ScenarioRead::load_rivers_chunk(ChunkRead &chunk)
         }
         int vertex_count = *reinterpret_cast<int *>(chunk.get_chunk_data());
         close_read_chunk(chunk);
+#if defined(_WIN64)
+        // Let x64 array new allocate its native cookie; import later uses delete[].
+        RiverLoadData *river = new RiverLoadData[1];
+#else
         // MSVC's one-element array includes a four-byte destructor cookie.
-        void *storage = malloc(sizeof(RiverLoadData) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(RiverLoadData) + sizeof(size_t));
         RiverLoadData *river = storage ? new (storage) RiverLoadData[1] : 0;
+#endif
         for (int vertex_index = 0; vertex_index < vertex_count; ++vertex_index) {
             if (!open_read_chunk(chunk))
                 return LIBERR_INVALID_FILE_TYPE;
@@ -3727,7 +3896,7 @@ Liberr ScenarioRead::load_wcoord_chunk3(ChunkRead &reader)
 
     if (reader.data != 0) {
         ChunkHeader *header = reader.header;
-        if (reader.current_data < (unsigned char *)((int)header + header->size)) {
+        if (reader.current_data < (unsigned char *)((INT_PTR)header + header->size)) {
             ChunkRead::header_stack.add(header);
             reader.header = (ChunkHeader *)reader.current_data;
             ChunkHeader *chunk = reader.header;
@@ -3788,7 +3957,7 @@ Liberr ScenarioRead::load_wcoord_chunk3(ChunkRead &reader)
                     return LIBERR_OK;
                 }
             } else if (ChunkRead::header_stack.length != reader.start_stack_height) {
-                reader.current_data = (unsigned char *)((int)&chunk->size + chunk->size);
+                reader.current_data = (unsigned char *)((INT_PTR)&chunk->size + chunk->size);
                 reader.header = ChunkRead::header_stack.list[ChunkRead::header_stack.length - 1];
                 --ChunkRead::header_stack.length;
             }
@@ -3932,12 +4101,20 @@ Liberr ScenarioRead::load_tcoord_chunk(ChunkRead &)
 
     if (ChunkRead::header_stack.length != chunk.start_stack_height) {
         chunk.current_data = reinterpret_cast<unsigned char *>(chunk.header) + chunk.header->size;
+#if defined(_WIN64)
+        // The stack depth was only used as an ignored call receiver on x86.
+#else
         adjust_world = reinterpret_cast<World *>(ChunkRead::header_stack.length);
+#endif
         chunk.header = ChunkRead::header_stack.list[ChunkRead::header_stack.length - 1];
         --ChunkRead::header_stack.length;
     }
 
+#if defined(_WIN64)
+    world.adjust_for_blocking(0); // The callee uses the global world and ignores its argument.
+#else
     adjust_world->adjust_for_blocking(reinterpret_cast<int>(adjust_world));
+#endif
     return LIBERR_OK;
 }
 
@@ -4181,7 +4358,11 @@ String ScenarioRead::get_localized_string(const String &str)
 
 Liberr ScenarioWrite::export_data(const String &filename, const String &, ChunkRead *)
 {
+#if defined(_WIN64)
+    alignas(ChunkWrite) unsigned char chunk_storage[sizeof(ChunkWrite)];
+#else
     __declspec(align(4)) unsigned char chunk_storage[sizeof(ChunkWrite)];
+#endif
     ChunkWrite &chunk = *reinterpret_cast<ChunkWrite *>(chunk_storage);
     chunk.data = 0;
     chunk.current_data = 0;
@@ -4486,7 +4667,11 @@ int ScenarioWrite::save_scenario_screen(String *output, bool silent)
 // STATIC-LOCAL: ignore_always
 Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &preview)
 {
+#if defined(_WIN64)
+    alignas(ChunkRead) unsigned char chunk_storage[sizeof(ChunkRead)];
+#else
     unsigned long chunk_storage[5];
+#endif
     ChunkRead &chunk = *reinterpret_cast<ChunkRead *>(chunk_storage);
     chunk.data = 0;
     chunk.current_data = 0;
@@ -4504,6 +4689,10 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
     }
     memset(preview.player_type, 1, 8);
 
+#if defined(_WIN64)
+    // A real File supplies native storage and constructs/destructs its private String.
+    File file;
+#else
     unsigned long file_storage[9];
     File &file = *reinterpret_cast<File *>(file_storage);
     String &file_name = *reinterpret_cast<String *>(file_storage + 2);
@@ -4515,13 +4704,16 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
     file_name.module_id = STR_MODULE_ID;
     file_name.hash_value = 0;
     file_name.hash_value_insensitive = 0;
+#endif
     file.clear();
     file.clear();
 
     if (file.open(filename, 1) != LIBERR_OK) {
         file.close();
         file.close();
+#if !defined(_WIN64)
         file_name.close();
+#endif
         return LIBERR_FILE_NOT_FOUND;
     }
 
@@ -4533,7 +4725,9 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
     if (!data) {
         file.close();
         file.close();
+#if !defined(_WIN64)
         file_name.close();
+#endif
         return LIBERR_OUT_OF_MEMORY;
     }
 
@@ -4552,7 +4746,7 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
                     free(ChunkRead::header_stack.list);
                 ChunkRead::header_stack.size = 5;
                 ChunkRead::header_stack.list =
-                    static_cast<ChunkHeader **>(malloc(20));
+                    static_cast<ChunkHeader **>(malloc(5 * sizeof(ChunkHeader *)));
             }
         }
         chunk.start_stack_height = ChunkRead::header_stack.length;
@@ -4564,7 +4758,9 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
         free(data);
         file.close();
         file.close();
+#if !defined(_WIN64)
         file_name.close();
+#endif
         return LIBERR_INVALID_FILE_TYPE;
     }
 
@@ -4668,7 +4864,9 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
         free(data);
         file.close();
         file.close();
+#if !defined(_WIN64)
         file_name.close();
+#endif
         return LIBERR_INVALID_FILE_TYPE;
     }
 
@@ -4687,7 +4885,9 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
         free(data);
         file.close();
         file.close();
+#if !defined(_WIN64)
         file_name.close();
+#endif
         return LIBERR_INVALID_FILE_TYPE;
     }
 
@@ -4768,7 +4968,9 @@ Liberr ScenarioRead::get_preview(const String &filename, ScenFilePreviewData &pr
 
     file.close();
     file.close();
+#if !defined(_WIN64)
     file_name.close();
+#endif
     return result;
 }
 
@@ -5145,8 +5347,12 @@ Liberr ScenarioRead::import(const String &filename, ChunkRead *reader, int flags
         }
 
         if (ChunkRead::header_stack.size <= ChunkRead::header_stack.length)
+#if defined(_WIN64)
+            array_grow(ChunkRead::header_stack, ChunkRead::header_stack.increment);
+#else
             ((ArrayBaseSimpleCopy<int> *)&ChunkRead::header_stack)->ArrayBaseSimpleCopy<int>::increase_size(
                 ChunkRead::header_stack.increment);
+#endif
         ChunkRead::header_stack.list[ChunkRead::header_stack.length++] = chunk.header;
         chunk.header = (ChunkHeader *)chunk.current_data;
         chunk.current_data += sizeof(ChunkHeader);
@@ -5336,10 +5542,17 @@ Liberr ScenarioRead::import(const String &filename, ChunkRead *reader, int flags
     if (result == LIBERR_OK) {
         Camera *camera = static_cast<Camera *>(BaseCamera::active_camera);
         camera->camera_changed = 1;
+#if defined(_WIN64)
+        auto &updates = HierObj::update_array;
+        if (updates.size <= updates.length)
+            array_grow(updates, updates.increment);
+        updates.list[updates.length++] = camera;
+#else
         ArrayBaseSimpleCopy<int> &updates = (ArrayBaseSimpleCopy<int> &)HierObj::update_array;
         if (updates.size <= updates.length)
             updates.ArrayBaseSimpleCopy<int>::increase_size(updates.increment);
         updates.list[updates.length++] = (int)camera;
+#endif
         camera->up_to_date = 0;
     }
 

@@ -3,6 +3,9 @@
 This repository holds C++ source for `riseofnations.exe` (*Rise of Nations: Extended Edition*, Steam build 14787288),
 recovered from the shipped game, and a one-file build that compiles and links it into a working exe.
 
+This branch (`x64`) also builds the game as a 64-bit program: see [The 64-bit build](#the-64-bit-build). The 32-bit
+build below works here as it does on `main`.
+
 No game data is included. You need your own copy of the game from Steam. The build reads only the exe's resource
 section (icons, cursors, dialogs) and checks that you have the build this source matches. The game needs its data
 files (art, sounds, scenarios) to run.
@@ -22,7 +25,12 @@ files (art, sounds, scenarios) to run.
 | `third_party/zlib_png.c` | The real zlib 1.1.3 and libpng 1.0.8 in one file, for the library functions the game uses |
 | `project/build.json` | Compiler flags for each source (the original game's settings), link order and link inputs |
 | `project/imports/*.def` | The functions the exe imports from the game's own DLLs (Steam, network, cpprest, Cell) |
-| `build.py` | The build |
+| `build.py` | The 32-bit build |
+| `d3dgl/`, `xasl/` | The game's Direct3D 11 graphics DLL and its XAudio2 sound DLL (64-bit build) |
+| `CrossplayNetLib/`, `CrossplayProxy/` | The game's two multiplayer DLLs (64-bit build) |
+| `third_party/freetype-2.7.0`, `third_party/zlib_unity` | FreeType and zlib as those DLLs use them |
+| `project/build-x64.json` | Sources and flags of the DLLs, and the libraries the 64-bit build downloads |
+| `build_x64.py` | The 64-bit build |
 
 ## What you need
 
@@ -114,3 +122,51 @@ signing in through the running Steam client.
 
 To go back to the original game, use Steam's Play button as usual, or run `riseofnations.original.exe` in the play
 folder.
+
+## The 64-bit build
+
+The game shipped as a 32-bit program. `build_x64.py` builds the same source as a 64-bit one. A 64-bit exe cannot load
+the game's 32-bit DLLs, so it also builds those the game came with, and sets up a play folder of its own.
+
+### What you need as well
+
+On top of the 32-bit build's requirements, in the Visual Studio Installer under **Individual components**:
+
+- **MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest)**: `CrossplayProxy.dll` was made with Visual Studio 2022.
+- **Windows 11 SDK (10.0.26100.0)**, beside 10.0.22621.0.
+
+And two things the script finds or fetches itself:
+
+- **Libraries.** The first run downloads Microsoft's C++ REST SDK, PlayFab Party, PlayFab Multiplayer and XPlatCppSdk,
+  plus jsoncpp and {fmt}, from GitHub and nuget.org into `deps\` (about 13 MB) and checks each file's SHA-256. The
+  addresses are in `project/build-x64.json`. On a PC without internet access, put the files in `deps\archives` yourself.
+- **`steam_api64.dll`.** Valve has no public download for it, but most 64-bit Steam games ship it. The script takes one
+  from your Steam libraries, and only accepts a copy with Valve's signature that has every function the game uses.
+  If it finds none, pass one: `python build_x64.py --steam-api "D:\path\to\steam_api64.dll"`.
+
+### Build and run
+
+```powershell
+git clone -b x64 https://github.com/coaa1/ron-minimal.git ron
+cd ron
+python build_x64.py --check
+python build_x64.py --install C:\RoN\play64
+```
+
+The exe and the DLLs are written to `out\x64\bin`. `--install` copies your game's data (not its 32-bit programs) to the
+play folder the first time, then puts the 64-bit files in. Use a different folder from the 32-bit one; the script refuses
+to mix them. Then start Steam and run `C:\RoN\play64\riseofnations.exe`.
+
+`--jobs N` sets how many files compile at once (default 3). Each program's link output is under `out\x64\link`.
+
+### Differences from the 32-bit game
+
+- Sound uses the XAudio2 DLL (`xasl.dll`). The default `dssl.dll` needs DirectMusic, which Windows has only as 32-bit.
+- **Do not mix saved games, replays or multiplayer games between the 32-bit and 64-bit builds.** Some files and network
+  messages still contain structures whose size differs between the two.
+- `CrossplayProxy.dll` (online multiplayer through PlayFab) is complete but less tested than the rest.
+
+### How the source supports both
+
+One set of sources builds both. Where the two differ, the code uses types that are the same on 32-bit (`size_t`,
+`intptr_t`), or has the 64-bit version under `#if defined(_WIN64)` with the original in the `#else`.

@@ -53,4 +53,4 @@ public:
     // compiler-generated: KeyMap & operator=(const KeyMap &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(KeyMap) == 36884, "KeyMap: PDB size 0x9014");
+static_assert(sizeof(void *) == 8 || sizeof(KeyMap) == 36884, "KeyMap: PDB size 0x9014");

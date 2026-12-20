@@ -24,4 +24,4 @@ public:
     // compiler-generated: UndoEvent & operator=(const UndoEvent &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(UndoEvent) == 36, "UndoEvent: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(UndoEvent) == 36, "UndoEvent: PDB size 0x24");

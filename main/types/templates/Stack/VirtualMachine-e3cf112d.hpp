@@ -44,4 +44,4 @@ public:
     void invert();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Stack<VirtualMachine *>) == 16, "Stack<VirtualMachine *>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Stack<VirtualMachine *>) == 16, "Stack<VirtualMachine *>: PDB size 0x10");

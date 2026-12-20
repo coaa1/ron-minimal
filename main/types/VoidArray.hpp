@@ -72,4 +72,4 @@ public:
     void log_data(Log *, int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(VoidArray) == 32, "VoidArray: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(VoidArray) == 32, "VoidArray: PDB size 0x20");

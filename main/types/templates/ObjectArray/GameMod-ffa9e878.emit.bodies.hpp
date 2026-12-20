@@ -23,7 +23,7 @@ int ObjectArray<GameMod>::increase_size(int amount)
     unsigned __int64 bytes = (unsigned __int64)count * sizeof(GameMod);
     unsigned int allocation = bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes;
     if (!__has_trivial_destructor(GameMod))
-        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + 4;
+        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + sizeof(size_t);
     void *storage = malloc(allocation);
     GameMod *replacement = storage ? new (storage) GameMod[count] : 0;
     size += amount;

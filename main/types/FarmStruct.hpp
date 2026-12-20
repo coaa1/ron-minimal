@@ -20,4 +20,4 @@ public:
     void log_data(Log *) const;
     FarmStruct();
 };
-static_assert(sizeof(FarmStruct) == 192, "FarmStruct: PDB size 0xc0");
+static_assert(sizeof(void *) == 8 || sizeof(FarmStruct) == 192, "FarmStruct: PDB size 0xc0");

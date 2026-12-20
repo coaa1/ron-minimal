@@ -28,4 +28,4 @@ public:
     int check_break(VirtualMachine *);
     void set_run_type(ScriptRunMode, Stack<VirtualMachine *> &, ScriptFile *, int);
 };
-static_assert(sizeof(Breakpoints) == 32, "Breakpoints: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(Breakpoints) == 32, "Breakpoints: PDB size 0x20");

@@ -22,4 +22,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ChatSpaceStringList) == 32, "ChatSpaceStringList: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(ChatSpaceStringList) == 32, "ChatSpaceStringList: PDB size 0x20");

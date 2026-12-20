@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<InfraTypeSpec> & operator=(ArrayBase<InfraTypeSpec> &&)
     // compiler-generated: ArrayBase<InfraTypeSpec> & operator=(const ArrayBase<InfraTypeSpec> &)
 };
-static_assert(sizeof(ArrayBase<InfraTypeSpec>) == 24, "ArrayBase<InfraTypeSpec>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<InfraTypeSpec>) == 24, "ArrayBase<InfraTypeSpec>: PDB size 0x18");

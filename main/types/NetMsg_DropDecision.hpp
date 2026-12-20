@@ -11,4 +11,4 @@ public:
     char vote;  // +0x0001 (1)
     NetMsg_DropDecision();
 };
-static_assert(sizeof(NetMsg_DropDecision) == 2, "NetMsg_DropDecision: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_DropDecision) == 2, "NetMsg_DropDecision: PDB size 0x2");

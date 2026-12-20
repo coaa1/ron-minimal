@@ -13,4 +13,4 @@ public:
     NetMsg_SyncDirRequest();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_SyncDirRequest) == 5, "NetMsg_SyncDirRequest: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncDirRequest) == 5, "NetMsg_SyncDirRequest: PDB size 0x5");

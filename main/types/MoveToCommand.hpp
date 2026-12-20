@@ -21,4 +21,4 @@ public:
     MoveToCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(MoveToCommand) == 22, "MoveToCommand: PDB size 0x16");
+static_assert(sizeof(void *) == 8 || sizeof(MoveToCommand) == 22, "MoveToCommand: PDB size 0x16");

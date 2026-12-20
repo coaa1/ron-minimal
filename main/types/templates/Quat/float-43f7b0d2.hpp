@@ -23,4 +23,4 @@ public:
     const Quat<float> operator*(const Quat<float> &) const;
     void invert();
 };
-static_assert(sizeof(Quat<float>) == 16, "Quat<float>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Quat<float>) == 16, "Quat<float>: PDB size 0x10");

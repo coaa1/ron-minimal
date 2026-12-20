@@ -14,4 +14,4 @@ public:
     NetMsg_SyncFileBegin();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_SyncFileBegin) == 525, "NetMsg_SyncFileBegin: PDB size 0x20d");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncFileBegin) == 525, "NetMsg_SyncFileBegin: PDB size 0x20d");

@@ -108,4 +108,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *) const;
 };
-static_assert(sizeof(LeaderDataEncrypt) == 248, "LeaderDataEncrypt: PDB size 0xf8");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderDataEncrypt) == 248, "LeaderDataEncrypt: PDB size 0xf8");

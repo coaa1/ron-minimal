@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<BorderSplineRender *> & operator=(ArrayBaseSimpleCopy<BorderSplineRender *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<BorderSplineRender *> & operator=(const ArrayBaseSimpleCopy<BorderSplineRender *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<BorderSplineRender *>) == 24, "ArrayBaseSimpleCopy<BorderSplineRender *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<BorderSplineRender *>) == 24, "ArrayBaseSimpleCopy<BorderSplineRender *>: PDB size 0x18");

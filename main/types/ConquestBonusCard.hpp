@@ -50,4 +50,4 @@ public:
     void write_card_text(GraphicWin *, const RectTemplate<short> &, Font *, Font *, String *);
     static void make_card_list(LinkList<ConquestBonusCard,int> &, int, int, int);
 };
-static_assert(sizeof(ConquestBonusCard) == 16, "ConquestBonusCard: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestBonusCard) == 16, "ConquestBonusCard: PDB size 0x10");

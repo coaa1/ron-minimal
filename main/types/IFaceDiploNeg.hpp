@@ -48,4 +48,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceDiploNeg) == 1236, "IFaceDiploNeg: PDB size 0x4d4");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceDiploNeg) == 1236, "IFaceDiploNeg: PDB size 0x4d4");

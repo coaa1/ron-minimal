@@ -16,4 +16,4 @@ public:
     // compiler-generated: mountain_list_type & operator=(mountain_list_type &&)
     // compiler-generated: mountain_list_type & operator=(const mountain_list_type &)
 };
-static_assert(sizeof(mountain_list_type) == 20, "mountain_list_type: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(mountain_list_type) == 20, "mountain_list_type: PDB size 0x14");

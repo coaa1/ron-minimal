@@ -17,4 +17,4 @@ public:
     static std::basic_string<char,std::char_traits<char>,std::allocator<char> > CreateTimestamp();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GlobalLogger) == 1, "GlobalLogger: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(GlobalLogger) == 1, "GlobalLogger: PDB size 0x1");

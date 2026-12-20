@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 3 (game 3)
 #include "gamespyplayerpop.hpp"
+#include <stdint.h>
 #include "../types/Font.hpp"
 #include "../types/Buffer.hpp"
 #include "../types/String.hpp"
@@ -161,7 +162,8 @@ int GameSpyPlayerPop::custom_draw(RectTemplate<short> *rect)
     if (rect == 0)
         return 0;
 
-    iface_render_manager.draw_scroll(rect, (int)this, 0, BLACK);
+    // Safe truncation: draw_scroll ignores this legacy integer argument.
+    iface_render_manager.draw_scroll(rect, (int)(intptr_t)this, 0, BLACK);
     Color color;
     color.rgb = 0xffbebebe;
     color.w_555 = 0x5ef7;

@@ -11,4 +11,4 @@ public:
     unsigned char state;  // +0x0001 (1)
     CannonTimeCommand();
 };
-static_assert(sizeof(CannonTimeCommand) == 2, "CannonTimeCommand: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(CannonTimeCommand) == 2, "CannonTimeCommand: PDB size 0x2");

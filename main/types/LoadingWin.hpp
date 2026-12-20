@@ -42,4 +42,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LoadingWin) == 1240, "LoadingWin: PDB size 0x4d8");
+static_assert(sizeof(void *) == 8 || sizeof(LoadingWin) == 1240, "LoadingWin: PDB size 0x4d8");

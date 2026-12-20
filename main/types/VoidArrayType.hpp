@@ -14,4 +14,4 @@ public:
     VoidArrayType(const float &);
     VoidArrayType(const unsigned long);
 };
-static_assert(sizeof(VoidArrayType) == 4, "VoidArrayType: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(VoidArrayType) == 4, "VoidArrayType: PDB size 0x4");

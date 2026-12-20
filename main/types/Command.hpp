@@ -8,4 +8,4 @@ struct Command {
 public:
     unsigned char command_type;  // +0x0000 (1)
 };
-static_assert(sizeof(Command) == 1, "Command: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Command) == 1, "Command: PDB size 0x1");

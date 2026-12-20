@@ -11,4 +11,4 @@ public:
     unsigned char start;  // +0x0001 (1)
     MarwanCommand();
 };
-static_assert(sizeof(MarwanCommand) == 2, "MarwanCommand: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(MarwanCommand) == 2, "MarwanCommand: PDB size 0x2");

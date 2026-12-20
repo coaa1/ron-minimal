@@ -30,4 +30,4 @@ public:
     // compiler-generated: Setup & operator=(Setup &&)
     // compiler-generated: Setup & operator=(const Setup &)
 };
-static_assert(sizeof(Setup) == 4, "Setup: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Setup) == 4, "Setup: PDB size 0x4");

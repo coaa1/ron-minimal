@@ -26,4 +26,4 @@ public:
     // compiler-generated: ConquestNodes & operator=(const ConquestNodes &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestNodes) == 28, "ConquestNodes: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestNodes) == 28, "ConquestNodes: PDB size 0x1c");

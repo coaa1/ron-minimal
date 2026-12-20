@@ -57,7 +57,7 @@
 #include "../types/BuildTypeData.hpp"
 #include "../types/MouseOver.hpp"
 #include "../types/TypeIndex.hpp"
-
+#include <stdint.h>
 #include "../globals/basic/str.hpp"
 #include "../globals/game/saytimer.hpp"
 
@@ -770,7 +770,7 @@ void IFaceOptions::setup_button(IFaceButton *button, int option_scan)
     {
         static unsigned char ignore_always;
         if (option_scan >= options.length && !ignore_always) {
-            if (error.report((int)this, int_str_array->list[ISTR_OPTION_OUT_OF_RANGE], __LINE__, int_str_array->list[ISTR_OPTION_OUT_OF_RANGE], &ignore_always, 1))
+            if (error.report((int)(intptr_t)this, int_str_array->list[ISTR_OPTION_OUT_OF_RANGE], __LINE__, int_str_array->list[ISTR_OPTION_OUT_OF_RANGE], &ignore_always, 1)) // Safe narrowing: Error::report ignores its first argument.
                 __debugbreak();
         }
     }

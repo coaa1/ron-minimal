@@ -103,4 +103,4 @@ public:
     // compiler-generated: SubObjectData & operator=(SubObjectData &&)
     // compiler-generated: SubObjectData & operator=(const SubObjectData &)
 };
-static_assert(sizeof(SubObjectData) == 28, "SubObjectData: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(SubObjectData) == 28, "SubObjectData: PDB size 0x1c");

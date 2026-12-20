@@ -30,4 +30,4 @@ public:
     // compiler-generated: PtrArray<SimpleArray<float> > & operator=(const PtrArray<SimpleArray<float> > &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<SimpleArray<float> >) == 28, "PtrArray<SimpleArray<float> >: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<SimpleArray<float> >) == 28, "PtrArray<SimpleArray<float> >: PDB size 0x1c");

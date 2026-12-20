@@ -9,6 +9,7 @@
 #include "../../Error.hpp"
 #include "../../String.hpp"
 #include <stdlib.h>
+#include "../../../basic/arraygrow.hpp"
 #include <new>
 
 inline int ObjectArray<PullDownStruct>::increase_size(int amount)
@@ -23,7 +24,7 @@ inline int ObjectArray<PullDownStruct>::increase_size(int amount)
     unsigned __int64 bytes = (unsigned __int64)count * sizeof(PullDownStruct);
     unsigned int allocation = bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes;
     if (!__has_trivial_destructor(PullDownStruct))
-        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + 4;
+        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + sizeof(size_t);
     void *storage = malloc(allocation);
     PullDownStruct *replacement = storage ? new (storage) PullDownStruct[count] : 0;
     size += amount;

@@ -35,4 +35,4 @@ public:
     // compiler-generated: ResourceDivvyPool & operator=(const ResourceDivvyPool &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ResourceDivvyPool) == 120, "ResourceDivvyPool: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(ResourceDivvyPool) == 120, "ResourceDivvyPool: PDB size 0x78");

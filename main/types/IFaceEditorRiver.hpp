@@ -26,4 +26,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceEditorRiver) == 1556, "IFaceEditorRiver: PDB size 0x614");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceEditorRiver) == 1556, "IFaceEditorRiver: PDB size 0x614");

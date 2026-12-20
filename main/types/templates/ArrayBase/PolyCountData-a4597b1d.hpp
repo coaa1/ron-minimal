@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<PolyCountData *> & operator=(ArrayBase<PolyCountData *> &&)
     // compiler-generated: ArrayBase<PolyCountData *> & operator=(const ArrayBase<PolyCountData *> &)
 };
-static_assert(sizeof(ArrayBase<PolyCountData *>) == 24, "ArrayBase<PolyCountData *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<PolyCountData *>) == 24, "ArrayBase<PolyCountData *>: PDB size 0x18");

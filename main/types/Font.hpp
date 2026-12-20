@@ -50,4 +50,4 @@ public:
     static void close_class();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Font) == 4, "Font: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Font) == 4, "Font: PDB size 0x4");

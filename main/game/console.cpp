@@ -1501,7 +1501,7 @@ int Console::find_first_target(int *whose, SearchIndexBH search, int target, Fil
     MiscAccess::console.find_cam_vec(select_x, select_y, ray.point, ray.direction, 0, 0);
     // LTCG's daemon ignores filter2, but preserve the recovered dead argument.
     return find_target_daemon(rect, ray.point, ray.direction, whose, search,
-        0x802, FILTER_ALL, 0, 0, (FilterIndex)(int)&ray.direction, 0, 0);
+        0x802, FILTER_ALL, 0, 0, (FilterIndex)(int)(INT_PTR)&ray.direction, 0, 0); // Safe truncation: find_target_daemon ignores filter2.
 }
 
 // FUNCTION: riseofnations 0x007c5930 1128
@@ -2127,7 +2127,7 @@ void Console::execute_at_cursor(int cursor, int special_move)
                             Object *o = objects.lists[group_who].list[unit_index];
                             if ((o->flags & 1) != 0 && o->attack() != 0) {
                                 o = objects.lists[group_who].list[unit_index];
-                                if (o->get_buildc()->is_in_range(target, whose, (int)o, 0) != 0)
+                                if (o->get_buildc()->is_in_range(target, whose, (int)(INT_PTR)o, 0) != 0) // Safe truncation: is_in_range ignores range_fudge.
                                     in_range = 1;
                             }
                             ++i;

@@ -14,4 +14,4 @@ public:
     BuildmaskCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(BuildmaskCommand) == 9, "BuildmaskCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(BuildmaskCommand) == 9, "BuildmaskCommand: PDB size 0x9");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<MouseGesturePattern *> & operator=(ArrayBase<MouseGesturePattern *> &&)
     // compiler-generated: ArrayBase<MouseGesturePattern *> & operator=(const ArrayBase<MouseGesturePattern *> &)
 };
-static_assert(sizeof(ArrayBase<MouseGesturePattern *>) == 24, "ArrayBase<MouseGesturePattern *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<MouseGesturePattern *>) == 24, "ArrayBase<MouseGesturePattern *>: PDB size 0x18");

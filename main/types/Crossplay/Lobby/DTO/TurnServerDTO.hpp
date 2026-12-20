@@ -26,7 +26,7 @@ public:
     // compiler-generated: ~TurnServerDTO()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TurnServerDTO) == 72, "Crossplay::Lobby::DTO::TurnServerDTO: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(TurnServerDTO) == 72, "Crossplay::Lobby::DTO::TurnServerDTO: PDB size 0x48");
 }  // namespace DTO
 }  // namespace Lobby
 }  // namespace Crossplay

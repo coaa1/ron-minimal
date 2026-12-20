@@ -77,4 +77,4 @@ public:
     // compiler-generated: ISteamClient & operator=(ISteamClient &&)
     // compiler-generated: ISteamClient & operator=(const ISteamClient &)
 };
-static_assert(sizeof(ISteamClient) == 4, "ISteamClient: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamClient) == 4, "ISteamClient: PDB size 0x4");

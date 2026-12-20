@@ -60,4 +60,4 @@ public:
     // compiler-generated: PingSplineGenerator & operator=(const PingSplineGenerator &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PingSplineGenerator) == 404, "PingSplineGenerator: PDB size 0x194");
+static_assert(sizeof(void *) == 8 || sizeof(PingSplineGenerator) == 404, "PingSplineGenerator: PDB size 0x194");

@@ -9,6 +9,7 @@
 #include "../../Error.hpp"
 #include "../../String.hpp"
 #include <stdlib.h>
+#include "../../../basic/arraygrow.hpp"
 #include <new>
 
 int ObjectArray<Region>::make_valid(int index)
@@ -17,9 +18,7 @@ int ObjectArray<Region>::make_valid(int index)
     if (size < index) {
         int amount = index - size;
         if (amount >= 1) {
-            int step = increment < 0 ? size : increment;
-            if (amount <= step)
-                amount = step;
+            amount = grow_amount(*this, amount);
             ObjectArray<Region>::increase_size(amount);
         }
     }

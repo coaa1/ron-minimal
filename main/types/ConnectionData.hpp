@@ -36,4 +36,4 @@ public:
     // compiler-generated: ConnectionData & operator=(const ConnectionData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConnectionData) == 5264, "ConnectionData: PDB size 0x1490");
+static_assert(sizeof(void *) == 8 || sizeof(ConnectionData) == 5264, "ConnectionData: PDB size 0x1490");

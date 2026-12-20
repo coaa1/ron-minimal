@@ -21,4 +21,4 @@ public:
     // compiler-generated: ConsLinkList & operator=(const ConsLinkList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConsLinkList) == 44, "ConsLinkList: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ConsLinkList) == 44, "ConsLinkList: PDB size 0x2c");

@@ -685,8 +685,12 @@ void NetDaemon::process_all()
         OnlineService *online_service = MultiplayerManager::m_instance->m_data->m_online_service;
         if (online_service && netsys) {
             online_service->Tick(); // slot 0x0c
+#if defined(_WIN64)
+            if (online_service->is_player_invited() &&
+#else
             // OnlineService::m_is_player_invited is protected in the generated header.
             if (*reinterpret_cast<const bool *>(reinterpret_cast<const unsigned char *>(online_service) + 0x34) &&
+#endif
                 gamespy.arcade_params.started_from_command_line) {
                 --guard;
                 quit = 1;
@@ -921,3 +925,11 @@ void NetDaemon::on_player_added(const NetPlayer *player)
 void NetDaemon::on_send_failed(const NetPlayer*)
 {
 }
+
+#if defined(_WIN64)
+// x64: the member's offset differs from the x86 +0x34 above; other recovered files define this helper the same way.
+inline bool OnlineService::is_player_invited() const
+{
+    return m_is_player_invited;
+}
+#endif

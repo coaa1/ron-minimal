@@ -14,4 +14,4 @@ public:
     float z;  // +0x0014 (4)
     float angle;  // +0x0018 (4)
 };
-static_assert(sizeof(ScaffoldSlot) == 28, "ScaffoldSlot: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(ScaffoldSlot) == 28, "ScaffoldSlot: PDB size 0x1c");

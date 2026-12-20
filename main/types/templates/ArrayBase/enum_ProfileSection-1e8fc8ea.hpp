@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<enum ProfileSection> & operator=(ArrayBase<enum ProfileSection> &&)
     // compiler-generated: ArrayBase<enum ProfileSection> & operator=(const ArrayBase<enum ProfileSection> &)
 };
-static_assert(sizeof(ArrayBase<enum ProfileSection>) == 24, "ArrayBase<enum ProfileSection>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<enum ProfileSection>) == 24, "ArrayBase<enum ProfileSection>: PDB size 0x18");

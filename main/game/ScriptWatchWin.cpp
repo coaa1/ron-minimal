@@ -75,8 +75,13 @@ __forceinline void *__cdecl operator new[](size_t size) throw() { return malloc(
 // which changes change_custom_entry's instruction selection.
 static __forceinline ListBoxEntry *&custom_watch_entry(PtrArray<ListBoxEntry> &array, int line)
 {
+#if defined(_WIN64)
+    // Keep the full pointer and let typed indexing scale by the pointer size.
+    return array.list[line];
+#else
     return *reinterpret_cast<ListBoxEntry **>(
         reinterpret_cast<unsigned int>(array.list) + line * sizeof(ListBoxEntry *));
+#endif
 }
 
 

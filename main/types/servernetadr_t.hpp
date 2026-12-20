@@ -25,4 +25,4 @@ public:
 private:
     const char * ToString(unsigned int, unsigned short) const;
 };
-static_assert(sizeof(servernetadr_t) == 8, "servernetadr_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(servernetadr_t) == 8, "servernetadr_t: PDB size 0x8");

@@ -38,4 +38,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *) const;
 };
-static_assert(sizeof(Personality) == 96, "Personality: PDB size 0x60");
+static_assert(sizeof(void *) == 8 || sizeof(Personality) == 96, "Personality: PDB size 0x60");

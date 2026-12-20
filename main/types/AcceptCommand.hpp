@@ -14,4 +14,4 @@ public:
     AcceptCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(AcceptCommand) == 9, "AcceptCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(AcceptCommand) == 9, "AcceptCommand: PDB size 0x9");

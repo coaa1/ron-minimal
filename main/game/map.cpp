@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 137 (game 120, template-instantiation 17)
+#include "../basic/arraygrow.hpp"
 #include "map.hpp"
 #include <stdlib.h>
 #include "../types/World.hpp"
@@ -142,9 +143,7 @@ inline int Array<WCoordData>::increase_to_size(int n)
     if (n > size) {
         int amount = n - size;
         if (amount >= 1) {
-            int inc = increment < 0 ? size : increment;
-            if (amount <= inc)
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount);
         }
     }
@@ -212,9 +211,7 @@ inline int Array<unsigned char>::increase_to_size(int n)
     if (n > size) {
         int amount = n - size;
         if (amount >= 1) {
-            int inc = increment < 0 ? size : increment;
-            if (amount <= inc)
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount);
         }
     }
@@ -348,9 +345,7 @@ inline int ObjectArray<String>::increase_to_size(int n)
     if (n > size) {
         int amount = n - size;
         if (amount >= 1) {
-            int inc = increment < 0 ? size : increment;
-            if (amount <= inc)
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount);
         }
     }
@@ -808,6 +803,7 @@ enum {
     MAP_ISTR_OF = 4790, // " of "
     MAP_ISTR_MAPGEN_EASTINDIES_ENTER = 4791, // "MapGen:EastIndies enter"
     MAP_ISTR_MAPGEN_EASTMEETSWEST_ENTER = 4792, // "MapGen:EastMeetsWest enter"
+    MAP_ISTR_MAPGEN_SEAPOWER_ENTER = 4793, // "MapGen:SeaPower enter"
     MAP_ISTR_MAPGEN_NILEDELTA_ENTER = 4794, // "MapGen:NileDelta enter"
     MAP_ISTR_MAPGEN_BRITISHISLES_ENTER = 4795, // "MapGen:BritishIsles enter"
     MAP_ISTR_MAKE_RIVER_LIST = 4797, // "make_river_list"
@@ -1110,9 +1106,14 @@ int ObjectArray<String>::init(int n, int)
     size = n;
     if (n > 0)
     {
-        unsigned int bytes = n <= (0xFFFFFFFFu - sizeof(unsigned int)) / sizeof(String)
-            ? static_cast<unsigned int>(n) * sizeof(String) + sizeof(unsigned int)
+#if defined(_WIN64)
+// Allow for the native array cookie as well as the String elements.
+        size_t bytes = static_cast<size_t>(n) * sizeof(String) + sizeof(size_t);
+#else
+        unsigned int bytes = n <= (0xFFFFFFFFu - sizeof(size_t)) / sizeof(String)
+            ? static_cast<unsigned int>(n) * sizeof(String) + sizeof(size_t)
             : 0xFFFFFFFFu;
+#endif
         void* memory = malloc(bytes);
         if (memory)
             list = new (memory) String[n];
@@ -2339,9 +2340,16 @@ void Map::eliminate_edge_canals()
             }
         }
     }
+#if defined(_WIN64)
+// The recovered receiver is scratch register residue; climate is unused.
+    Regions *r = &regions;
+    r->clear_all();
+    r->find_all(0);
+#else
     Regions *r = reinterpret_cast<Regions *>(world.xs - 1);
     r->clear_all();
     r->find_all(reinterpret_cast<int>(r));
+#endif
 }
 
 // FUNCTION: riseofnations 0x0068b890 1021
@@ -2356,9 +2364,16 @@ void Map::eliminate_pools(Map::ElimPoolParam searchtype, int num_to_keep)
 {
     // LTCG's Regions operations use the global regions; retain the recovered
     // receiver and argument until those callees are restored across the project.
+#if defined(_WIN64)
+// Use the actual region collection; find_all does not use its climate argument.
+    Regions* region_access = &regions;
+    region_access->clear_all();
+    region_access->find_all(0);
+#else
     Regions* region_access = (Regions*)this;
     region_access->clear_all();
     region_access->find_all(reinterpret_cast<int>(region_access));
+#endif
 
     Array<int> pools;
     ArrayBaseSimpleCopy<int>* pool_ids = &pools;
@@ -2913,6 +2928,21 @@ void MapConquest::check_sea_map()
     short last = -1;
     int i = 0;
     if (0 < GameAccess::world.start_x.length) {
+#if defined(_WIN64)
+// Index the two allocations directly instead of truncating their addresses.
+        do {
+            int x = GameAccess::world.start_x.list[i].value;
+            int y = GameAccess::world.start_y.list[i].value;
+            short region = GameAccess::world.wdata[GameAccess::world.xs * y + x].region;
+            if (last < 0) {
+                last = region;
+            } else if (last != region) {
+                sea_map = 3;
+                return;
+            }
+            i++;
+        } while (i < GameAccess::world.start_x.length);
+#else
         WCoord *py = GameAccess::world.start_y.list;
         int d = (int)GameAccess::world.start_x.list - (int)py;
         do {
@@ -2926,6 +2956,7 @@ void MapConquest::check_sea_map()
             i++;
             py++;
         } while (i < GameAccess::world.start_x.length);
+#endif
     }
     sea_map = 2;
 }
@@ -5375,8 +5406,13 @@ void Map::make_riverbeds()
                     continue;
             }
 
+#if defined(_WIN64)
+// land is a terrain ID, not a WorldData address.
+            if (world.has_mountain_tcoords(x, y) || world.start_city_rad_wcoord(x, y))
+#else
             if (reinterpret_cast<WorldData *>(land)->has_mountain_tcoords(x, y) ||
                 reinterpret_cast<WorldData *>(land)->start_city_rad_wcoord(x, y))
+#endif
                 continue;
 
             int count = 0;
@@ -5495,11 +5531,26 @@ void Map::make_continents(int)
     world.wipe();
     regions.clear_all();
 
+#if defined(_WIN64)
+// Fractal::init ignores its fourth argument; no pointer is passed.
+    continents.init(world.xs, world.ys, 3, 0, 3, world.seed * 19);
+#else
     continents.init(world.xs, world.ys, 3, (int)&world, 3, world.seed * 19);
+#endif
+#if defined(_WIN64)
+// Fractal::init ignores its fourth argument; no pointer is passed.
+    modulation.init(world.xs, world.ys, 4, 0, 0, world.seed * 29);
+#else
     modulation.init(world.xs, world.ys, 4, (int)&world, 0, world.seed * 29);
+#endif
     int seed = world.seed * 32 - world.seed;
     detail.init(world.xs, world.ys, 2, seed, 0, seed);
+#if defined(_WIN64)
+// Fractal::init ignores its fourth argument; no pointer is passed.
+    unused.init(world.xs, world.ys, 4, 0, 0, world.seed * 37);
+#else
     unused.init(world.xs, world.ys, 4, (int)&world, 0, world.seed * 37);
+#endif
 
     World &w = world;
     for (int x = 0; x < w.xs + 1; ++x) {
@@ -5700,8 +5751,13 @@ void MapBritishIsles::make_continents(int num_players)
         unsigned int angle = (a % 0xffff) * 0x10000 + b % 0xffff;
 
         int raw_area = (world.size / num_players) * 5;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+        int area = Map::scale_land_area(raw_area / 9, continents);
+#else
         int area = reinterpret_cast<Map *>(raw_area)->scale_land_area(
             raw_area / 9, continents);
+#endif
         if (area < 120)
             area = 120;
 
@@ -5888,7 +5944,12 @@ void MapNileDelta::make_continents(int players)
     int land_area = Map::scale_land_area((GameAccess::world.size / players * 6) / 8, players);
     if (land_area < 100)
         land_area = 100;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+    int avoidance = Map::scale_land_area(avoid_continent, players);
+#else
     int avoidance = reinterpret_cast<Map *>(land_area)->scale_land_area(avoid_continent, players);
+#endif
     if (avoidance < 4)
         avoidance = 4;
     avoid_continent = avoidance;
@@ -5972,8 +6033,14 @@ retry:
             }
             cumulative_area += land_area;
         }
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+        Map::eliminate_pools(ENTIRE_WORLD, land_area);
+        Map::eliminate_edge_canals();
+#else
         reinterpret_cast<Map *>(land_area)->eliminate_pools(ENTIRE_WORLD, land_area);
         reinterpret_cast<Map *>(land_area)->eliminate_edge_canals();
+#endif
         Map::check_player_land(1, avoid_continent, -1, land_area);
     }
 }
@@ -6001,7 +6068,7 @@ void MapSeaPower::make_continents(int num_players)
     unsigned long step = 0xffffffffUL / (unsigned int)num_players;
     for (;;) {
         String message;
-        message = int_str_array->list[0x17674 / sizeof(String)];
+        message = int_str_array->list[MAP_ISTR_MAPGEN_SEAPOWER_ENTER];
         game_log.say(GLOG_MAPMAKE, 10, message);
         reinterpret_cast<World *>(&GameAccess::world)->wipe();
         reinterpret_cast<Regions *>(&GameAccess::regions)->clear_all();
@@ -6034,9 +6101,9 @@ void MapSeaPower::make_continents(int num_players)
                 ++i;
             } while (i < num_players);
             if (i < num_players) {
-                String text(int_str_array->list[0x175e8 / sizeof(String)]);
+                String text(int_str_array->list[MAP_ISTR_FAILED_TO_GROW_REGION_FOR_PLAYER_4786]);
                 text += i;
-                text += int_str_array->list[0x17520 / sizeof(String)];
+                text += int_str_array->list[MAP_ISTR_LAND_GOAL];
                 _itow_s(36, String::buff, 1024, 10);
                 wchar_t *end = String::buff;
                 wchar_t *p;
@@ -6064,17 +6131,17 @@ void MapSeaPower::make_continents(int num_players)
             if (Map::grow_region(i + 1, area, radius * 3 / 4, -1, -1, 0))
                 break;
             String text;
-            text = int_str_array->list[0x17534 / sizeof(String)];
+            text = int_str_array->list[MAP_ISTR_MAPGEN_SUCCESS_MADE_REGION_OF_SIZE];
             text += area;
-            text += int_str_array->list[0x175fc / sizeof(String)];
+            text += int_str_array->list[MAP_ISTR_FOR_PLAYER];
             text += i;
             game_log.say(GLOG_MAPMAKE, 10, text);
             ++i;
         }
         if (i < num_players) {
-            String text(int_str_array->list[0x175e8 / sizeof(String)]);
+            String text(int_str_array->list[MAP_ISTR_FAILED_TO_GROW_REGION_FOR_PLAYER_4786]);
             text += i;
-            text += int_str_array->list[0x17520 / sizeof(String)];
+            text += int_str_array->list[MAP_ISTR_LAND_GOAL];
             text += area;
             game_log.say(GLOG_MAPMAKE, 10, text);
             area = area * 9 / 10;
@@ -6155,7 +6222,12 @@ void MapEastMeetsWest::make_continents(int players)
         int r2 = game_random.get(0, 65535);
         unsigned long angle = (r1 % 65535) * 65536 + r2 % 65535;
         int scaled_size = (world.size / players) * 5;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+        int area = Map::scale_land_area(scaled_size / 9, players);
+#else
         int area = reinterpret_cast<Map *>(scaled_size)->scale_land_area(scaled_size / 9, players);
+#endif
         message = int_str_array->list[MAP_ISTR_LAND_GOAL_4774];
         message += area;
         detail = game_log.current_detail;
@@ -6225,14 +6297,25 @@ void MapEastMeetsWest::make_continents(int players)
             {
                 ++j;
                 WCoord cx, cy;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+                Map::find_region_centroid(j, &cx, &cy);
+#else
                 reinterpret_cast<Map *>(j == 1 ? radius * 3 / 4 : reinterpret_cast<int>(center_y.list))->find_region_centroid(j, &cx, &cy);
+#endif
                 if (center_x.size <= center_x.length) center_x.increase_size(-1);
                 center_x.list[center_x.length++] = cx.value;
                 if (center_y.size <= center_y.length) center_y.increase_size(-1);
                 center_y.list[center_y.length++] = cy.value;
             } while (j < num_sides);
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+            Map::eliminate_pools(ENTIRE_WORLD, 0); // num_to_keep is unused.
+            Map::eliminate_edge_canals();
+#else
             reinterpret_cast<Map *>(center_y.list)->eliminate_pools(ENTIRE_WORLD, reinterpret_cast<int>(center_y.list));
             reinterpret_cast<Map *>(center_y.list)->eliminate_edge_canals();
+#endif
             int num_starts = 0;
             int start_radius = radius / 2;
             for (int who = 0; ; ++who)
@@ -6478,7 +6561,12 @@ void MapEastIndies::make_continents(int continents)
         int diameter = world.ys;
         if (world.xs < world.ys)
             diameter = world.xs;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+        int area = Map::scale_land_area(250, continents);
+#else
         int area = reinterpret_cast<Map *>(world.xs)->Map::scale_land_area(250, continents);
+#endif
         message = int_str_array->list[MAP_ISTR_LAND_GOAL_4774];
         message += area;
         detail = game_log.current_detail;
@@ -6912,7 +7000,12 @@ retry:
     if (60 < scaled) continent_size = scaled;
     int used_area = continent_size * num_players;
     int available_area = (world.size - used_area) * 4;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+    int center_size = Map::scale_land_area(available_area / 10, num_players);
+#else
     int center_size = reinterpret_cast<Map *>(available_area)->scale_land_area(available_area / 10, num_players);
+#endif
     int random = game_random.get(0, 65535);
     int angle;
     int radius;
@@ -6956,8 +7049,14 @@ retry:
     regions.list.list[9].common_factor = 6;
     int center_distance = (world.xs / 2) * 70;
     avoid_center = center_distance / 100;
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+    avoid_center = Map::scale_land_area(avoid_center, num_players);
+    scaled = Map::scale_land_area(4, num_players);
+#else
     avoid_center = reinterpret_cast<Map *>(center_distance)->scale_land_area(avoid_center, num_players);
     scaled = reinterpret_cast<Map *>(center_distance)->scale_land_area(4, num_players);
+#endif
     int factor = 4;
     if (4 < scaled) factor = scaled;
     int pass = 0;
@@ -6979,7 +7078,12 @@ retry:
             if (-1 < old_detail) game_log.current_detail = old_detail;
             game_log.current_type = old_type;
             Map::check_player_land(1, avoid_continent, -1, -1);
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+            Map::eliminate_pools(ENTIRE_WORLD, 0); // num_to_keep is unused.
+#else
             reinterpret_cast<Map *>(0)->eliminate_pools(ENTIRE_WORLD, reinterpret_cast<int>(&game_log));
+#endif
             return;
         }
         int divisor = 2 - (unsigned int)(pass != 0);
@@ -7401,7 +7505,9 @@ void MapGreatLakes::make_continents(int players)
     int made = 0;
     int tries = 0;
     WCoord x, y;
+#if !defined(_WIN64)
     Map *cleanup = reinterpret_cast<Map *>(&world);
+#endif
 
     while (count != 0 && ++tries < 100) {
         int attempts = 0;
@@ -7450,7 +7556,9 @@ void MapGreatLakes::make_continents(int players)
         } while (land < distance && ++attempts < 1000);
 
         if (attempts >= 1000) {
+#if !defined(_WIN64)
             cleanup = reinterpret_cast<Map *>(attempts);
+#endif
             if (current > lower) {
                 upper = current = lower;
             } else {
@@ -7475,7 +7583,9 @@ void MapGreatLakes::make_continents(int players)
         }
 
         int region = made + 1;
+#if !defined(_WIN64)
         cleanup = this;
+#endif
         if (Map::grow_valid(region, x, y)) {
             {
                 String text(L"grow_valid_done");
@@ -7497,12 +7607,19 @@ void MapGreatLakes::make_continents(int players)
         int range = upper - lower;
         current = lower;
         if (range > 1) {
+#if !defined(_WIN64)
             cleanup = reinterpret_cast<Map *>(&game_random);
+#endif
             current += game_random.get(0, 65535) % range;
         }
     }
 
+#if defined(_WIN64)
+// The cleanup scratch value is not an object; num_to_keep is unused.
+    Map::eliminate_pools(ENTIRE_WORLD, 0);
+#else
     cleanup->eliminate_pools(ENTIRE_WORLD, reinterpret_cast<int>(cleanup));
+#endif
     Map::invert_land();
     int center = world.xs >> 1;
     while (players > 0) {
@@ -7688,7 +7805,12 @@ retry:
                 } while (i < num_players);
             }
             Map::grow_region(9, goal, distance, -1, -1, 0);
+#if defined(_WIN64)
+// num_to_keep is unused; it is not a pointer-bearing parameter.
+            eliminate_pools(ENTIRE_WORLD, 0);
+#else
             eliminate_pools(ENTIRE_WORLD, (int)map);
+#endif
             reinterpret_cast<Regions *>(&GameAccess::regions)->clear_all();
             return;
         }
@@ -7819,7 +7941,12 @@ void MapMediterranean::make_continents(int num_players)
 
         reinterpret_cast<Regions*>(&GameAccess::regions)->clear_all();
         regions.find_all(0);
+#if defined(_WIN64)
+// Use the actual Map receiver instead of recovered scratch register values.
+        Map::eliminate_pools(ENTIRE_WORLD, 1);
+#else
         reinterpret_cast<Map*>(detail)->eliminate_pools(ENTIRE_WORLD, 1);
+#endif
         reinterpret_cast<Regions*>(&GameAccess::regions)->clear_all();
         Map::invert_land();
         regions.find_all(0);
@@ -9138,19 +9265,37 @@ int Map::init_rivers()
             String name = element->get_attrib(int_str_array->list[MAP_ISTR_NAME_201], EMPTY_STRING);
             river_name = name;
             name.close();
+#if defined(_WIN64)
+// Lands::find_key ignores its second argument; it does not carry a pointer.
+            int index = lands.find_key(river_name, 0);
+#else
             int index = lands.find_key(river_name, (int)&lands);
+#endif
             if (index >= 0) {
                 String river = element->get_attrib(int_str_array->list[MAP_ISTR_MASK], EMPTY_STRING);
+#if defined(_WIN64)
+// Land grows on x64; select its members by name, not the x86 stride/offsets.
+                lands.list.list[index].river_mask = river.curr_len != 0;
+#else
                 int offset = index * 0x138;
                 *(int *)((char *)lands.list.list + offset + 0x40) = river.curr_len != 0;
+#endif
                 river.close();
 
                 String river2 = element->get_attrib(int_str_array->list[MAP_ISTR_RIVERBED], EMPTY_STRING);
+#if defined(_WIN64)
+                lands.list.list[index].river_bed = river2.curr_len != 0;
+#else
                 *(int *)((char *)lands.list.list + offset + 0x44) = river2.curr_len != 0;
+#endif
                 river2.close();
 
                 String river3 = element->get_attrib(int_str_array->list[MAP_ISTR_COST], EMPTY_STRING);
+#if defined(_WIN64)
+                lands.list.list[index].river_cost = river3.curr_len != 0;
+#else
                 *(int *)((char *)lands.list.list + offset + 0x48) = river3.curr_len != 0;
+#endif
                 river3.close();
             }
             --count;

@@ -45,4 +45,4 @@ public:
     // compiler-generated: ScriptObject & operator=(const ScriptObject &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptObject) == 44, "ScriptObject: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptObject) == 44, "ScriptObject: PDB size 0x2c");

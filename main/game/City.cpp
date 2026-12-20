@@ -46,6 +46,7 @@
 #include "../types/Regions.hpp"
 #include "../types/CaravanLink.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/XML.hpp"
 #include "../types/XMLElement.hpp"
 #include "../types/Tribes.hpp"
@@ -275,8 +276,8 @@ void City::walk_data(DataWalk *walk)
             name.walk_data(walk);
             id.walk_data(walk);
         }
-        // The array walker ignores its legacy length argument.
-        vans.walk_data(walk, reinterpret_cast<int>(walk));
+        // Truncation is harmless: the array walker ignores its legacy length argument.
+        vans.walk_data(walk, (int)(intptr_t)walk);
     }
 }
 
@@ -689,8 +690,9 @@ void City::generate_name()
         if (GameAccess::game.frame < 1)
             return;
 
+        // Truncation is harmless: get_city_name ignores its second argument.
         String conquest_name = GameAccess::conquest_game.get_city_name(
-            ::leaders.list[(char)who].tribe, (int)&GameAccess::game);
+            ::leaders.list[(char)who].tribe, (int)(intptr_t)&GameAccess::game);
         set_name(conquest_name, EMPTY_STRING);
     }
 
@@ -2017,13 +2019,14 @@ void City::check_upgrade()
             msg = msg.parse(cities.lists[who].list[city]->name, name);
 
             Object **p = &objects.lists[who].list[o];
+            // Truncation is harmless: add_message ignores arguments 7 and 10.
             message_win.add_message(
                 msg,
                 (Coord)((*p)->x_internal.value ^ COORDINATE_KEY),
                 (Coord)((*p)->y_internal.value ^ COORDINATE_KEY),
                 1,
                 team_colors.list[leaders.list[who].team_color].get_neon(),
-                -1, (int)p, 0, 0, (int)p);
+                -1, (int)(intptr_t)p, 0, 0, (int)(intptr_t)p);
             // This sound routine likewise does not use its receiver.
             static_cast<SoundGlobal const *>(nullptr)->SoundGlobal::play(S_CITY_UPGRADED);
         }
@@ -2066,8 +2069,9 @@ void City::assimilate()
             Object **slot = &objects.lists[owner].list[i];
             Coord px((*slot)->x_internal.value ^ COORDINATE_KEY);
             Coord py((*slot)->y_internal.value ^ COORDINATE_KEY);
+            // Truncation is harmless: find_unit ignores its final ignore_animals argument.
             if (objects.find_unit(px, py, (SearchIndexBH)1, owner, -1, 0x20000,
-                                  (FilterIndex)23, 0, 0, (FilterIndex)0, 0, 0, (int)slot) < 0) {
+                                  (FilterIndex)23, 0, 0, (FilterIndex)0, 0, 0, (int)(intptr_t)slot) < 0) {
                 int frame = ::leaders.list[owner].gov_hero_frame;
                 if (frame <= game.frame) {
                     TypeIndex hero = (TypeIndex)::leaders.list[owner].get_gov_hero(frame);
@@ -2091,7 +2095,8 @@ void City::assimilate()
         Coord px((*slot)->x_internal.value ^ COORDINATE_KEY);
         Coord py((*slot)->y_internal.value ^ COORDINATE_KEY);
         Color color = ::team_colors.list[::leaders.list[who].team_color].get_neon();
-        message_win.add_message(msg, px, py, 1, color, -1, (int)slot, 0, bubble, (int)slot);
+        // Truncation is harmless: add_message ignores arguments 7 and 10.
+        message_win.add_message(msg, px, py, 1, color, -1, (int)(intptr_t)slot, 0, bubble, (int)(intptr_t)slot);
     }
 }
 
@@ -2286,7 +2291,8 @@ void City::new_caravan(int whom, int city2)
             cx.value = (*object)->x_internal.value ^ COORDINATE_KEY;
             cy.value = (*object)->y_internal.value ^ COORDINATE_KEY;
             Color color = team_colors.list[leaders.list[whom].team_color].get_neon();
-            MiscAccess::message_win.add_message(message, cx, cy, 0, color, 1, (int)object, 0, bubble, (int)object);
+            // Truncation is harmless: add_message ignores arguments 7 and 10.
+            MiscAccess::message_win.add_message(message, cx, cy, 0, color, 1, (int)(intptr_t)object, 0, bubble, (int)(intptr_t)object);
             static_cast<const SoundGlobal *>(&::sound_global)->play(S_FIRST_CARAVAN);
         }
     }

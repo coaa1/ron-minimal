@@ -50,4 +50,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AchieveChartPane) == 2008, "AchieveChartPane: PDB size 0x7d8");
+static_assert(sizeof(void *) == 8 || sizeof(AchieveChartPane) == 2008, "AchieveChartPane: PDB size 0x7d8");

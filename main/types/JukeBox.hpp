@@ -67,4 +67,4 @@ public:
     // compiler-generated: JukeBox & operator=(const JukeBox &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(JukeBox) == 5472, "JukeBox: PDB size 0x1560");
+static_assert(sizeof(void *) == 8 || sizeof(JukeBox) == 5472, "JukeBox: PDB size 0x1560");

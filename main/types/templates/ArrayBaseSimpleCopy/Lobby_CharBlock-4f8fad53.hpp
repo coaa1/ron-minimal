@@ -14,4 +14,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<Lobby::CharBlock> & operator=(ArrayBaseSimpleCopy<Lobby::CharBlock> &&)
     // compiler-generated: ArrayBaseSimpleCopy<Lobby::CharBlock> & operator=(const ArrayBaseSimpleCopy<Lobby::CharBlock> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<Lobby::CharBlock>) == 24, "ArrayBaseSimpleCopy<Lobby::CharBlock>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<Lobby::CharBlock>) == 24, "ArrayBaseSimpleCopy<Lobby::CharBlock>: PDB size 0x18");

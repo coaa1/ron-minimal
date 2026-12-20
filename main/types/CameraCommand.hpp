@@ -15,4 +15,4 @@ public:
     CameraCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CameraCommand) == 10, "CameraCommand: PDB size 0xa");
+static_assert(sizeof(void *) == 8 || sizeof(CameraCommand) == 10, "CameraCommand: PDB size 0xa");

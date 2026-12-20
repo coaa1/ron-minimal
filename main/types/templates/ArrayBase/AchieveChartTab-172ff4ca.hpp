@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<AchieveChartTab> & operator=(ArrayBase<AchieveChartTab> &&)
     // compiler-generated: ArrayBase<AchieveChartTab> & operator=(const ArrayBase<AchieveChartTab> &)
 };
-static_assert(sizeof(ArrayBase<AchieveChartTab>) == 24, "ArrayBase<AchieveChartTab>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<AchieveChartTab>) == 24, "ArrayBase<AchieveChartTab>: PDB size 0x18");

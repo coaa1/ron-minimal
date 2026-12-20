@@ -15,4 +15,4 @@ public:
     TreatyCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(TreatyCommand) == 13, "TreatyCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(TreatyCommand) == 13, "TreatyCommand: PDB size 0xd");

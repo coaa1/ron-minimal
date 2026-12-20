@@ -98,7 +98,7 @@ UndoEvent *Recycler<UndoEvent>::pop()
         --temp_pool.length;
         return temp_pool.list[temp_pool.length];
     }
-    return new (malloc(sizeof(UndoEvent) + sizeof(int))) UndoEvent[1];
+    return new (malloc(sizeof(UndoEvent) + sizeof(size_t))) UndoEvent[1];
 }
 
 // FUNCTION: riseofnations 0x004fd770 114
@@ -221,7 +221,7 @@ UndoNode *Recycler<UndoNode>::pop()
             temp_pool.length = 1;
         node = temp_pool.list[--temp_pool.length];
     } else {
-        void *storage = malloc(sizeof(UndoNode) + sizeof(int));
+        void *storage = malloc(sizeof(UndoNode) + sizeof(size_t));
         // ICF shares this node's constructor with RecycledOrderNode. Use the real
         // declaration to preserve the constructor call and the array cookie.
         node = storage ? reinterpret_cast<UndoNode *>(new (storage) RecycledOrderNode[1]) : 0;
@@ -254,7 +254,7 @@ int Stack<UndoEvent *>::increase_size(int amount)
     UndoEvent **new_list = static_cast<UndoEvent **>(malloc(allocation_size));
     pool.size += amount;
     if (pool.list) {
-        memcpy(new_list, pool.list, pool.length << 2);
+        memcpy(new_list, pool.list, pool.length * sizeof(UndoEvent *));
         if (pool.list)
             free(pool.list);
     }

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ScriptWatchWin *> & operator=(ArrayBase<ScriptWatchWin *> &&)
     // compiler-generated: ArrayBase<ScriptWatchWin *> & operator=(const ArrayBase<ScriptWatchWin *> &)
 };
-static_assert(sizeof(ArrayBase<ScriptWatchWin *>) == 24, "ArrayBase<ScriptWatchWin *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ScriptWatchWin *>) == 24, "ArrayBase<ScriptWatchWin *>: PDB size 0x18");

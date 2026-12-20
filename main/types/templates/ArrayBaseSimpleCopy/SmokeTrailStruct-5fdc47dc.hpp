@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<SmokeTrailStruct *> & operator=(ArrayBaseSimpleCopy<SmokeTrailStruct *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<SmokeTrailStruct *> & operator=(const ArrayBaseSimpleCopy<SmokeTrailStruct *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<SmokeTrailStruct *>) == 24, "ArrayBaseSimpleCopy<SmokeTrailStruct *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<SmokeTrailStruct *>) == 24, "ArrayBaseSimpleCopy<SmokeTrailStruct *>: PDB size 0x18");

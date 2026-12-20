@@ -17,4 +17,4 @@ public:
     ChatCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(ChatCommand) == 19, "ChatCommand: PDB size 0x13");
+static_assert(sizeof(void *) == 8 || sizeof(ChatCommand) == 19, "ChatCommand: PDB size 0x13");

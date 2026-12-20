@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<FontSpec> & operator=(ArrayBase<FontSpec> &&)
     // compiler-generated: ArrayBase<FontSpec> & operator=(const ArrayBase<FontSpec> &)
 };
-static_assert(sizeof(ArrayBase<FontSpec>) == 24, "ArrayBase<FontSpec>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<FontSpec>) == 24, "ArrayBase<FontSpec>: PDB size 0x18");

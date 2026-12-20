@@ -15,4 +15,4 @@ public:
     GatherCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(GatherCommand) == 9, "GatherCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(GatherCommand) == 9, "GatherCommand: PDB size 0x9");

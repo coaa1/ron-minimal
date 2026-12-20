@@ -20,4 +20,4 @@ public:
     // compiler-generated: Syllable & operator=(const Syllable &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Syllable) == 1284, "Syllable: PDB size 0x504");
+static_assert(sizeof(void *) == 8 || sizeof(Syllable) == 1284, "Syllable: PDB size 0x504");

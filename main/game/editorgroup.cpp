@@ -437,7 +437,7 @@ LLNode<EditorGroup, int> *Recycler<LLNode<EditorGroup, int>>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(LLNode<EditorGroup, int>) + sizeof(unsigned int))) LLNode<EditorGroup, int>[1];
+        node = new (malloc(sizeof(LLNode<EditorGroup, int>) + sizeof(size_t))) LLNode<EditorGroup, int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;
@@ -463,7 +463,7 @@ LLNode<short, int> *Recycler<LLNode<short, int>>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(LLNode<short, int>) + sizeof(int))) LLNode<short, int>[1];
+        node = new (malloc(sizeof(LLNode<short, int>) + sizeof(size_t))) LLNode<short, int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;
@@ -489,7 +489,7 @@ LLNode<EditorOrder, int> *Recycler<LLNode<EditorOrder, int>>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(LLNode<EditorOrder, int>) + sizeof(unsigned int))) LLNode<EditorOrder, int>[1];
+        node = new (malloc(sizeof(LLNode<EditorOrder, int>) + sizeof(size_t))) LLNode<EditorOrder, int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;

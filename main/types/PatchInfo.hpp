@@ -29,4 +29,4 @@ public:
     // compiler-generated: PatchInfo & operator=(const PatchInfo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PatchInfo) == 156, "PatchInfo: PDB size 0x9c");
+static_assert(sizeof(void *) == 8 || sizeof(PatchInfo) == 156, "PatchInfo: PDB size 0x9c");

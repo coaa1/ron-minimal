@@ -23,6 +23,7 @@
 #include "../types/Console.hpp"
 #include "../types/SoundGlobal.hpp"
 #include <string.h>
+#include <stdint.h>
 #include "../types/Army.hpp"
 #include "../types/SSSound.hpp"
 #include "../types/Constants.hpp"
@@ -444,7 +445,7 @@ void SpellType::cast_transport(int o, int who)
                     ::units.lists[who].list[transport]->set_new_location(x, y, 1, 1);
                     ::units.lists[who].list[transport]->set_angle(
                         ::units.lists[who].list[o]->angle,
-                        (int)::units.lists[who].list, 1);
+                        (int)(intptr_t)::units.lists[who].list, 1); // set_angle ignores its second argument.
                     if (::units.lists[who].list[o]->is_caravan()) {
                         short cara = ::units.lists[who].list[o]->cara;
                         ::units.lists[who].list[transport]->cara = cara;
@@ -770,9 +771,10 @@ void SpellType::cast_assimilate(int o, int who, int target, int target_who)
             Coord x, y;
             y.value = caster->y_internal.value ^ kCoordinateMask;
             x.value = caster->x_internal.value ^ kCoordinateMask;
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
             MiscAccess::message_win.add_message(msg, x, y, 1,
                 ::team_colors.list[::leaders.list[who].team_color].get_neon(), -1,
-                reinterpret_cast<int>(list), 0, 0, reinterpret_cast<int>(list));
+                (int)(intptr_t)list, 0, 0, (int)(intptr_t)list);
         }
         ::cities.capture_city(who,
             GameAccess::objects.lists[target_who].list[target]->get_build()->city,
@@ -802,9 +804,10 @@ void SpellType::cast_assimilate(int o, int who, int target, int target_who)
     Coord x, y;
     y.value = caster->y_internal.value ^ kCoordinateMask;
     x.value = caster->x_internal.value ^ kCoordinateMask;
+    // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
     MiscAccess::message_win.add_message(msg, x, y, 1,
                 ::team_colors.list[::leaders.list[who].team_color].get_neon(), 1,
-        reinterpret_cast<int>(list), 0, 0, reinterpret_cast<int>(list));
+        (int)(intptr_t)list, 0, 0, (int)(intptr_t)list);
 }
 
 // FUNCTION: riseofnations 0x00671e50 119
@@ -837,7 +840,7 @@ void SpellType::cast_disband(int o, int who)
     Object *object = GameAccess::objects.lists[who].list[o];
     if ((object->flags & 1) && object->is_build() && object->is_active()) {
         object = GameAccess::objects.lists[who].list[o];
-        object->get_build()->plunder((int)object, who);
+        object->get_build()->plunder((int)(intptr_t)object, who); // plunder ignores its first argument.
     }
     if (MiscAccess::console.who == who)
         sound_global.play(S_ALERT_BUILDING_RAZED);
@@ -936,7 +939,8 @@ void SpellType::cast_sabotage(int o, int who, int ox, int whom)
             Coord y = list[ox]->y_internal;
             x.value ^= kCoordinateMask;
             y.value ^= kCoordinateMask;
-            message_win.add_message(msg, x, y, 1, WHITE, -1, (int)list, 0, 0, (int)list);
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+            message_win.add_message(msg, x, y, 1, WHITE, -1, (int)(intptr_t)list, 0, 0, (int)(intptr_t)list);
         }
         if (::units.lists[whom].list[ox]->has_objmask(0x200000) != 0) {
             Object *caster = objects.lists[who].list[o];
@@ -973,7 +977,8 @@ void SpellType::cast_sabotage(int o, int who, int ox, int whom)
             Coord y = list[ox]->y_internal;
             x.value ^= kCoordinateMask;
             y.value ^= kCoordinateMask;
-            message_win.add_message(msg, x, y, 1, WHITE, -1, (int)list, 0, 0, (int)list);
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+            message_win.add_message(msg, x, y, 1, WHITE, -1, (int)(intptr_t)list, 0, 0, (int)(intptr_t)list);
         }
     }
     int damage = objects.lists[whom].list[ox]->get_build()->hits_left() / 2;
@@ -1034,7 +1039,8 @@ void SpellType::cast_entrench(int o, int who)
                         ObjectData *target = objects.lists[member_who].list[member];
                         y.value = target->y_internal.value ^ kCoordinateMask;
                         x.value = target->x_internal.value ^ kCoordinateMask;
-                        if (objects.find_unit(x, y, (SearchIndexBH)3, member_who, 0x600, 0x2000, FILTER_COMBAT, 0, 0, FILTER_ALL, 0, 0, (int)&objects) < 0) {
+                        // find_unit ignores its final argument; truncating this legacy value is harmless.
+                        if (objects.find_unit(x, y, (SearchIndexBH)3, member_who, 0x600, 0x2000, FILTER_COMBAT, 0, 0, FILTER_ALL, 0, 0, (int)(intptr_t)&objects) < 0) {
                             if ((game.semaphore.ptr[2] & 0x10) == 0) {
                                 if (!units.lists[who].list[o]->is(ANTIPATER, 0)) {
                                     target = objects.lists[member_who].list[member];
@@ -1156,7 +1162,8 @@ void SpellType::cast_bribe(int o, int who, int ox, int whom)
             Coord y = objects.lists[whom].list[ox]->y_internal;
             x.value ^= kCoordinateMask;
             y.value ^= kCoordinateMask;
-            int list = (int)objects.lists[whom].list;
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+            int list = (int)(intptr_t)objects.lists[whom].list;
             message_win.add_message(msg, x, y, 0, WHITE, 1, list, 0, 0, list);
         } else if (whom == viewer && who != viewer) {
             sound_global.play(S_SPY_THEIRS_DONE_BRIBE);
@@ -1169,7 +1176,8 @@ void SpellType::cast_bribe(int o, int who, int ox, int whom)
             Coord y = objects.lists[whom].list[ox]->y_internal;
             x.value ^= kCoordinateMask;
             y.value ^= kCoordinateMask;
-            int list = (int)objects.lists[whom].list;
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+            int list = (int)(intptr_t)objects.lists[whom].list;
             message_win.add_message(msg, x, y, 1, WHITE, -1, list, 0, 0, list);
         }
         ++::leaders.list[who].units_bribed;
@@ -1239,7 +1247,8 @@ void SpellType::cast_bribe(int o, int who, int ox, int whom)
         Coord y = objects.lists[whom].list[ox]->y_internal;
         x.value ^= kCoordinateMask;
         y.value ^= kCoordinateMask;
-        int list = (int)objects.lists[whom].list;
+        // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+        int list = (int)(intptr_t)objects.lists[whom].list;
         message_win.add_message(msg, x, y, 0, WHITE, 1, list, 0, 0, list);
     } else if (whom == viewer && who != viewer) {
         sound_global.play(S_SPY_THEIRS_DONE_BRIBE);
@@ -1252,7 +1261,8 @@ void SpellType::cast_bribe(int o, int who, int ox, int whom)
         Coord y = objects.lists[whom].list[ox]->y_internal;
         x.value ^= kCoordinateMask;
         y.value ^= kCoordinateMask;
-        int list = (int)objects.lists[whom].list;
+        // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+        int list = (int)(intptr_t)objects.lists[whom].list;
         message_win.add_message(msg, x, y, 1, WHITE, -1, list, 0, 0, list);
     }
 
@@ -1320,7 +1330,8 @@ void SpellType::cast_counterintel(int, int who, int to, int twho)
             y.value ^= kCoordinateMask;
             Coord x = objects.lists[twho].list[to]->x_internal;
             x.value ^= kCoordinateMask;
-            int list = (int)objects.lists[twho].list;
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
+            int list = (int)(intptr_t)objects.lists[twho].list;
             message_win.add_message(msg, x, y, 1, WHITE, 1, list, 0, 0, list);
         }
         ++leader;
@@ -1372,8 +1383,9 @@ void SpellType::cast_double_agent(int o, int who, int ox, int whom)
             Coord y = (*object)->y_internal;
             x.value ^= kCoordinateMask;
             y.value ^= kCoordinateMask;
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
             message_win.add_message(msg, x, y, 1, WHITE, -1,
-                reinterpret_cast<int>(object), 0, 0, reinterpret_cast<int>(object));
+                (int)(intptr_t)object, 0, 0, (int)(intptr_t)object);
         }
 
         if (who == console.who)
@@ -1389,8 +1401,9 @@ void SpellType::cast_double_agent(int o, int who, int ox, int whom)
             Coord y = (*object)->y_internal;
             x.value ^= kCoordinateMask;
             y.value ^= kCoordinateMask;
+            // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
             message_win.add_message(msg, x, y, 1, WHITE, 1,
-                reinterpret_cast<int>(object), 0, 0, reinterpret_cast<int>(object));
+                (int)(intptr_t)object, 0, 0, (int)(intptr_t)object);
             SelectGroup *group = &::select_groups.select_list.list[console.play];
             if (group->member(o, who, 1) != 0)
             {
@@ -1494,12 +1507,13 @@ void SpellType::cast_pilfer(int o, int who, int ox, int whom)
                 x.value ^= kCoordinateMask;
                 y.value ^= kCoordinateMask;
 
+                // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
                 message_win.add_message(
                     msg, x, y, 1,
                     team_colors.list[leaders.list[who].team_color].get_neon(),
-                    1, reinterpret_cast<int>(&objects.lists[whom].list[ox]),
+                    1, (int)(intptr_t)&objects.lists[whom].list[ox],
                     0, bubble,
-                    reinterpret_cast<int>(&objects.lists[whom].list[ox]));
+                    (int)(intptr_t)&objects.lists[whom].list[ox]);
 
                 ::sound_global.play(S_SPY_COMPLETE);
             }
@@ -1521,11 +1535,12 @@ void SpellType::cast_pilfer(int o, int who, int ox, int whom)
                 x.value ^= kCoordinateMask;
                 y.value ^= kCoordinateMask;
 
+                // add_message ignores arguments 7 and 10; legacy address truncation is harmless.
                 message_win.add_message(
                     msg, x, y, 1, WHITE, 1,
-                    reinterpret_cast<int>(objects.lists[whom].list),
+                    (int)(intptr_t)objects.lists[whom].list,
                     0, bubble,
-                    reinterpret_cast<int>(objects.lists[whom].list));
+                    (int)(intptr_t)objects.lists[whom].list);
 
                 ::sound_global.play(S_PILFER);
             }
@@ -1787,8 +1802,13 @@ int SpellType::init(const XMLElement &element, TypeIndex index, int)
         if (text.curr_len == 0)
             value = 0;
         else {
+#if defined(_WIN64)
+            // Use the packet array's own type on x64.
+            value = iface_render_manager.packets.find(text, 0);
+#else
             // ICF-shared find uses the same layout and symbol as NamedArray<int>.
             value = reinterpret_cast<const NamedArray<int> *>(&iface_render_manager.packets)->find(text, 0);
+#endif
             if (value < 0)
                 value = 0;
         }

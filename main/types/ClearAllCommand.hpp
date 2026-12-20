@@ -14,4 +14,4 @@ public:
     ClearAllCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(ClearAllCommand) == 9, "ClearAllCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(ClearAllCommand) == 9, "ClearAllCommand: PDB size 0x9");

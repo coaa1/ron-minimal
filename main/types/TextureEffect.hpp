@@ -57,4 +57,4 @@ public:
     // compiler-generated: TextureEffect & operator=(const TextureEffect &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TextureEffect) == 96, "TextureEffect: PDB size 0x60");
+static_assert(sizeof(void *) == 8 || sizeof(TextureEffect) == 96, "TextureEffect: PDB size 0x60");

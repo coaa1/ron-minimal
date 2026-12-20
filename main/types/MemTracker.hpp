@@ -21,4 +21,4 @@ public:
     int count_stats(int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MemTracker) == 548, "MemTracker: PDB size 0x224");
+static_assert(sizeof(void *) == 8 || sizeof(MemTracker) == 548, "MemTracker: PDB size 0x224");

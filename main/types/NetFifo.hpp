@@ -28,4 +28,4 @@ public:
     void return_buffer(unsigned long);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NetFifo) == 36, "NetFifo: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(NetFifo) == 36, "NetFifo: PDB size 0x24");

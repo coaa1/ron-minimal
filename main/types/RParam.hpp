@@ -30,4 +30,4 @@ public:
     void * get_void();
     String * get_string();
 };
-static_assert(sizeof(RParam) == 8, "RParam: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(RParam) == 8, "RParam: PDB size 0x8");

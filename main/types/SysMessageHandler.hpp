@@ -26,7 +26,7 @@ public:
     virtual void OnExtraButtonDown(int, int, int);
     virtual void OnExtraButtonUp(int, int, int);
     virtual void OnActivate(unsigned long, int);
-    virtual void OnJackalTimer(unsigned long);
+    virtual void OnJackalTimer(ULONG_PTR);  // a Time * from WPARAM (unsigned long on x86)
     virtual void OnNetMessage();
     virtual void OnMouseWheel(int, int, int);
     virtual void OnSysCommand(unsigned int, int, int);
@@ -37,4 +37,4 @@ public:
     // compiler-generated: SysMessageHandler & operator=(SysMessageHandler &&)
     // compiler-generated: SysMessageHandler & operator=(const SysMessageHandler &)
 };
-static_assert(sizeof(SysMessageHandler) == 4, "SysMessageHandler: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(SysMessageHandler) == 4, "SysMessageHandler: PDB size 0x4");

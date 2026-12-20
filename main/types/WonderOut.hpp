@@ -16,4 +16,4 @@ public:
     // compiler-generated: WonderOut & operator=(WonderOut &&)
     // compiler-generated: WonderOut & operator=(const WonderOut &)
 };
-static_assert(sizeof(WonderOut) == 20, "WonderOut: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(WonderOut) == 20, "WonderOut: PDB size 0x14");

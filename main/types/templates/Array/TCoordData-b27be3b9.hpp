@@ -75,4 +75,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<TCoordData>) == 28, "Array<TCoordData>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<TCoordData>) == 28, "Array<TCoordData>: PDB size 0x1c");

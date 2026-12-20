@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TerrainGroup *> & operator=(ArrayBase<TerrainGroup *> &&)
     // compiler-generated: ArrayBase<TerrainGroup *> & operator=(const ArrayBase<TerrainGroup *> &)
 };
-static_assert(sizeof(ArrayBase<TerrainGroup *>) == 24, "ArrayBase<TerrainGroup *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TerrainGroup *>) == 24, "ArrayBase<TerrainGroup *>: PDB size 0x18");

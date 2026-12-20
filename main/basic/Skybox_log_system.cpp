@@ -169,6 +169,18 @@ void TLogSystem::LogInternal(SkyLog::HGLOBAL, const wchar_t*, unsigned int,
 
 #include "../globals/basic/Skybox_error_system.hpp"
 
+#if defined(_WIN64)
+// The recovered initializer below assumes a four-byte pointer and 56-byte entries.
+// Initialize the array through its own members so the x64 layout is respected.
+template<>
+inline TArray<TLogSystem::OpenLogInfo,136532>::TArray()
+    : m_pData(static_cast<TLogSystem::OpenLogInfo *>(
+          malloc(64 * sizeof(TLogSystem::OpenLogInfo)))),
+      m_Allocated(64), m_Count(0), m_GrowBy(64)
+{
+}
+#endif
+
 template<class T, int N>
 inline TArray<T, N>::~TArray()
 {
@@ -228,6 +240,9 @@ TLogSystem::~TLogSystem()
 #include "../globals/basic/Skybox_strformat.hpp"
 
 TLogSystem::TLogSystem()
+#if defined(_WIN64)
+    : m_OpenLogs(), m_NextLogHandleNo(0)
+#else
     : m_OpenLogs((
           reinterpret_cast<OpenLogInfo **>(&gLogSystem.m_OpenLogs)[0] = 0,
           reinterpret_cast<unsigned int *>(&gLogSystem.m_OpenLogs)[1] = 64,
@@ -252,7 +267,19 @@ TLogSystem::TLogSystem()
               : (void)0,
           __assume(this == &gLogSystem),
           m_OpenLogs))
+#endif
 {
+#if defined(_WIN64)
+    if (!reinterpret_cast<TFileSystem *>(&::gFileSystem)->AssignStoragePoint(
+            StoragePoint::LOG_FILES, L"LOG", L"Logs\\",
+            StoragePoint::GAME_ROOT, StoragePoint::DefaultGamePoint)
+        && static_cast<unsigned int>(gErrorSystem.m_HaltThreshold)
+            < static_cast<unsigned int>(SkyError::Critical))
+        gSystem.MessageBoxW(
+            SysMsgBox::MsgType(0), L"Error",
+            L"Unable to create Log file storage point");
+    __assume(this == &gLogSystem);
+#endif
     OSTimeDate_t timeDate;
     gSystem.GetTimeDate(timeDate);
 

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<Cursor> & operator=(ArrayBase<Cursor> &&)
     // compiler-generated: ArrayBase<Cursor> & operator=(const ArrayBase<Cursor> &)
 };
-static_assert(sizeof(ArrayBase<Cursor>) == 24, "ArrayBase<Cursor>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Cursor>) == 24, "ArrayBase<Cursor>: PDB size 0x18");

@@ -30,4 +30,4 @@ public:
     // compiler-generated: Herds & operator=(const Herds &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Herds) == 36, "Herds: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(Herds) == 36, "Herds: PDB size 0x24");

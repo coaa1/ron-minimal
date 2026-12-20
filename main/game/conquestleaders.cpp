@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 82 (game 74, template-instantiation 8)
+#include "../basic/arraygrow.hpp"
 #include "conquestleaders.hpp"
 #include "../types/ConquestIntroWin.hpp"
 #include "../types/SoundGlobalCat.hpp"
@@ -35,6 +36,7 @@
 #include <new>
 #include <cstdlib>
 #include <cstring>
+#include <cstdint>
 #include <intrin.h>
 #include "../types/StringGuts.hpp"
 #include "../types/VarScope.hpp"
@@ -47,7 +49,6 @@
 #include "../types/SSSound.hpp"
 #include "../types/templates/LinkList.hpp"
 #include "../types/templates/ObjectArray/SimpleArray_int-782c6e89.hpp"
-#include "../types/templates/ObjectArray/SimpleArray_int-782c6e89.bodies.hpp"  // elem_bodies.py
 
 // container accessors for class elements the generated headers declare but cannot define (2 Nov 2026)
 inline Tribe &ObjectArray<Tribe>::operator[](int i) const { return list[i]; }
@@ -75,7 +76,7 @@ inline int ObjectArray<ConquestBonusCard>::increase_to_size(int n) {
     if (size < n) {
         int amount = n - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment)) amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             ObjectArray::increase_size(amount);
         }
     }
@@ -85,7 +86,7 @@ inline int ObjectArray<ConquestLeader>::increase_to_size(int n) {
     if (size < n) {
         int amount = n - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment)) amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             ObjectArray::increase_size(amount);
         }
     }
@@ -1270,10 +1271,10 @@ void ConquestLeader::init(int leader_tribe, int capital_node, XMLElement *tribe_
             skill = 100;
     }
     inherent_skill = skill;
-    // Preserve the recovered defaults, including the pointer-valued arguments.
+    // XMLNode::get_element_num ignores its second argument; no pointer is retained.
     no_eliminating = (unsigned char)tribe_element->get_element_num(int_str_array->list[ISTR_NO_ELIMINATING], legacy_default, 0);
-    no_propose_ally = (unsigned char)tribe_element->get_element_num(int_str_array->list[ISTR_NO_PROPOSE_ALLY], (int)tribe_element, 0);
-    base_armies = tribe_element->get_element_num(int_str_array->list[ISTR_BASE_ARMIES], (int)tribe_element, 1);
+    no_propose_ally = (unsigned char)tribe_element->get_element_num(int_str_array->list[ISTR_NO_PROPOSE_ALLY], (int)(intptr_t)tribe_element, 0);
+    base_armies = tribe_element->get_element_num(int_str_array->list[ISTR_BASE_ARMIES], (int)(intptr_t)tribe_element, 1);
     XMLElement cards_element = tribe_element->get_element(int_str_array->list[ISTR_BONUS_CARDS], 0, 0);
     ObjectArray<XMLElement> card_elements;
     String requested_card_name;
@@ -1748,10 +1749,12 @@ void ConquestLeader::play_strategic_cards()
 
 
 #include "../globals/game/playerprofile.hpp"
+#include "../types/templates/ObjectArray/SimpleArray_int-782c6e89.bodies.hpp"  // elem_bodies.py
 
 int ConquestLeader::do_diplomacy()
 {
-    conquest_game.find_available_links(tribe, (int)this);
+    // find_available_links ignores its second argument; truncation is harmless.
+    conquest_game.find_available_links(tribe, (int)(intptr_t)this);
     ScriptConquestDiploOffer *offer = ScriptConquestDiploOffer::init();
     static_cast<ScriptString *>(offer->values.list[0])->value = ::tribes.list.list[tribe].eng_name;
     if (ConquestDiploOffer::make_ai_offer(offer)) {
@@ -1790,7 +1793,8 @@ int ConquestLeader::do_diplomacy()
         allies.current_node = 0;
         allies.length = 0;
         int num_allies = 0;
-        conquest_game.find_available_links(tribe, (int)&links);
+        // find_available_links ignores its second argument; this is not pointer storage.
+        conquest_game.find_available_links(tribe, (int)(intptr_t)&links);
         LinkListBase<int, short, LLNode<int, short> > &leaders =
             *static_cast<LinkListBase<int, short, LLNode<int, short> > *>(_alloca(sizeof(LinkListBase<int, short, LLNode<int, short> >)));
         leaders.head_node = 0;
@@ -2044,6 +2048,10 @@ int ConquestLeader::plan_strategy()
     SimpleArray<int> enemies;
     SimpleArray<int> peaceful;
     // Raw list storage preserves the explicit clear-only lifetime of the recovered body.
+#if defined(_WIN64)
+    // The raw buffer contains pointers and needs the list's native alignment.
+    alignas(LinkListBase<int,short,LLNode<int,short> >)
+#endif
     int attitudes_storage[sizeof(LinkListBase<int,short,LLNode<int,short> >) / sizeof(int)];
     LinkListBase<int,short,LLNode<int,short> > &attitudes =
         *reinterpret_cast<LinkListBase<int,short,LLNode<int,short> > *>(attitudes_storage);
@@ -2318,6 +2326,9 @@ int ConquestLeader::plan_strategy()
 
     if (enemies.length != 0) {
         int difficulty = conquest_game.difficulty;
+#if defined(_WIN64)
+        alignas(LinkListBase<int,short,LLNode<int,short> >)
+#endif
         int choices_storage[sizeof(LinkListBase<int,short,LLNode<int,short> >) / sizeof(int)];
         LinkListBase<int,short,LLNode<int,short> > &choices =
             *reinterpret_cast<LinkListBase<int,short,LLNode<int,short> > *>(choices_storage);
@@ -2813,9 +2824,14 @@ int ConquestLeader::propose_peace(int who)
     script = conquest_game.conquest_stances.list.list[old_stance == 0 ? 1 : 2].key;
 
     bool use_script_cost = false;
-    // Preserve the recovered receiver/unused-receiver calls; changing them needs separate validation.
+    // run_diplo_response_script does not use its receiver.
     if (tribe == conquest_game.player_tribe) {
+#if defined(_WIN64)
+        // tribe is a numeric ID, not an address; use the actual leader on x64.
+        if (!run_diplo_response_script(script, tribe, who, response, cost)) {
+#else
         if (!reinterpret_cast<ConquestLeader *>(tribe)->run_diplo_response_script(script, tribe, who, response, cost)) {
+#endif
             response.parse(conquest_game.ctw_tribes.list.list[who].name);
             popup.Popup::init(0);
             static_cast<ConquestWin *>(0)->set_popups_ok();
@@ -3044,7 +3060,8 @@ int ConquestLeader::can_buy_nuke(int n)
 
 int ConquestLeader::buy_nuke(int node)
 {
-    int cost = get_nuke_cost(int(this));
+    // get_nuke_cost ignores its node argument; truncation loses no pointer data.
+    int cost = get_nuke_cost((int)(intptr_t)this);
     ConquestGame &game = conquest_game;
 
     if (cost <= tribute && game.conquest_nodes.list[node].nukes < 3) {

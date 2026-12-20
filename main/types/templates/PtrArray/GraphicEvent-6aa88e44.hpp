@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<GraphicEvent> & operator=(const PtrArray<GraphicEvent> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<GraphicEvent>) == 28, "PtrArray<GraphicEvent>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<GraphicEvent>) == 28, "PtrArray<GraphicEvent>: PDB size 0x1c");

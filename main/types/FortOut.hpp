@@ -16,4 +16,4 @@ public:
     // compiler-generated: FortOut & operator=(FortOut &&)
     // compiler-generated: FortOut & operator=(const FortOut &)
 };
-static_assert(sizeof(FortOut) == 12, "FortOut: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(FortOut) == 12, "FortOut: PDB size 0xc");

@@ -744,8 +744,13 @@ void CreditsScreen::draw(int cur_time)
                 position = media_list.list[i]->pos_override;
             int x = credits_win.positions.list[position].left - (media_list.list[i]->pic.get_width() >> 1);
             int y = credits_win.positions.list[position].top - (media_list.list[i]->pic.get_height() >> 1);
+#if defined(_WIN64)
+            // Sprite::draw ignores its palette argument; y is a coordinate, not a pointer.
+            media_list.list[i]->pic.draw(&credits_win, x, y, nullptr);
+#else
             // Preserve the recovered y-as-palette argument.
             media_list.list[i]->pic.draw(&credits_win, x, y, (Palette *)y);
+#endif
             CreditsPic *pic = media_list.list[i];
             int text = pic->cur_pop_up;
             if (text != -1 && (char)alpha == -1) {
@@ -849,8 +854,13 @@ void CreditsScreen::close()
 void CreditsScreen::init(XMLElement &element)
 {
     // Manual temporary-array lifetime: backing entries are explicitly deleted below.
+#if defined(_WIN64)
+    alignas(ObjectArray<XMLElement>) unsigned char people_storage[sizeof(ObjectArray<XMLElement>)];
+    alignas(ObjectArray<XMLElement>) unsigned char media_storage[sizeof(ObjectArray<XMLElement>)];
+#else
     int people_storage[sizeof(ObjectArray<XMLElement>) / sizeof(int)];
     int media_storage[sizeof(ObjectArray<XMLElement>) / sizeof(int)];
+#endif
     ObjectArray<XMLElement> &people = *new (people_storage) ObjectArray<XMLElement>;
     ObjectArray<XMLElement> &media = *new (media_storage) ObjectArray<XMLElement>;
 
@@ -885,7 +895,12 @@ void CreditsScreen::init(XMLElement &element)
     if (0 < count) {
         XMLElement *item = media.list;
         do {
-            CreditsPic *pic = new (malloc(sizeof(CreditsPic) + sizeof(int))) CreditsPic[1];
+#if defined(_WIN64)
+            // Let new[] reserve the native array cookie consumed by delete[].
+            CreditsPic *pic = new CreditsPic[1];
+#else
+            CreditsPic *pic = new (malloc(sizeof(CreditsPic) + sizeof(size_t))) CreditsPic[1];
+#endif
             pic->init(*item);
             if (media_list.size <= media_list.length)
                 media_list.increase_size(media_list.increment);

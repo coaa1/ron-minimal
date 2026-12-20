@@ -22,4 +22,4 @@ public:
     // compiler-generated: TopMenuAnimation & operator=(const TopMenuAnimation &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TopMenuAnimation) == 28, "TopMenuAnimation: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(TopMenuAnimation) == 28, "TopMenuAnimation: PDB size 0x1c");

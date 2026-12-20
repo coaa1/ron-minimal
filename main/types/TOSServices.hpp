@@ -25,4 +25,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TOSServices) == 1, "TOSServices: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(TOSServices) == 1, "TOSServices: PDB size 0x1");

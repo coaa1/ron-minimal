@@ -85,8 +85,8 @@ static __forceinline void append_script_string(ScriptConquestDiploOffer *offer,
     entry->scope = VM_VAR;
     if (array.values.size <= array.values.length)
         // Original uses the ICF-shared int-array allocator, not a virtual call.
-        reinterpret_cast<ArrayBaseSimpleCopy<int> &>(array.values).
-            ArrayBaseSimpleCopy<int>::increase_size(array.values.increment);
+        reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(array.values).
+            ArrayBaseSimpleCopy<intptr_t>::increase_size(array.values.increment);
     array.values.list[array.values.length] = entry;
     ++array.values.length;
 }
@@ -286,7 +286,7 @@ void __cdecl ConquestDiploOffer::swap_tribes(ScriptConquestDiploOffer *offer)
         entry->value = value;
         entry->scope = static_cast<VarScope>(3);
         if (array->values.size <= array->values.length)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> &>(array->values).ArrayBaseSimpleCopy<int>::increase_size(array->values.increment);
+            reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(array->values).ArrayBaseSimpleCopy<intptr_t>::increase_size(array->values.increment);
         array->values.list[array->values.length] = entry;
         ++array->values.length;
     }
@@ -301,7 +301,7 @@ void __cdecl ConquestDiploOffer::swap_tribes(ScriptConquestDiploOffer *offer)
         entry->value = value;
         entry->scope = static_cast<VarScope>(3);
         if (array->values.size <= array->values.length)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> &>(array->values).ArrayBaseSimpleCopy<int>::increase_size(array->values.increment);
+            reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(array->values).ArrayBaseSimpleCopy<intptr_t>::increase_size(array->values.increment);
         array->values.list[array->values.length] = entry;
         ++array->values.length;
     }
@@ -328,7 +328,7 @@ void __cdecl ConquestDiploOffer::swap_tribes(ScriptConquestDiploOffer *offer)
         entry->value = value;
         entry->scope = static_cast<VarScope>(3);
         if (array->values.size <= array->values.length)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> &>(array->values).ArrayBaseSimpleCopy<int>::increase_size(array->values.increment);
+            reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(array->values).ArrayBaseSimpleCopy<intptr_t>::increase_size(array->values.increment);
         array->values.list[array->values.length] = entry;
         ++array->values.length;
     }
@@ -343,7 +343,7 @@ void __cdecl ConquestDiploOffer::swap_tribes(ScriptConquestDiploOffer *offer)
         entry->value = value;
         entry->scope = static_cast<VarScope>(3);
         if (array->values.size <= array->values.length)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> &>(array->values).ArrayBaseSimpleCopy<int>::increase_size(array->values.increment);
+            reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(array->values).ArrayBaseSimpleCopy<intptr_t>::increase_size(array->values.increment);
         array->values.list[array->values.length] = entry;
         ++array->values.length;
     }

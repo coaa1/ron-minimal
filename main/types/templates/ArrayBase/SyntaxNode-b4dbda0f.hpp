@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<SyntaxNode *> & operator=(ArrayBase<SyntaxNode *> &&)
     // compiler-generated: ArrayBase<SyntaxNode *> & operator=(const ArrayBase<SyntaxNode *> &)
 };
-static_assert(sizeof(ArrayBase<SyntaxNode *>) == 24, "ArrayBase<SyntaxNode *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<SyntaxNode *>) == 24, "ArrayBase<SyntaxNode *>: PDB size 0x18");

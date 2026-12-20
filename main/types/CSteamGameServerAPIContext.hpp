@@ -39,4 +39,4 @@ public:
     ISteamUGC * SteamUGC() const;
     ISteamApps * SteamApps() const;
 };
-static_assert(sizeof(CSteamGameServerAPIContext) == 36, "CSteamGameServerAPIContext: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(CSteamGameServerAPIContext) == 36, "CSteamGameServerAPIContext: PDB size 0x24");

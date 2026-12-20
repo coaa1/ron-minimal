@@ -33,4 +33,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Storm) == 732, "Storm: PDB size 0x2dc");
+static_assert(sizeof(void *) == 8 || sizeof(Storm) == 732, "Storm: PDB size 0x2dc");

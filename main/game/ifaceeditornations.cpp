@@ -516,7 +516,7 @@ int IFaceEditorNations::on_check_clicked(const String &id_string)
 void IFaceEditorNations::on_button_clicked(Button *button)
 {
     MiscAccess::options.exec_index(static_cast<IFaceButton *>(button)->option,
-                                   (int)this); // exec_index stores the 32-bit caller context as an int.
+                                   (int)(intptr_t)this); // Safe truncation: exec_index never uses its second argument.
 }
 
 // FUNCTION: riseofnations 0x00989bb0 3

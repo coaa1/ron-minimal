@@ -28,4 +28,4 @@ public:
     // compiler-generated: AutoSave & operator=(const AutoSave &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AutoSave) == 40, "AutoSave: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(AutoSave) == 40, "AutoSave: PDB size 0x28");

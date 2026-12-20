@@ -104,4 +104,4 @@ public:
     // compiler-generated: RenderHelper & operator=(const RenderHelper &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RenderHelper) == 316, "RenderHelper: PDB size 0x13c");
+static_assert(sizeof(void *) == 8 || sizeof(RenderHelper) == 316, "RenderHelper: PDB size 0x13c");

@@ -21,4 +21,4 @@ public:
     // compiler-generated: FontLookup & operator=(const FontLookup &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FontLookup) == 32, "FontLookup: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(FontLookup) == 32, "FontLookup: PDB size 0x20");

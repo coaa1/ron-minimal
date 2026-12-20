@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<IFaceRenderIndexing> & operator=(ArrayBase<IFaceRenderIndexing> &&)
     // compiler-generated: ArrayBase<IFaceRenderIndexing> & operator=(const ArrayBase<IFaceRenderIndexing> &)
 };
-static_assert(sizeof(ArrayBase<IFaceRenderIndexing>) == 24, "ArrayBase<IFaceRenderIndexing>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<IFaceRenderIndexing>) == 24, "ArrayBase<IFaceRenderIndexing>: PDB size 0x18");

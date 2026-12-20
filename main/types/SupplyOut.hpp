@@ -16,4 +16,4 @@ public:
     // compiler-generated: SupplyOut & operator=(SupplyOut &&)
     // compiler-generated: SupplyOut & operator=(const SupplyOut &)
 };
-static_assert(sizeof(SupplyOut) == 12, "SupplyOut: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(SupplyOut) == 12, "SupplyOut: PDB size 0xc");

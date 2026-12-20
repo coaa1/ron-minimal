@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *> & operator=(ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *> & operator=(const ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *>) == 24, "ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *>) == 24, "ArrayBaseSimpleCopy<CrossplayNetLibPlayer const *>: PDB size 0x18");

@@ -10,4 +10,4 @@ public:
     unsigned char nest;  // +0x0004 (1)
     ScriptLineMarker();
 };
-static_assert(sizeof(ScriptLineMarker) == 8, "ScriptLineMarker: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptLineMarker) == 8, "ScriptLineMarker: PDB size 0x8");

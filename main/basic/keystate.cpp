@@ -28,8 +28,12 @@ short __cdecl ron::VkKeyScanW(String const &str)
         else
             ch = str.data->str[str.offset];
     }
+#if defined(_WIN64)
+    return ::VkKeyScanW(static_cast<wchar_t>(tolower(static_cast<unsigned short>(ch))));
+#else
     return reinterpret_cast<short (__stdcall *)(int)>(user32_VkKeyScanW_Thunk)(
         tolower(static_cast<unsigned short>(ch)));
+#endif
 }
 
 // FUNCTION: riseofnations 0x00a427e0 7

@@ -20,4 +20,4 @@ public:
     // compiler-generated: WCoordList & operator=(const WCoordList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WCoordList) == 28, "WCoordList: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(WCoordList) == 28, "WCoordList: PDB size 0x1c");

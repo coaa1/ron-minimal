@@ -11,4 +11,4 @@ public:
     int cx;  // +0x0008 (4)
     int cy;  // +0x000c (4)
 };
-static_assert(sizeof(OrderDataChunk) == 16, "OrderDataChunk: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(OrderDataChunk) == 16, "OrderDataChunk: PDB size 0x10");

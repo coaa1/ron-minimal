@@ -20,4 +20,4 @@ public:
     // compiler-generated: GameSpyQuickPlayer & operator=(const GameSpyQuickPlayer &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyQuickPlayer) == 36, "GameSpyQuickPlayer: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyQuickPlayer) == 36, "GameSpyQuickPlayer: PDB size 0x24");

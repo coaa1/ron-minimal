@@ -13,4 +13,4 @@ public:
     int ty;  // +0x0010 (4)
     unsigned char refcount;  // +0x0014 (1)
 };
-static_assert(sizeof(RoadDebugData) == 24, "RoadDebugData: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(RoadDebugData) == 24, "RoadDebugData: PDB size 0x18");

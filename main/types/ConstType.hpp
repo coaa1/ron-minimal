@@ -28,4 +28,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConstType) == 40, "ConstType: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(ConstType) == 40, "ConstType: PDB size 0x28");

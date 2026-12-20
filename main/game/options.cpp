@@ -132,7 +132,7 @@
 #include "../types/StanceCommand.hpp"
 #include "../types/NetMsg_Ping.hpp"
 #include "../types/Rivers.hpp"
-
+#include <stdint.h>
 // container accessors for class elements the generated headers declare but cannot define (2 Nov 2026)
 inline String &ObjectArray<String>::operator[](int i) const { return list[i]; }
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
@@ -4905,7 +4905,7 @@ void Options::do_declare_war(int who)
     int amount;
     if (!leader->afford_dow(who, peace, &amount)) {
         leadersc.list[console.who].warn_resources(
-            0x29c + who + (peace != 0) * 8, -1, -1, reinterpret_cast<int>(leader));
+            0x29c + who + (peace != 0) * 8, -1, -1, (int)(intptr_t)leader); // good is unused; truncation is harmless.
     } else if (peace == 0 && !gamec.war_allowed()) {
         gamec.say_no_war(msg);
         message_win.add_feedback(msg, -1, RED);
@@ -5988,7 +5988,7 @@ void Options::describe(OptionIndex option, int object, int, int x, int y)
     opt.option = option;
     opt.object = object;
     opt.disable = 0;
-    MiscAccess::options.describe(&opt, (int)this, x, y);
+    MiscAccess::options.describe(&opt, (int)(intptr_t)this, x, y); // disp_cost is unused; truncation is harmless.
 }
 
 // FUNCTION: riseofnations 0x00724460 30684

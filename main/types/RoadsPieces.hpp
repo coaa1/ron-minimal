@@ -40,4 +40,4 @@ public:
     // compiler-generated: RoadsPieces & operator=(const RoadsPieces &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RoadsPieces) == 160, "RoadsPieces: PDB size 0xa0");
+static_assert(sizeof(void *) == 8 || sizeof(RoadsPieces) == 160, "RoadsPieces: PDB size 0xa0");

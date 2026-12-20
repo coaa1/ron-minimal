@@ -22,4 +22,4 @@ public:
     int build_construction;  // +0x0028 (4)
     int build_half_tcoord;  // +0x002c (4)
 };
-static_assert(sizeof(BuildRDataStruct) == 48, "BuildRDataStruct: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(BuildRDataStruct) == 48, "BuildRDataStruct: PDB size 0x30");

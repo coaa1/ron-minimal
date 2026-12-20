@@ -25,4 +25,4 @@ public:
     // compiler-generated: SyncLogLineEntry & operator=(const SyncLogLineEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncLogLineEntry) == 36, "SyncLogLineEntry: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(SyncLogLineEntry) == 36, "SyncLogLineEntry: PDB size 0x24");

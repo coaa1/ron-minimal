@@ -67,4 +67,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TArray<RemoteStorageGetPublishedFileDetailsResult_t,0>) == 16, "TArray<RemoteStorageGetPublishedFileDetailsResult_t,0>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(TArray<RemoteStorageGetPublishedFileDetailsResult_t,0>) == 16, "TArray<RemoteStorageGetPublishedFileDetailsResult_t,0>: PDB size 0x10");

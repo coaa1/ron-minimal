@@ -4,8 +4,10 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 12 (game 9, template-instantiation 3)
+#include "../basic/arraygrow.hpp"
 #include "supplies.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "gameaccess.hpp"
 #include "../basic/str.hpp"
 #include "../basic/stringtable.hpp"
@@ -42,7 +44,12 @@ enum {
 // Supply pointers own one-element arrays, including the MSVC array cookie.
 static __forceinline Supply *allocate_supply()
 {
-    void *memory = malloc(sizeof(Supply) + sizeof(unsigned int));
+#if defined(_WIN64)
+    // MSVC's array cookie holds a size_t count before the first Supply.
+    void *memory = malloc(sizeof(Supply) + sizeof(size_t));
+#else
+    void *memory = malloc(sizeof(Supply) + sizeof(size_t));
+#endif
     return memory ? new (memory) Supply[1] : 0;
 }
 
@@ -124,10 +131,11 @@ void Supplies::log_data(Log *log) const
     log->begin(int_str_array->list[kSuppliesLogString]);
     PtrArray<Supply> *player_supplies = ::supplies.lists;
     // The original pushes an unused register as the detail argument.
-    int detail = (int)log;
+    // PtrArray<Supply>::log_data ignores detail; no pointer is recovered from it.
+    int detail = (int)(intptr_t)log;
     for (int player = 0; player < kSupplyPlayers; ++player) {
         player_supplies->log_data(log, detail);
-        detail = (int)player_supplies;
+        detail = (int)(intptr_t)player_supplies;
         ++player_supplies;
     }
     log->end(EMPTY_STRING);
@@ -229,7 +237,8 @@ void Supplies::walk_data(DataWalk *walk)
 {
     // The original reuses the high byte of its walk argument for every marker.
     // Keep its initial value and persistence when a callback leaves it untouched.
-    unsigned char present = (unsigned int)walk >> 24;
+    // Only bits 24..31 seed this byte marker; it never holds a usable pointer.
+    unsigned char present = (unsigned char)((uintptr_t)walk >> 24);
     walk->walk_test(int_str_array->list[kSuppliesWalkTestString]);
     // Like the original, all access is to the global supplies, not this.
     for (int player = 0; player < kSupplyPlayers; ++player) {
@@ -263,7 +272,8 @@ void Supplies::walk_data(DataWalk *walk)
                 source_file.offset = 0;
                 source_file.curr_len = 0x28;
                 String message("Array::walk_data_ptr: write len exceeds size");
-                int report_result = error.report((int)&message, message, 0, source_file,
+                // Error::report ignores its first argument; narrowing is harmless.
+                int report_result = error.report((int)(intptr_t)&message, message, 0, source_file,
                     &ignore_always, 1);
                 message.close();
                 source_file.close();
@@ -290,7 +300,12 @@ void Supplies::walk_data(DataWalk *walk)
                 if ((int)capacity > 0) {
                     array.size = capacity;
                     unsigned long long bytes = (unsigned long long)capacity * sizeof(Supply *);
+#if defined(_WIN64)
+                    // This is an in-memory pointer allocation, not a serialized size.
+                    size_t allocation_size = (size_t)bytes;
+#else
                     unsigned int allocation_size = (bytes >> 32) ? 0xffffffffU : (unsigned int)bytes;
+#endif
                     array.list = (Supply **)malloc(allocation_size);
                 }
             }
@@ -300,9 +315,7 @@ void Supplies::walk_data(DataWalk *walk)
                 if (old_size < count) {
                     int grow_by = count - old_size;
                     if (grow_by > 0) {
-                        int minimum_growth = array.increment < 0 ? old_size : array.increment;
-                        if (grow_by <= minimum_growth)
-                            grow_by = minimum_growth;
+                        grow_by = grow_amount(array, grow_by);
                         array.increase_size(grow_by);
                     }
                 }
@@ -319,7 +332,7 @@ void Supplies::walk_data(DataWalk *walk)
             for (int index = 0; index < count; ++index) {
                 walk->walk_function(&present, &present + 1);
                 // The format uses a byte as a temporary non-null pointer marker.
-                array.list[index] = (Supply *)(unsigned int)present;
+                array.list[index] = (Supply *)(uintptr_t)present;
             }
         }
         if (walk->input) {

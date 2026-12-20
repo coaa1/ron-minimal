@@ -163,7 +163,7 @@ LLNode<String,short> *Recycler<LLNode<String,short> >::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(LLNode<String,short>) + sizeof(unsigned int))) LLNode<String,short>[1];
+        node = new (malloc(sizeof(LLNode<String,short>) + sizeof(size_t))) LLNode<String,short>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;

@@ -25,4 +25,4 @@ public:
     // compiler-generated: ArrayBase<wchar_t *> & operator=(ArrayBase<wchar_t *> &&)
     // compiler-generated: ArrayBase<wchar_t *> & operator=(const ArrayBase<wchar_t *> &)
 };
-static_assert(sizeof(ArrayBase<wchar_t *>) == 24, "ArrayBase<wchar_t *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<wchar_t *>) == 24, "ArrayBase<wchar_t *>: PDB size 0x18");

@@ -6,7 +6,7 @@
 // DEFINED: e:\agent\_work\2\s\main\bighuge\gsscalability.h:148
 struct ScalableFuncs {
 public:
-    void * (__cdecl *func_memcpy)(void *, const void *, unsigned int);  // +0x0000 (4)
+    void * (__cdecl *func_memcpy)(void *, const void *, size_t);  // +0x0000 (4)
     ScalableFuncs();
 };
-static_assert(sizeof(ScalableFuncs) == 4, "ScalableFuncs: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ScalableFuncs) == 4, "ScalableFuncs: PDB size 0x4");

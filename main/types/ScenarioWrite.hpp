@@ -43,4 +43,4 @@ public:
     // compiler-generated: ScenarioWrite & operator=(const ScenarioWrite &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScenarioWrite) == 44, "ScenarioWrite: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioWrite) == 44, "ScenarioWrite: PDB size 0x2c");

@@ -10,4 +10,4 @@ public:
     int num;  // +0x0004 (4)
     int diff;  // +0x0008 (4)
 };
-static_assert(sizeof(TypeSpec) == 12, "TypeSpec: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(TypeSpec) == 12, "TypeSpec: PDB size 0xc");

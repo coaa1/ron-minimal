@@ -7,6 +7,7 @@
 #include "Skybox_Filesystem.hpp"
 #include "../types/TFileSystem.hpp"
 #include <new>
+#include <stdint.h>
 #include "../types/SkyError/Level.hpp"
 #include "../types/TErrorHandler.hpp"
 #include "../types/TOSServices.hpp"
@@ -34,6 +35,63 @@
 wchar_t IOBuffer[8192];
 
 #include "../globals/basic/Skybox_engine_globals.hpp"
+
+#if defined(_WIN64)
+// Construct the native TArray metadata in the aligned buffers from TFileSystem.hpp.
+template <> TArray<TFileSystem::OpenFileInfo, 4096>::TArray()
+    : m_pData(nullptr), m_Allocated(0), m_Count(0), m_GrowBy(32) {}
+template <> TArray<TFileSystem::MappedFileInfo, 136532>::TArray()
+    : m_pData(nullptr), m_Allocated(0), m_Count(0), m_GrowBy(32) {}
+template <> TArray<TFileSystem::StoragePointInfo, 136532>::TArray()
+    : m_pData(nullptr), m_Allocated(0), m_Count(0), m_GrowBy(32) {}
+
+template <> TArray<TFileSystem::OpenFileInfo, 4096>::~TArray()
+{
+    if (m_pData && m_Allocated)
+        free(m_pData);
+    m_pData = nullptr;
+}
+
+template <> void TArray<TFileSystem::OpenFileInfo, 4096>::ResizeArray(unsigned int capacity)
+{
+    if (capacity == m_Allocated)
+        return;
+    if (capacity == 0) {
+        if (m_pData && m_Allocated)
+            free(m_pData);
+        m_pData = nullptr;
+        m_Count = 0;
+        m_Allocated = 0;
+        return;
+    }
+    TFileSystem::OpenFileInfo *data = static_cast<TFileSystem::OpenFileInfo *>(
+        malloc(static_cast<size_t>(capacity) * sizeof(TFileSystem::OpenFileInfo)));
+    if (m_pData) {
+        unsigned int count = m_Count < capacity ? m_Count : capacity;
+        if (count && data)
+            memcpy(data, m_pData, static_cast<size_t>(count) * sizeof(*data));
+        if (capacity < m_Count)
+            m_Count = capacity;
+        if (m_Allocated)
+            free(m_pData);
+    }
+    m_pData = data;
+    m_Allocated = capacity;
+}
+
+template <> TFileSystem::OpenFileInfo &TArray<TFileSystem::OpenFileInfo, 4096>::AppendNew()
+{
+    unsigned int allocated = m_Allocated;
+    if (m_Count + 1 > allocated && m_Count - allocated + 1 != 0) {
+        unsigned int grow = m_GrowBy ? m_GrowBy : 1;
+        unsigned int n = m_Count - allocated + grow;
+        ResizeArray(n - n % grow + allocated);
+    }
+    // Both fields are filled by OpenFileInternal before the new record is used.
+    ++m_Count;
+    return m_pData[m_Count - 1];
+}
+#endif
 
 static const wchar_t CRLF[2] = {L'\r', L'\n'};
 
@@ -1105,16 +1163,22 @@ TFile *TFileSystem::OpenFileInternal(const wchar_t *fileName, StoragePoint::Loca
 
     TFile *file = new TFile(
         fileSpec,
-        static_cast<FileHandle_t>(reinterpret_cast<unsigned int>(handle)),
+        static_cast<FileHandle_t>(reinterpret_cast<uintptr_t>(handle)),
         options,
         size.QuadPart);
 
+#if defined(_WIN64)
+    // The folded ComponentInfo implementation cannot represent pointer-sized handles.
+    TFileSystem::OpenFileInfo &info =
+        reinterpret_cast<TArray<OpenFileInfo, 4096> *>(gFileSystem.m_OpenFiles)->AppendNew();
+#else
     TFileSystem::OpenFileInfo &info =
         reinterpret_cast<TFileSystem::OpenFileInfo &>(
             reinterpret_cast<TArray<ComponentInfo, 4096> *>(
                 gFileSystem.m_OpenFiles)->AppendNew());
+#endif
 
-    info.m_Handle = static_cast<FileHandle_t>(reinterpret_cast<unsigned int>(handle));
+    info.m_Handle = static_cast<FileHandle_t>(reinterpret_cast<uintptr_t>(handle));
     info.m_File = file;
     return file;
 }
@@ -1464,9 +1528,9 @@ bool TFileSystem::ResolveFileSpecMacros(const wchar_t *fileSpec, SkyString &resu
 
             if (value->m_Length != 0) {
                 unsigned int oldLength = result.m_Length;
-                // Original passes the low word of the destination address as the fill character.
+                // Only the low word is used as a fill character; no pointer is retained.
                 result.SetLength(value->m_Length + oldLength,
-                    static_cast<wchar_t>(reinterpret_cast<unsigned int>(&result)));
+                    static_cast<wchar_t>(reinterpret_cast<uintptr_t>(&result)));
                 memcpy(result.m_Data + oldLength, value->m_Data, value->m_Length * sizeof(wchar_t));
             }
             position += macroLength + 1;
@@ -1474,7 +1538,7 @@ bool TFileSystem::ResolveFileSpecMacros(const wchar_t *fileSpec, SkyString &resu
         }
         if (character != L'\0') {
             result.SetLength(result.m_Length + 1,
-                static_cast<wchar_t>(reinterpret_cast<unsigned int>(&result)));
+                static_cast<wchar_t>(reinterpret_cast<uintptr_t>(&result)));
             result.m_Data[result.m_Length - 1] = character;
         }
         ++position;
@@ -1593,8 +1657,15 @@ bool TFileSystem::AssignStoragePoint(StoragePoint::Location location, const wcha
         return false;
     }
 
+#if defined(_WIN64)
+    TArray<StoragePointInfo, 136532> &storagePoints =
+        *reinterpret_cast<TArray<StoragePointInfo, 136532> *>(gFileSystem.m_StoragePoints);
+    TArray<StoragePointInfo, 136532> &data = storagePoints;
+    unsigned int count = storagePoints.Count();
+#else
     StoragePointInfo *&data = *reinterpret_cast<StoragePointInfo **>(gFileSystem.m_StoragePoints);
     unsigned int &count = reinterpret_cast<unsigned int *>(gFileSystem.m_StoragePoints)[2];
+#endif
     if (static_cast<unsigned int>(location) >= count ||
         static_cast<unsigned int>(parent) >= count ||
         location == parent ||
@@ -1754,7 +1825,8 @@ bool TFileSystem::CreateDirectoryInternal(const wchar_t *dirName)
 bool TFileSystem::DirectoryExistsInternal(const wchar_t *)
 {
     // Preserve the recovered constant-register specialization; it tests bit 4 of the receiver.
-    unsigned char b = (unsigned char)(unsigned int)this;
+    // Only bit 4 is observed; discarding the upper address bits is intentional.
+    unsigned char b = (unsigned char)(uintptr_t)this;
     return (b >> 4) & 1;
 }
 
@@ -2346,6 +2418,14 @@ TFileSystem::~TFileSystem()
 {
     __assume(this == &gFileSystem);
 
+#if defined(_WIN64)
+    typedef TArray<StoragePointInfo, 136532> StorageArray;
+    typedef TArray<MappedFileInfo, 136532> MappedArray;
+    typedef TArray<OpenFileInfo, 4096> OpenArray;
+    reinterpret_cast<StorageArray *>(gFileSystem.m_StoragePoints)->~StorageArray();
+    reinterpret_cast<MappedArray *>(gFileSystem.m_MappedFiles)->~MappedArray();
+    reinterpret_cast<OpenArray *>(gFileSystem.m_OpenFiles)->~OpenArray();
+#else
     StoragePointInfo*& storageData = *reinterpret_cast<StoragePointInfo**>(gFileSystem.m_StoragePoints);
     StoragePointInfo* storageMemory = storageData;
     StoragePointInfo* storagePoint = storageMemory;
@@ -2376,6 +2456,7 @@ TFileSystem::~TFileSystem()
     if (openData != 0 && reinterpret_cast<unsigned int*>(gFileSystem.m_OpenFiles)[1] != 0)
         free(openData);
     openData = 0;
+#endif
 }
 
 // FUNCTION: riseofnations 0x00a34030 656
@@ -2399,10 +2480,19 @@ TFileSystem::TFileSystem()
       m_LastOSError(0),
       m_NextMappedHandle(static_cast<MappedFile::HGLOBAL>(0)),
       m_LastFileClosedErrorFree(true),
+#if defined(_WIN64)
+      m_OpenFiles{}, m_MappedFiles{}, m_StoragePoints{}
+#else
       m_OpenFiles{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0},
       m_MappedFiles{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0},
       m_StoragePoints{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0}
+#endif
 {
+#if defined(_WIN64)
+    new (m_OpenFiles) TArray<OpenFileInfo, 4096>;
+    new (m_MappedFiles) TArray<MappedFileInfo, 136532>;
+    new (m_StoragePoints) TArray<StoragePointInfo, 136532>;
+#endif
     wchar_t path[260];
     memset(path, 0, sizeof(path));
     unsigned int length = ::GetCurrentDirectoryW(260, path);

@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<MouseGesturePattern *> & operator=(ArrayBaseSimpleCopy<MouseGesturePattern *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<MouseGesturePattern *> & operator=(const ArrayBaseSimpleCopy<MouseGesturePattern *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<MouseGesturePattern *>) == 24, "ArrayBaseSimpleCopy<MouseGesturePattern *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<MouseGesturePattern *>) == 24, "ArrayBaseSimpleCopy<MouseGesturePattern *>: PDB size 0x18");

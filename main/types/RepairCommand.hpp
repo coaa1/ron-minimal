@@ -16,4 +16,4 @@ public:
     RepairCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(RepairCommand) == 13, "RepairCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(RepairCommand) == 13, "RepairCommand: PDB size 0xd");

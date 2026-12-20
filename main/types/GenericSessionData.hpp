@@ -14,4 +14,4 @@ public:
     bool is_valid() const;
     unsigned char get_type() const;
 };
-static_assert(sizeof(GenericSessionData) == 2, "GenericSessionData: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(GenericSessionData) == 2, "GenericSessionData: PDB size 0x2");

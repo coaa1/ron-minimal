@@ -27,4 +27,4 @@ public:
 private:
     HighPrecision & operator=(const HighPrecision &);
 };
-static_assert(sizeof(HighPrecision) == 156, "HighPrecision: PDB size 0x9c");
+static_assert(sizeof(void *) == 8 || sizeof(HighPrecision) == 156, "HighPrecision: PDB size 0x9c");

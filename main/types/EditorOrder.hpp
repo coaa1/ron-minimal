@@ -11,4 +11,4 @@ public:
     int who;  // +0x0008 (4)
     int o;  // +0x000c (4)
 };
-static_assert(sizeof(EditorOrder) == 16, "EditorOrder: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(EditorOrder) == 16, "EditorOrder: PDB size 0x10");

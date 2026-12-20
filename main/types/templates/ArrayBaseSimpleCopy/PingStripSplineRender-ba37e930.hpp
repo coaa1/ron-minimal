@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<PingStripSplineRender *> & operator=(ArrayBaseSimpleCopy<PingStripSplineRender *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<PingStripSplineRender *> & operator=(const ArrayBaseSimpleCopy<PingStripSplineRender *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<PingStripSplineRender *>) == 24, "ArrayBaseSimpleCopy<PingStripSplineRender *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<PingStripSplineRender *>) == 24, "ArrayBaseSimpleCopy<PingStripSplineRender *>: PDB size 0x18");

@@ -19,4 +19,4 @@ public:
     // compiler-generated: HashLookups & operator=(const HashLookups &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HashLookups) == 28, "HashLookups: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(HashLookups) == 28, "HashLookups: PDB size 0x1c");

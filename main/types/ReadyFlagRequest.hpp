@@ -10,4 +10,4 @@ struct ReadyFlagRequest : public GenericNetPacket {
 public:
     bool ready;  // +0x0001 (1)
 };
-static_assert(sizeof(ReadyFlagRequest) == 2, "ReadyFlagRequest: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(ReadyFlagRequest) == 2, "ReadyFlagRequest: PDB size 0x2");

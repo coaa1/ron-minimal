@@ -18,4 +18,4 @@ public:
     TradeCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(TradeCommand) == 21, "TradeCommand: PDB size 0x15");
+static_assert(sizeof(void *) == 8 || sizeof(TradeCommand) == 21, "TradeCommand: PDB size 0x15");

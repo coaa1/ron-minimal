@@ -35,4 +35,4 @@ public:
     // compiler-generated: LLNode<ScenarioMessage,int> & operator=(LLNode<ScenarioMessage,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LLNode<ScenarioMessage,int>) == 48, "LLNode<ScenarioMessage,int>: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(LLNode<ScenarioMessage,int>) == 48, "LLNode<ScenarioMessage,int>: PDB size 0x30");

@@ -11,4 +11,4 @@ public:
     int size;  // +0x0008 (4)
     int elem_num;  // +0x000c (4)
 };
-static_assert(sizeof(DeferredCliff) == 16, "DeferredCliff: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(DeferredCliff) == 16, "DeferredCliff: PDB size 0x10");

@@ -23,4 +23,4 @@ public:
     // compiler-generated: ScriptParam & operator=(const ScriptParam &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptParam) == 72, "ScriptParam: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptParam) == 72, "ScriptParam: PDB size 0x48");

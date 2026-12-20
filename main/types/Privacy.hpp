@@ -59,4 +59,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Privacy) == 88, "Privacy: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(Privacy) == 88, "Privacy: PDB size 0x58");

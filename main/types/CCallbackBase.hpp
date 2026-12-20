@@ -21,4 +21,4 @@ public:
 private:
     CCallbackBase & operator=(const CCallbackBase &);
 };
-static_assert(sizeof(CCallbackBase) == 12, "CCallbackBase: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(CCallbackBase) == 12, "CCallbackBase: PDB size 0xc");

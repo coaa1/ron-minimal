@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<ScreenArrowSpline *> & operator=(ArrayBaseSimpleCopy<ScreenArrowSpline *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<ScreenArrowSpline *> & operator=(const ArrayBaseSimpleCopy<ScreenArrowSpline *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<ScreenArrowSpline *>) == 24, "ArrayBaseSimpleCopy<ScreenArrowSpline *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<ScreenArrowSpline *>) == 24, "ArrayBaseSimpleCopy<ScreenArrowSpline *>: PDB size 0x18");

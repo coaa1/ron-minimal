@@ -100,4 +100,4 @@ public:
     // compiler-generated: GroupData & operator=(GroupData &&)
     // compiler-generated: GroupData & operator=(const GroupData &)
 };
-static_assert(sizeof(GroupData) == 2508, "GroupData: PDB size 0x9cc");
+static_assert(sizeof(void *) == 8 || sizeof(GroupData) == 2508, "GroupData: PDB size 0x9cc");

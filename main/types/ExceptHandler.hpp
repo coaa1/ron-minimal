@@ -17,13 +17,13 @@ public:
     static void init_class();
     static void close_class();
     void init_dialog(HWND__ *);
-    int load_module(void *, char *, unsigned long &);
+    int load_module(void *, char *, ULONG_PTR &);
     char * make_stack_trace(char *, int);
-    void parse_params(char * &, char *, unsigned long *, int);
+    void parse_params(char * &, char *, DWORD_PTR *, int);
     void make_other_info(char *);
-    static int __stdcall handler_dialog_proc(HWND__ *, unsigned int, unsigned int, long);
+    static INT_PTR __stdcall handler_dialog_proc(HWND__ *, unsigned int, WPARAM, LPARAM);
     static void copy_info(HWND__ *);
     static long __stdcall handle_exception(_EXCEPTION_POINTERS *);
     static long __stdcall safe_handler(_EXCEPTION_POINTERS *);
 };
-static_assert(sizeof(ExceptHandler) == 8, "ExceptHandler: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ExceptHandler) == 8, "ExceptHandler: PDB size 0x8");

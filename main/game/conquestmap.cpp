@@ -49,6 +49,10 @@
 
 #include "../globals/basic/str.hpp"
 #include "../globals/basic/error.hpp"
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 
 
 const int LAND_LAYER_COUNT = 6;
@@ -136,7 +140,8 @@ template<class T> static __forceinline void destroy_owned_array(T *objects)
 {
     if (!objects)
         return;
-    int *cookie = reinterpret_cast<int *>(objects) - 1;
+    // MSVC's array count cookie is size_t (four bytes on x86, eight on x64).
+    size_t *cookie = reinterpret_cast<size_t *>(objects) - 1;
     if (*cookie == 0) {
         if (cookie)
             free(cookie);
@@ -166,10 +171,14 @@ static __forceinline void append_rect(ObjectArray<RectTemplateBase<float> > &arr
 
 static __forceinline RenderState *append_render_state()
 {
-    RenderState *state = new (malloc(sizeof(RenderState) + sizeof(unsigned int))) RenderState[1];
+    RenderState *state = new (malloc(sizeof(RenderState) + sizeof(size_t))) RenderState[1];
     if (conquest_render_states.size <= conquest_render_states.length)
+#if defined(_WIN64)
+        array_grow(conquest_render_states, conquest_render_states.increment);
+#else
         // The original uses the ICF-shared int array growth body (not a virtual call).
         reinterpret_cast<ArrayBaseSimpleCopy<int> &>(conquest_render_states).ArrayBaseSimpleCopy<int>::increase_size(conquest_render_states.increment);
+#endif
     conquest_render_states.list[conquest_render_states.length] = state;
     ++conquest_render_states.length;
     return state;
@@ -566,13 +575,14 @@ Liberr ConquestMap::cut_up_render_land()
                 section_texture.save(msg);
             }
 
-            Texture *texture = new (malloc(sizeof(Texture) + sizeof(int))) Texture[1];
+            Texture *texture = new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
             if (section_textures.size <= section_textures.length)
                 section_textures.increase_size(section_textures.increment);
             section_textures.list[section_textures.length] = texture;
             ++section_textures.length;
             // Retain the recovered final argument; do not reinterpret it as a conventional flag.
-            texture->init(msg, PF_32, MEM_HARDWARE, 0, 1, reinterpret_cast<int>(texture));
+            // Texture::init ignores this int flags argument; no pointer is recovered from it.
+            texture->init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)(intptr_t)texture);
 
             const int section_right = section_x + section_width;
             const int section_bottom = section_y + section_height;
@@ -620,6 +630,8 @@ Liberr ConquestMap::cut_up_render_land()
     return LIBERR_OK;
 }
 
+// Keep subsequent __LINE__ diagnostics identical to the original x86 source.
+#line 623
 // FUNCTION: riseofnations 0x00769190 3256
 // SYMBOL: ConquestMap::init_land
 // DECORATED: ?init_land@ConquestMap@@QAE?AW4Liberr@@AAVXMLElement@@@Z

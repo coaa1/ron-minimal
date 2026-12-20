@@ -18,4 +18,4 @@ public:
     unsigned int m_FileExtLen;  // +0x0020 (4)
     FileSpecResults();
 };
-static_assert(sizeof(FileSpecResults) == 36, "FileSpecResults: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(FileSpecResults) == 36, "FileSpecResults: PDB size 0x24");

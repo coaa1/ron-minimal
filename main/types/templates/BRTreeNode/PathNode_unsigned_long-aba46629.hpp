@@ -28,4 +28,4 @@ public:
     void clear();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BRTreeNode<PathNode *,unsigned long>) == 24, "BRTreeNode<PathNode *,unsigned long>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(BRTreeNode<PathNode *,unsigned long>) == 24, "BRTreeNode<PathNode *,unsigned long>: PDB size 0x18");

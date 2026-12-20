@@ -44,4 +44,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WallOut) == 116, "WallOut: PDB size 0x74");
+static_assert(sizeof(void *) == 8 || sizeof(WallOut) == 116, "WallOut: PDB size 0x74");

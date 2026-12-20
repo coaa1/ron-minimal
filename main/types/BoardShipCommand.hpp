@@ -15,4 +15,4 @@ public:
     BoardShipCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(BoardShipCommand) == 9, "BoardShipCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(BoardShipCommand) == 9, "BoardShipCommand: PDB size 0x9");

@@ -81,4 +81,4 @@ public:
     // compiler-generated: ScenarioRead & operator=(const ScenarioRead &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScenarioRead) == 168, "ScenarioRead: PDB size 0xa8");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioRead) == 168, "ScenarioRead: PDB size 0xa8");

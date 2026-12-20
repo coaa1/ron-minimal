@@ -18,4 +18,4 @@ public:
     // compiler-generated: HerdsOut & operator=(const HerdsOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HerdsOut) == 32, "HerdsOut: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(HerdsOut) == 32, "HerdsOut: PDB size 0x20");

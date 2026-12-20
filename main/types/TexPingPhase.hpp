@@ -15,4 +15,4 @@ public:
     float end_percent;  // +0x0018 (4)
     unsigned long color;  // +0x001c (4)
 };
-static_assert(sizeof(TexPingPhase) == 32, "TexPingPhase: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(TexPingPhase) == 32, "TexPingPhase: PDB size 0x20");

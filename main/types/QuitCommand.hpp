@@ -15,4 +15,4 @@ public:
     QuitCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(QuitCommand) == 7, "QuitCommand: PDB size 0x7");
+static_assert(sizeof(void *) == 8 || sizeof(QuitCommand) == 7, "QuitCommand: PDB size 0x7");

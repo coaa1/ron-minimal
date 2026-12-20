@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<ChunkHeader> & operator=(const PtrArray<ChunkHeader> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<ChunkHeader>) == 28, "PtrArray<ChunkHeader>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<ChunkHeader>) == 28, "PtrArray<ChunkHeader>: PDB size 0x1c");

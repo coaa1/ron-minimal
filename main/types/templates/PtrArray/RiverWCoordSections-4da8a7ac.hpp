@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<RiverWCoordSections> & operator=(const PtrArray<RiverWCoordSections> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<RiverWCoordSections>) == 28, "PtrArray<RiverWCoordSections>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<RiverWCoordSections>) == 28, "PtrArray<RiverWCoordSections>: PDB size 0x1c");

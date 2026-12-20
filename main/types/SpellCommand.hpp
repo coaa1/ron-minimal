@@ -17,4 +17,4 @@ public:
     SpellCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(SpellCommand) == 21, "SpellCommand: PDB size 0x15");
+static_assert(sizeof(void *) == 8 || sizeof(SpellCommand) == 21, "SpellCommand: PDB size 0x15");

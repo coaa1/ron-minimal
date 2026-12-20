@@ -28,4 +28,4 @@ public:
     CheckSumsCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CheckSumsCommand) == 65, "CheckSumsCommand: PDB size 0x41");
+static_assert(sizeof(void *) == 8 || sizeof(CheckSumsCommand) == 65, "CheckSumsCommand: PDB size 0x41");

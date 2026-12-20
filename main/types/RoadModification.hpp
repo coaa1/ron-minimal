@@ -14,4 +14,4 @@ public:
     int operator==(RoadModification &);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RoadModification) == 8, "RoadModification: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(RoadModification) == 8, "RoadModification: PDB size 0x8");

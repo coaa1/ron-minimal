@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 74 (game 60, template-instantiation 14)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "consolewin.hpp"
 #include <cstdlib>
 #include <cctype>
@@ -172,8 +174,6 @@ inline int Array<ParseBase *>::init() { size = 0; length = 0; flags = 0; return 
 #include "../types/GameLogType.hpp"
 #include "../types/RoadElement.hpp"
 #include <new>
-#include "../types/templates/LinkListBase/String_unsigned_char_LLNode_String_unsigned_char-3e40f2f2.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/NamedArray/IFaceWindow-3671a1e9.emit.bodies.hpp"  // elem_bodies.py
 
 
 
@@ -1014,8 +1014,8 @@ __declspec(noinline) int ObjectArray<ConsCmd>::make_valid(int index)
     if (size < index + 1) {
         int amount = index + 1 - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment))
-                amount = increment < 0 ? size : increment;
+            if (amount <= grow_step(*this))
+                amount = grow_step(*this);
             ObjectArray::increase_size(amount);
         }
     }
@@ -1231,7 +1231,7 @@ LLNode<String, unsigned char> *Recycler<LLNode<String, unsigned char>>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(36)) LLNode<String, unsigned char>[1];
+        node = new (malloc(sizeof(LLNode<String, unsigned char>) + sizeof(size_t))) LLNode<String, unsigned char>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;
@@ -1937,6 +1937,8 @@ inline void VTUNEProfile::stop() { stopfunc(); }
 #include "../globals/game/console.hpp"
 #include "../globals/game/coord.hpp"
 #include "../globals/game/compass.hpp"
+#include "../types/templates/LinkListBase/String_unsigned_char_LLNode_String_unsigned_char-3e40f2f2.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/NamedArray/IFaceWindow-3671a1e9.emit.bodies.hpp"  // elem_bodies.py
 
 
 int ConsoleWin::run_cmd(int cid, const String &param, int chatbox, int from_net)

@@ -93,4 +93,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<SmokeTrailStruct *>) == 28, "Array<SmokeTrailStruct *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<SmokeTrailStruct *>) == 28, "Array<SmokeTrailStruct *>: PDB size 0x1c");

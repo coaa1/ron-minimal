@@ -19,4 +19,4 @@ public:
     FlightCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(FlightCommand) == 25, "FlightCommand: PDB size 0x19");
+static_assert(sizeof(void *) == 8 || sizeof(FlightCommand) == 25, "FlightCommand: PDB size 0x19");

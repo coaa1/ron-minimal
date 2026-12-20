@@ -35,4 +35,4 @@ public:
     // compiler-generated: LLNode<ConquestBonusCard,int> & operator=(const LLNode<ConquestBonusCard,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LLNode<ConquestBonusCard,int>) == 28, "LLNode<ConquestBonusCard,int>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(LLNode<ConquestBonusCard,int>) == 28, "LLNode<ConquestBonusCard,int>: PDB size 0x1c");

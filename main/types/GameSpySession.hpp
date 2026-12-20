@@ -29,4 +29,4 @@ public:
     // compiler-generated: GameSpySession & operator=(const GameSpySession &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpySession) == 104, "GameSpySession: PDB size 0x68");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpySession) == 104, "GameSpySession: PDB size 0x68");

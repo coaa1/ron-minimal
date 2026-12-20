@@ -18,4 +18,4 @@ public:
     // compiler-generated: FortsOut & operator=(const FortsOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FortsOut) == 228, "FortsOut: PDB size 0xe4");
+static_assert(sizeof(void *) == 8 || sizeof(FortsOut) == 228, "FortsOut: PDB size 0xe4");

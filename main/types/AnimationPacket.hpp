@@ -13,6 +13,7 @@ class GraphicPieces;
 
 class AnimationPacket : public RPacket {
     friend class GraphicPieces;
+    friend class ScenarioData;
     // base RPacket at +0x0000
 private:
     int cur_action;  // +0x0008 (4)
@@ -40,4 +41,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AnimationPacket) == 44, "AnimationPacket: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(AnimationPacket) == 44, "AnimationPacket: PDB size 0x2c");

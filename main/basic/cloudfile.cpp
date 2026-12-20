@@ -7,22 +7,6 @@
 #include "cloudfile.hpp"
 #include "file.hpp"
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
-#include "../types/SyncFile.hpp"
-
-namespace {
-// Explicit instantiation permits naming the private static without changing its header.
-struct SyncFileStorageTag {
-    typedef CloudFile *type;
-    friend __forceinline type sync_file_storage(SyncFileStorageTag);
-};
-
-template <typename Tag, typename Tag::type Storage>
-struct SyncFileStorageAccess {
-    friend __forceinline typename Tag::type sync_file_storage(Tag) { return Storage; }
-};
-
-template struct SyncFileStorageAccess<SyncFileStorageTag, &SyncFile::file>;
-}
 
 
 // FUNCTION: riseofnations 0x00a3a4f0 56
@@ -84,8 +68,9 @@ long CloudFile::tell()
 // STATUS: unowned
 int CloudFile::get_size()
 {
-    // The original LTCG copy ignores this and always uses SyncFile::file.
-    return sync_file_storage(SyncFileStorageTag())->m_File.get_size();
+    // 26 Nov 2026: the exe's code reads SyncFile::file whatever `this` is (LTCG: every caller passes that object);
+    // the source reads this file, and d3dgl.dll's copy of this file has no SyncFile.
+    return m_File.get_size();
 }
 
 // FUNCTION: riseofnations 0x00a3a5e0 17

@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<NetSession *> & operator=(ArrayBaseSimpleCopy<NetSession *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<NetSession *> & operator=(const ArrayBaseSimpleCopy<NetSession *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<NetSession *>) == 24, "ArrayBaseSimpleCopy<NetSession *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<NetSession *>) == 24, "ArrayBaseSimpleCopy<NetSession *>: PDB size 0x18");

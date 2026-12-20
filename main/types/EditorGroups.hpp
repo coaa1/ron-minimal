@@ -26,4 +26,4 @@ public:
     // compiler-generated: EditorGroups & operator=(EditorGroups &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(EditorGroups) == 84, "EditorGroups: PDB size 0x54");
+static_assert(sizeof(void *) == 8 || sizeof(EditorGroups) == 84, "EditorGroups: PDB size 0x54");

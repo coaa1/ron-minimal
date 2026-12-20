@@ -47,4 +47,4 @@ public:
     int seek_index(int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkListBase<ScenarioObjective *,int,LLNode<ScenarioObjective *,int> >) == 24, "LinkListBase<ScenarioObjective *,int,LLNode<ScenarioObjective *,int> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LinkListBase<ScenarioObjective *,int,LLNode<ScenarioObjective *,int> >) == 24, "LinkListBase<ScenarioObjective *,int,LLNode<ScenarioObjective *,int> >: PDB size 0x18");

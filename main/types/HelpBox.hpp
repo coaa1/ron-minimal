@@ -45,4 +45,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HelpBox) == 792, "HelpBox: PDB size 0x318");
+static_assert(sizeof(void *) == 8 || sizeof(HelpBox) == 792, "HelpBox: PDB size 0x318");

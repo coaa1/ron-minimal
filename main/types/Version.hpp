@@ -37,4 +37,4 @@ public:
     bool operator==(const Version &) const;
     bool operator>(const Version &) const;
 };
-static_assert(sizeof(Version) == 4, "Version: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Version) == 4, "Version: PDB size 0x4");

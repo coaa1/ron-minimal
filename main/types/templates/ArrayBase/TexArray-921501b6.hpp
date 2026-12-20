@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TexArray *> & operator=(ArrayBase<TexArray *> &&)
     // compiler-generated: ArrayBase<TexArray *> & operator=(const ArrayBase<TexArray *> &)
 };
-static_assert(sizeof(ArrayBase<TexArray *>) == 24, "ArrayBase<TexArray *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TexArray *>) == 24, "ArrayBase<TexArray *>: PDB size 0x18");

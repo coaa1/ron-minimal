@@ -181,7 +181,7 @@ void StringList::clip_ids(unsigned long id)
     // The original ignores id and removes only entries whose stored id is zero.
     // Advancing after removal deliberately skips the entry shifted into this slot.
     for (int position = 0; position < length; ++position) {
-        if (static_cast<unsigned long>(list[position]->id) < 1) {
+        if (static_cast<ULONG_PTR>(list[position]->id) < 1) {
             // Retain the original removal guard and unsigned comparison.
             if (position != length) {
                 for (int next = position + 1; next < length; ++next)
@@ -245,7 +245,7 @@ int StringList::find_pos(int id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_basic_stringlist.obj_817e7f12/00a29420.c
 // SOURCE: main/basic/stringlist.cpp:122
 // STATUS: unowned
-Liberr StringList::add(const String &string, const String &prefix, int id,
+Liberr StringList::add(const String &string, const String &prefix, intptr_t id,
                       int entry_flags, int extra)
 {
     if (length == size) {

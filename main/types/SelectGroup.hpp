@@ -46,4 +46,4 @@ public:
     // compiler-generated: SelectGroup & operator=(SelectGroup &&)
     // compiler-generated: SelectGroup & operator=(const SelectGroup &)
 };
-static_assert(sizeof(SelectGroup) == 2544, "SelectGroup: PDB size 0x9f0");
+static_assert(sizeof(void *) == 8 || sizeof(SelectGroup) == 2544, "SelectGroup: PDB size 0x9f0");

@@ -37,7 +37,9 @@
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include "../types/NetSys.hpp"
 #include <new>
+#if !defined(_WIN64)
 #include "../types/templates/ObjectArray/GameMod-ffa9e878.emit.bodies.hpp"  // elem_bodies.py
+#endif
 
 int GameMod::changing_assets;
 int GameMod::responses;
@@ -143,10 +145,17 @@ int ObjectArray<XMLElement>::init(int capacity, int inc)
     size = capacity;
     // inc, length and flags are untouched; capacity <= 0 leaves a dangling list.
     if (capacity > 0) {
+#if defined(_WIN64)
+        // MSVC's nontrivial array cookie is size_t-sized on x64.
+        size_t allocation = static_cast<size_t>(capacity) * sizeof(XMLElement);
+        if (!__has_trivial_destructor(XMLElement))
+            allocation += sizeof(size_t);
+#else
         unsigned __int64 bytes = (unsigned __int64)(unsigned int)capacity * sizeof(XMLElement);
         unsigned int allocation = bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes;
         if (!__has_trivial_destructor(XMLElement))
-            allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + 4;
+            allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + sizeof(size_t);
+#endif
         void *storage = malloc(allocation);
         list = storage ? new (storage) XMLElement[capacity] : 0;
     }
@@ -162,6 +171,18 @@ int ObjectArray<XMLElement>::init(int capacity, int inc)
 // STATUS: unowned
 // KIND: template-instantiation
 
+#if defined(_WIN64)
+int ObjectArray<GameMod>::add(const GameMod &value)
+{
+    if (length >= size)
+        ObjectArray<GameMod>::increase_size(increment);
+    ++length;
+    int index = length - 1;
+    list[index] = value;
+    return index;
+}
+#endif
+
 // FUNCTION: riseofnations 0x00461180 378
 // SYMBOL: ObjectArray<GameMod>::increase_size
 // DECORATED: ?increase_size@?$ObjectArray@VGameMod@@@@UAEHH@Z
@@ -170,6 +191,35 @@ int ObjectArray<XMLElement>::init(int capacity, int inc)
 // SOURCE: main/basic/objectarray.h:412
 // STATUS: unowned
 // KIND: template-instantiation
+
+#if defined(_WIN64)
+int ObjectArray<GameMod>::increase_size(int amount)
+{
+    if (amount == 0) {
+        if (size == 0)
+            return 0;
+    } else if (amount < 0)
+        amount = size ? size : 4;
+    unsigned int count = size + amount;
+    // A 32-bit element count fits this product on x64; include the native cookie.
+    size_t allocation = static_cast<size_t>(count) * sizeof(GameMod);
+    if (!__has_trivial_destructor(GameMod))
+        allocation += sizeof(size_t);
+    void *storage = malloc(allocation);
+    GameMod *replacement = storage ? new (storage) GameMod[count] : 0;
+    size += amount;
+    if (flags & 0x80)
+        length = size;
+    if (list) {
+        // Preserve the original use of the updated length.
+        for (int i = 0; i < length; ++i)
+            replacement[i] = list[i];
+        delete[] list;
+    }
+    list = replacement;
+    return 0;
+}
+#endif
 
 // FUNCTION: riseofnations 0x005a8660 76
 // SYMBOL: GameMods::get_path
@@ -204,12 +254,17 @@ Liberr GameMods::build_mod_list()
 {
     GameMod *list = mod_list.list;
     if (list != 0) {
+#if defined(_WIN64)
+        // Let the compiler read the native array cookie and destroy every element.
+        delete[] list;
+#else
         unsigned int *base = reinterpret_cast<unsigned int *>(list);
         if (base[-1] == 0) {
             free(base - 1);
         } else {
             list->__vecDelDtor(7);
         }
+#endif
     }
     mod_list.list = 0;
     mod_list.size = 0;
@@ -740,6 +795,11 @@ Liberr GameMod::init(ModPackage *mod)
 
     mMod = mod;
     if (mod->m_storagePoint == StoragePoint::MYMODS) {
+#if defined(_WIN64)
+        const SkyString &directory =
+            gFileSystem.GetStoragePointRelativePath(mod->m_storagePoint);
+        path = directory.C_str();
+#else
         unsigned int location = mod->m_storagePoint;
         SkyString *directory = &gFileSystem.m_UnassignedStoragePointPath;
         if (location >= 1 &&
@@ -750,6 +810,7 @@ Liberr GameMod::init(ModPackage *mod)
                 directory = reinterpret_cast<SkyString *>(points + location * 64 + 32);
         }
         path = const_cast<wchar_t *>(static_cast<const wchar_t *>(*directory));
+#endif
     }
     path += static_cast<const wchar_t *>(mod->m_modInstallDirectory);
 

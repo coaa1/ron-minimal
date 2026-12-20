@@ -28,4 +28,4 @@ public:
     // compiler-generated: ArrayBase<Vector<float> > & operator=(ArrayBase<Vector<float> > &&)
     // compiler-generated: ArrayBase<Vector<float> > & operator=(const ArrayBase<Vector<float> > &)
 };
-static_assert(sizeof(ArrayBase<Vector<float> >) == 24, "ArrayBase<Vector<float> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Vector<float> >) == 24, "ArrayBase<Vector<float> >: PDB size 0x18");

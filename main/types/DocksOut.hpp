@@ -18,4 +18,4 @@ public:
     // compiler-generated: DocksOut & operator=(const DocksOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DocksOut) == 228, "DocksOut: PDB size 0xe4");
+static_assert(sizeof(void *) == 8 || sizeof(DocksOut) == 228, "DocksOut: PDB size 0xe4");

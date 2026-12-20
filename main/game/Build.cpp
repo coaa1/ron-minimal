@@ -87,6 +87,7 @@
 #include "../types/DomainIndex.hpp"
 #include <new>
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/NetPlayer.hpp"
 #include "../types/GSFont.hpp"
 #include "../types/SplineOut.hpp"
@@ -211,6 +212,7 @@ enum BuildStringIndex {
     LSTR_CARAVAN_LIMIT = 133, // Caravan Limit!
     LSTR_AIRBASE_LIMIT = 134, // Airbase Limit! Build more airbases!
     LSTR_NUCLEAR_WEAPONS_RESEARCH = 135, // $CAPTAINKIRK0 is developing NUCLEAR WEAPONS!
+    ISTR_BUILD_DATA_WALK = 286, // BuildData; x86 byte offset 0x1658 / 20.
     ISTR_BUILDDATA = 287,
     ISTR_ONSCREEN_MOUSEOVER_SIZE = 288,
     ISTR_WONDER = 289,
@@ -941,8 +943,8 @@ __declspec(noinline) int WallData::is_started() const
 // STATUS: unowned
 int WallOut::draw() const
 {
-    // The recovered overload forwards the low byte of this, as the original does.
-    return draw((unsigned char)this);
+    // draw(unsigned char) ignores opacity; preserve the original low byte.
+    return draw((unsigned char)(uintptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x00472380 38
@@ -1421,7 +1423,8 @@ void Build::process()
     {
         if (ptype->type == SENATE)
         {
-            TypeIndex hero = (TypeIndex)leaders.list[who].get_gov_hero((int)&leaders.list[who]);
+            // get_gov_hero ignores this recovered integer argument.
+            TypeIndex hero = (TypeIndex)leaders.list[who].get_gov_hero((int)(intptr_t)&leaders.list[who]);
             if (hero >= 0)
                 train(hero);
         }
@@ -2013,7 +2016,8 @@ int Build::queue_up(TypeIndex t, int use_escrow)
             x.value = x_internal.value ^ kCoordinateXorKey;
             TeamColor *color = &::team_colors.list[::leaders.list[who].team_color];
             Color neon = color->get_neon();
-            MiscAccess::message_win.add_message(msg, x, y, 0, neon, -1, (int)color, 0, 0, (int)color);
+            // add_message ignores delta_time/doober; these bits are never used as pointers.
+            MiscAccess::message_win.add_message(msg, x, y, 0, neon, -1, (int)(intptr_t)color, 0, 0, (int)(intptr_t)color);
             if (MiscAccess::iface_current) {
                 if (t == BASE_FINALTYPES)
                     name = int_str_array->list[ISTR_FINAL_MILITARY_NOTICE];
@@ -2053,7 +2057,8 @@ int Build::queue_up(TypeIndex t, int use_escrow)
                 x.value = x_internal.value ^ kCoordinateXorKey;
                 TeamColor *color = &::team_colors.list[::leaders.list[who].team_color];
                 Color neon = color->get_neon();
-                MiscAccess::message_win.add_message(message, x, y, 0, neon, -1, (int)color, 0, 0, (int)color);
+                // add_message ignores delta_time/doober; these bits are never used as pointers.
+                MiscAccess::message_win.add_message(message, x, y, 0, neon, -1, (int)(intptr_t)color, 0, 0, (int)(intptr_t)color);
                 IFaceMainBase *iface = MiscAccess::iface_current;
                 if (iface && (player_profile.notify_flags.ptr[0] &
                     (unsigned char)(1 << (::leaders.list[MiscAccess::console.who].is_ally(who) != 0))))
@@ -2331,7 +2336,12 @@ void Build::remove_from_city()
 
         city = -1;
 
+#if defined(_WIN64)
+        // x86 ObjectType stride 0x2b8 + job_time offset 8 denotes build_flags.
+        if ((static_cast<BuildTypeData *>(ptype)->build_flags & 0x10) == 0)
+#else
         if ((ptype[1].job_time & 0x10) == 0)
+#endif
         {
             if (is_active())
                 ((Wall *)this)->decrement_stats();
@@ -2556,6 +2566,19 @@ void Build::do_attack()
 // STATUS: unowned
 void Build::find_target()
 {
+#if defined(_WIN64)
+    // find_nearby_target writes an integer player index, not a Build pointer.
+    int target_owner = -1;
+    int footprint = this->ptype->y_size;
+    if (footprint < this->ptype->x_size)
+        footprint = this->ptype->x_size;
+    int range = this->max_range();
+    int target = Object::find_nearby_target(
+        (footprint + range * 2) * 0x60, &target_owner, 1, 0, 0);
+    this->build_masks &= 0xfffb;
+    this->attack_ox = (short)target;
+    this->attack_whom = (char)target_owner;
+#else
     int range_or_target;
     int footprint;
     Build **target_owner_output;
@@ -2586,6 +2609,7 @@ void Build::find_target()
     this->build_masks &= 0xfffb;
     this->attack_ox = (short)range_or_target;
     this->attack_whom = (char)target_owner;
+#endif
 }
 
 // FUNCTION: riseofnations 0x00622ce0 44
@@ -3006,7 +3030,8 @@ void Build::plunder(int, int recipient)
         px.value = x_internal.value ^ kCoordinateXorKey;
         TeamColor *color = &team_colors.list[leaders.list[recipient].team_color];
         Color neon = color->get_neon();
-        message_win.add_message(message, px, py, 0, neon, 1, (int)color, 0, bubble, (int)color);
+        // add_message ignores delta_time/doober; these bits are never used as pointers.
+        message_win.add_message(message, px, py, 0, neon, 1, (int)(intptr_t)color, 0, bubble, (int)(intptr_t)color);
         sound_global.play(static_cast<SoundGlobalCat>(0x90));
     }
     if (who == console.who && stolen) {
@@ -3024,7 +3049,8 @@ void Build::plunder(int, int recipient)
         px.value = x_internal.value ^ kCoordinateXorKey;
         TeamColor *color = &team_colors.list[leaders.list[recipient].team_color];
         Color neon = color->get_neon();
-        message_win.add_message(message, px, py, 0, neon, 1, (int)color, 0, bubble, (int)color);
+        // add_message ignores delta_time/doober; these bits are never used as pointers.
+        message_win.add_message(message, px, py, 0, neon, 1, (int)(intptr_t)color, 0, bubble, (int)(intptr_t)color);
         sound_global.play(static_cast<SoundGlobalCat>(0x90));
     }
 }
@@ -3159,8 +3185,9 @@ void Build::activate(int capture, int tell, int just_constructed)
                     x, y, SEARCH_FRIENDLY, who, -1, 0x20000,
                     FILTER_GOV_HERO, 0, 0, FILTER_ALL, 0, 0, y.value);
                 if (i < 0 && leaders.list[who].gov_hero_frame <= game.frame) {
+                    // get_gov_hero ignores this recovered integer argument.
                     type = (TypeIndex)leaders.list[who].get_gov_hero(
-                        (int)&leaders.list[who]);
+                        (int)(intptr_t)&leaders.list[who]);
                     if ((int)type >= 0)
                         train(type);
                 }
@@ -4234,9 +4261,9 @@ __declspec(noinline) void Build::do_bonus(int resource, int amount)
         x.value ^= kCoordinateXorKey;
         y.value ^= kCoordinateXorKey;
         TeamColor *color = &::team_colors.list[::leaders.list[who].team_color];
-        // Preserve the original's pointer-valued message options.
+        // add_message ignores delta_time/doober; these bits are never used as pointers.
         message_win.add_message(message, x, y, 0, color->get_neon(),
-                                1, (int)color, 0, bubble, (int)color);
+                                1, (int)(intptr_t)color, 0, bubble, (int)(intptr_t)color);
     }
 }
 
@@ -4680,7 +4707,8 @@ int Build::finished(TypeIndex completed_type)
     leaders.list[who].gain_tech(completed_type, cx, cy2, 1, 1);
     }
     if (is(SENATE, 0)) {
-        TypeIndex hero = (TypeIndex)leaders.list[who].get_gov_hero((int)&leaders.list[who]);
+        // get_gov_hero ignores this recovered integer argument.
+        TypeIndex hero = (TypeIndex)leaders.list[who].get_gov_hero((int)(intptr_t)&leaders.list[who]);
         if (hero >= 0) {
             if (leaders.list[who].gov_hero_frame < 0) {
                 train(hero);
@@ -6412,8 +6440,9 @@ int BuildData::show_later_tech(TypeIndex tech, int trace_level, int first_pass) 
             int available = leader->has_tech(prerequisite);
             if (available == 0)
             {
+                // queue_here ignores this recovered integer argument.
                 available = ((BuildTypeData *)this->ptype)->queue_here(
-                    prerequisite, (int)leader);
+                    prerequisite, (int)(intptr_t)leader);
                 if (available != 0)
                 {
                     return 0;
@@ -6841,7 +6870,8 @@ int BuildData::max_range() const
 
     if ((flags & 0x20) && -1 < city) {
         if (citiesc.lists[who].list[city]->city_flags & 0x80) {
-            int temple_range = leadersc.list[who].get_temple_range((int)&leadersc.list[who]);
+            // get_temple_range ignores this recovered integer argument.
+            int temple_range = leadersc.list[who].get_temple_range((int)(intptr_t)&leadersc.list[who]);
             if (leadersc.list[who].has_wonder(0x214))
                 temple_range = ((constantsc.tikal_temple_hp + 100) * temple_range + 99) / 100;
             range += temple_range;
@@ -7012,7 +7042,7 @@ void BuildData::walk_data(DataWalk *walk)
     walk->walk_function(&founder, &gather_max);
     walk->walk_function(&max_age, &infiltrate);
     WallData::walk_data(walk);
-    walk->walk_test(int_str_array->list[0x1658 / sizeof(String)]);
+    walk->walk_test(int_str_array->list[ISTR_BUILD_DATA_WALK]);
 
     if (must_walk(walk)) {
         walk->walk_function(&gather_down, &infiltrate2 + 1);
@@ -7360,7 +7390,8 @@ int Build::train(TypeIndex type)
                             if (world.is_valid(vx, vy)) {
                                 Unit *u = units.lists[owner].list[n];
                                 if (!u->orderlist.head_node) {
-                                    u->add_air_patrol_order(gx, gy, o, who, 1, (QueuePos)(int)u);
+                                    // add_air_patrol_order ignores pos; no pointer is recovered from these bits.
+                                    u->add_air_patrol_order(gx, gy, o, who, 1, (QueuePos)(int)(intptr_t)u);
                                 } else {
                                     AirPatrolOrder *order = u->update_order()->update_air_patrol_order();
                                     int index = order->x_pos.length;
@@ -7414,7 +7445,8 @@ int Build::train(TypeIndex type)
                     }
                     if ((units.lists[owner].list[n]->ptype->obj_masks & 0x8000000) == 0) {
                         Unit *u = units.lists[owner].list[n];
-                        u->add_air_patrol_order(gx, gy, o, who, 1, (QueuePos)(int)u);
+                        // add_air_patrol_order ignores pos; no pointer is recovered from these bits.
+                        u->add_air_patrol_order(gx, gy, o, who, 1, (QueuePos)(int)(intptr_t)u);
                     }
                     break;
                 }
@@ -7462,7 +7494,8 @@ int Build::train(TypeIndex type)
         mx.value ^= kCoordinateXorKey;
         my.value ^= kCoordinateXorKey;
         TeamColor *color = &team_colors.list[leaders.list[who].team_color];
-        message_win.add_message(message, mx, my, 0, color->get_neon(), 1, (int)color, 0, 0, (int)color);
+        // add_message ignores delta_time/doober; these bits are never used as pointers.
+        message_win.add_message(message, mx, my, 0, color->get_neon(), 1, (int)(intptr_t)color, 0, 0, (int)(intptr_t)color);
     }
     return n;
 }

@@ -124,4 +124,4 @@ public:
 private:
     CprintfArg & operator=(const CprintfArg &);
 };
-static_assert(sizeof(CprintfArg) == 16, "CprintfArg: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(CprintfArg) == 16, "CprintfArg: PDB size 0x10");

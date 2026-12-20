@@ -24,4 +24,4 @@ public:
     // compiler-generated: ConstArray<Good const *> & operator=(ConstArray<Good const *> &&)
     // compiler-generated: ConstArray<Good const *> & operator=(const ConstArray<Good const *> &)
 };
-static_assert(sizeof(ConstArray<Good const *>) == 24, "ConstArray<Good const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ConstArray<Good const *>) == 24, "ConstArray<Good const *>: PDB size 0x18");

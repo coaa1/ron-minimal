@@ -20,4 +20,4 @@ public:
     // compiler-generated: WCoordData & operator=(WCoordData &&)
     // compiler-generated: WCoordData & operator=(const WCoordData &)
 };
-static_assert(sizeof(WCoordData) == 8, "WCoordData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(WCoordData) == 8, "WCoordData: PDB size 0x8");

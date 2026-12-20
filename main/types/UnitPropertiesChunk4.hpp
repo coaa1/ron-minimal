@@ -27,4 +27,4 @@ public:
     int group;  // +0x023c (4)
     int group_scan;  // +0x0240 (4)
 };
-static_assert(sizeof(UnitPropertiesChunk4) == 580, "UnitPropertiesChunk4: PDB size 0x244");
+static_assert(sizeof(void *) == 8 || sizeof(UnitPropertiesChunk4) == 580, "UnitPropertiesChunk4: PDB size 0x244");

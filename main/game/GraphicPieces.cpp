@@ -4,8 +4,12 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 316 (game 281, template-instantiation 35)
+#include "../basic/arraygrow.hpp"
 #include "GraphicPieces.hpp"
 #include <stdlib.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include <string.h>
 #include "../types/templates/Stack/LLNode_Vector_float_int-55aaa43a.hpp"
 #include "../types/ScaffoldSlot.hpp"
@@ -719,8 +723,12 @@ static __forceinline void recycle_emitters(PtrArray<ParticleEmitter> &active,
         emitter = active.list[0];
         if (recycler.length >= recycler.size) {
             // Pointer and int arrays share this recovered growth COMDAT.
+#if defined(_WIN64)
+            array_grow(recycler, (int)recycler.increment);
+#else
             ((ArrayBaseSimpleCopy<int> *)&recycler)->ArrayBaseSimpleCopy<int>::increase_size(
                 (int)recycler.increment);
+#endif
         }
         recycler.list[recycler.length] = emitter;
         ++recycler.length;
@@ -745,6 +753,9 @@ static const int AGE_ENCRYPTION_KEY = 0x62766;
 // Keep that original ABI detail, including the zero-cookie free path.
 static __forceinline void destroy_tree_array(RTreeData *trees)
 {
+#if defined(_WIN64)
+    delete[] trees;
+#else
     int *cookie = reinterpret_cast<int *>(trees) - 1;
     if (*cookie == 0) {
         if (cookie)
@@ -756,6 +767,7 @@ static __forceinline void destroy_tree_array(RTreeData *trees)
             (*reinterpret_cast<void ***>(trees))[0]);
         destroy(trees, original_delete_flags); // slot 0x0
     }
+#endif
 }
 
 // The header declares this convenience member but the original emits no copy.
@@ -2616,8 +2628,8 @@ int ObjectArray<PtrArray<StreamAccount> >::increase_size(int amount)
             if (src.size > dst.size) {
                 int need = src.size - dst.size;
                 if (need > 0) {
-                    int inc = dst.increment < 0 ? dst.size : dst.increment;
-                    dst.increase_size(need > inc ? need : (dst.increment < 0 ? dst.size : dst.increment));
+                    int inc = grow_step(dst);
+                    dst.increase_size(need > inc ? need : grow_step(dst));
                 }
             }
             dst.length = src.length;
@@ -3447,7 +3459,11 @@ Liberr GraphicPieces::draw_doober(GraphicChad &gc, RData *rdata)
         t.trans.v[2] = gc.loc.v[2];
         t.trans.v[3] = 1.0f;
         t.type = 2;
+#if defined(_WIN64)
+        *static_cast<TransformPacket *>(rdata->packets[18])->get_transform() = t;
+#else
         memcpy(&rdata->packets[18]->method + 1, &t, sizeof(t));
+#endif
     }
     rdata->sprite_data->sprite_color = (((unsigned int)gc.transparent << 24) | 0xffffff) & gc.pass;
     Coord cx, cy, cz;
@@ -4135,7 +4151,11 @@ Liberr GraphicPieces::draw_good(GraphicChad &chad)
         pos.y = -3.0f;
         pos.z = 3.0f;
         trans.scale(pos);
+#if defined(_WIN64)
+        *packet->get_transform() = trans;
+#else
         memcpy(&packet->method + 1, &trans, sizeof(trans));
+#endif
     }
 
     data->execute(0, 0);
@@ -5261,7 +5281,7 @@ Liberr GraphicPieces::init_pulsewave_data(int gpiece)
     message_win.add_debug_messages(debug_message, LIGHT_BLUE, 0);
 
     RData *rdata = new RData[1];
-    rdata->sprite_data = (SpriteRDataStruct *)malloc(0x2c);
+    rdata->sprite_data = (SpriteRDataStruct *)malloc(sizeof(SpriteRDataStruct));
     rdata->map = rmaps[7];
 
     RParam param1;
@@ -5373,7 +5393,7 @@ Liberr GraphicPieces::init_explosion_data(int gpiece)
     get_scary_message_win()->add_debug_messages(message, LIGHT_BLUE, 0);
 
     RData *data = new RData[1];
-    data->sprite_data = (SpriteRDataStruct *)malloc(0x2c);
+    data->sprite_data = (SpriteRDataStruct *)malloc(sizeof(SpriteRDataStruct));
     data->map = this->rmaps[0x11];
     data->sprite_data->sprite_rows = rows;
     data->sprite_data->sprite_cols = columns;
@@ -6351,10 +6371,14 @@ Liberr GraphicPieces::init_item_data()
     sprite_file = item_node->get_attrib(int_str_array->list[ISTR_TEXTURE], EMPTY_STRING);
 
     RData *data = new RData[1];
-    data->sprite_data = (SpriteRDataStruct *)malloc(0x2c);
+    data->sprite_data = (SpriteRDataStruct *)malloc(sizeof(SpriteRDataStruct));
     data->map = rmaps[8];
 
+#if defined(_WIN64)
+    alignas(RParam) unsigned char parameter_storage[sizeof(RParam)];
+#else
     unsigned long parameter_storage[2];
+#endif
     RParam *parameter = (RParam *)parameter_storage;
     parameter->v = const_cast<wchar_t *>(L"BillBoard");
     parameter->type = RPARAM_VOID_POINTER;
@@ -7321,7 +7345,7 @@ Liberr GraphicPieces::init_doober_data(int gpiece)
     msg += item;
     mw->add_debug_messages(msg, LIGHT_BLUE, 0);
     RData *r = new RData[1];
-    r->sprite_data = (SpriteRDataStruct *)malloc(0x2c);
+    r->sprite_data = (SpriteRDataStruct *)malloc(sizeof(SpriteRDataStruct));
     r->sprite_data->sprite_center = 0.0f;
     if (rows < 1) {
         r->map = rmaps[16];
@@ -7348,7 +7372,7 @@ Liberr GraphicPieces::init_doober_data(int gpiece)
     r->load();
     data_pieces.list[gpiece] = r;
     r = new RData[1];
-    r->sprite_data = (SpriteRDataStruct *)malloc(0x2c);
+    r->sprite_data = (SpriteRDataStruct *)malloc(sizeof(SpriteRDataStruct));
     if (rows < 1) {
         r->map = rmaps[16];
     } else {
@@ -8606,36 +8630,40 @@ Liberr GraphicPieces::init_explosion_map()
 Liberr GraphicPieces::init_shadow_map()
 {
     if (rmaps[18] != 0) {
+#if defined(_WIN64)
+        delete[] rmaps[18];
+#else
         if (rmaps[18][-1].method_index.cur_index == 0) {
             free(&rmaps[18][-1].method_index.cur_index);
         }
         else {
             delete[] rmaps[18];
         }
+#endif
         rmaps[18] = 0;
     }
 
-    void *raw = malloc(sizeof(RMap) + sizeof(int));
+    void *raw = malloc(sizeof(RMap) + sizeof(size_t));
     RMap *map = raw == 0 ? 0 : new (raw) RMap[1];
 
-    raw = malloc(sizeof(PtrArray<RMethod>) + sizeof(int));
+    raw = malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t));
     PtrArray<RMethod> *methods = raw == 0 ? 0 : new (raw) PtrArray<RMethod>[1];
 
-    raw = malloc(sizeof(DecalTransformMethod) + sizeof(int));
+    raw = malloc(sizeof(DecalTransformMethod) + sizeof(size_t));
     DecalTransformMethod *transform_method = raw == 0 ? 0 : new (raw) DecalTransformMethod[1];
 
     append_render_method(methods, transform_method);
     map->add_method(0, methods);
 
-    raw = malloc(sizeof(PtrArray<RMethod>) + sizeof(int));
+    raw = malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t));
     methods = raw == 0 ? 0 : new (raw) PtrArray<RMethod>[1];
 
-    raw = malloc(sizeof(RenderStateMethod) + sizeof(int));
+    raw = malloc(sizeof(RenderStateMethod) + sizeof(size_t));
     RenderStateMethod *state_method = raw == 0 ? 0 : new (raw) RenderStateMethod[1];
     state_method->set_render_state(render_states.list[23]);
     append_render_method(methods, state_method);
 
-    raw = malloc(sizeof(DecalFlushMethod) + sizeof(int));
+    raw = malloc(sizeof(DecalFlushMethod) + sizeof(size_t));
     DecalFlushMethod *flush_method = raw == 0 ? 0 : new (raw) DecalFlushMethod[1];
     append_render_method(methods, flush_method);
     map->add_method(1, methods);
@@ -8677,35 +8705,43 @@ Liberr GraphicPieces::init_good_map()
 
     old_map = this->rmaps[12];
     if (old_map != 0) {
+#if defined(_WIN64)
+        delete[] old_map;
+#else
         array_cookie = &old_map[-1].method_index.cur_index;
         if (old_map[-1].method_index.cur_index == 0) {
             if (array_cookie != 0) free(array_cookie);
         } else {
             old_map->__vecDelDtor(7);
         }
+#endif
         this->rmaps[12] = 0;
     }
     old_map = this->rmaps[13];
     if (old_map != 0) {
+#if defined(_WIN64)
+        delete[] old_map;
+#else
         array_cookie = &old_map[-1].method_index.cur_index;
         if (old_map[-1].method_index.cur_index == 0) {
             if (array_cookie != 0) free(array_cookie);
         } else {
             old_map->__vecDelDtor(7);
         }
+#endif
         this->rmaps[13] = 0;
     }
 
-    map = new (malloc(sizeof(RMap) + sizeof(int))) RMap[1];
-    methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(int))) PtrArray<RMethod>[1];
-    render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(int))) RenderStateMethod[1];
+    map = new (malloc(sizeof(RMap) + sizeof(size_t))) RMap[1];
+    methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(size_t))) RenderStateMethod[1];
     render_state = render_states.list[8];
     render_state_method->set_render_state(render_state);
     method = render_state_method;
     append_render_method(methods, method);
 
-    transform_method = new (malloc(sizeof(BasicTransformMethod) + sizeof(int))) BasicTransformMethod[1];
-    add_prim_method = new (malloc(sizeof(AddPrimMethod) + sizeof(int))) AddPrimMethod[1];
+    transform_method = new (malloc(sizeof(BasicTransformMethod) + sizeof(size_t))) BasicTransformMethod[1];
+    add_prim_method = new (malloc(sizeof(AddPrimMethod) + sizeof(size_t))) AddPrimMethod[1];
     add_prim_method->skip_copy = 1;
     method = add_prim_method;
     append_render_method(methods, transform_method);
@@ -8713,17 +8749,17 @@ Liberr GraphicPieces::init_good_map()
     map->add_method(0, methods);
     this->rmaps[12] = map;
 
-    map = new (malloc(sizeof(RMap) + sizeof(int))) RMap[1];
-    methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(int))) PtrArray<RMethod>[1];
-    method = new (malloc(sizeof(ZSpriteAccumMethod) + sizeof(int))) ZSpriteAccumMethod[1];
+    map = new (malloc(sizeof(RMap) + sizeof(size_t))) RMap[1];
+    methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    method = new (malloc(sizeof(ZSpriteAccumMethod) + sizeof(size_t))) ZSpriteAccumMethod[1];
     append_render_method(methods, method);
 
-    render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(int))) RenderStateMethod[1];
+    render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(size_t))) RenderStateMethod[1];
     render_state_method->set_render_state(render_state);
     method = render_state_method;
     append_render_method(methods, method);
 
-    method = new (malloc(sizeof(BatchFlusherMethod) + sizeof(int))) BatchFlusherMethod[1];
+    method = new (malloc(sizeof(BatchFlusherMethod) + sizeof(size_t))) BatchFlusherMethod[1];
     append_render_method(methods, method);
 
     map->add_method(0, methods);
@@ -8885,29 +8921,33 @@ Liberr GraphicPieces::init_item_map(void)
 
     map = this->rmaps[8];
     if (map != 0) {
+#if defined(_WIN64)
+        delete[] map;
+#else
         if (map[-1].method_index.cur_index == 0) {
             free(&map[-1].method_index.cur_index);
         } else {
             map->__vecDelDtor(7);
         }
+#endif
         this->rmaps[8] = 0;
     }
 
-    memory = malloc(0x5c);
+    memory = malloc(sizeof(RMap) + sizeof(size_t));
     if (memory == 0) {
         map = 0;
     } else {
         map = new (memory) RMap[1];
     }
 
-    memory = malloc(0x20);
+    memory = malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t));
     if (memory == 0) {
         methods = 0;
     } else {
         methods = new (memory) PtrArray<RMethod>[1];
     }
 
-    memory = malloc(0x10);
+    memory = malloc(sizeof(ZSpriteAccumMethod) + sizeof(size_t));
     if (memory == 0) {
         method = 0;
     } else {
@@ -8921,14 +8961,14 @@ Liberr GraphicPieces::init_item_map(void)
     methods->length = methods->length + 1;
     map->add_method(0, methods);
 
-    memory = malloc(0x20);
+    memory = malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t));
     if (memory == 0) {
         methods = 0;
     } else {
         methods = new (memory) PtrArray<RMethod>[1];
     }
 
-    memory = malloc(0x14);
+    memory = malloc(sizeof(RenderStateMethod) + sizeof(size_t));
     if (memory == 0) {
         method = 0;
     } else {
@@ -8941,7 +8981,7 @@ Liberr GraphicPieces::init_item_map(void)
     methods->list[methods->length] = method;
     methods->length = methods->length + 1;
 
-    memory = malloc(0x1c);
+    memory = malloc(sizeof(BatchFlusherMethod) + sizeof(size_t));
     if (memory == 0) {
         flush_method = 0;
     } else {
@@ -9041,6 +9081,9 @@ Liberr GraphicPieces::init_doober_map()
 
     RMap *map = this->rmaps[16];
     if (map != 0) {
+#if defined(_WIN64)
+        delete[] map;
+#else
         int *ref_count = &map[-1].method_index.cur_index;
         if (map[-1].method_index.cur_index == 0) {
             if (ref_count != 0) {
@@ -9049,11 +9092,15 @@ Liberr GraphicPieces::init_doober_map()
         } else {
             map->__vecDelDtor(7);
         }
+#endif
         this->rmaps[16] = 0;
     }
 
     map = this->rmaps[15];
     if (map != 0) {
+#if defined(_WIN64)
+        delete[] map;
+#else
         int *ref_count = &map[-1].method_index.cur_index;
         if (map[-1].method_index.cur_index == 0) {
             if (ref_count != 0) {
@@ -9062,11 +9109,15 @@ Liberr GraphicPieces::init_doober_map()
         } else {
             map->__vecDelDtor(7);
         }
+#endif
         this->rmaps[15] = 0;
     }
 
     map = this->rmaps[14];
     if (map != 0) {
+#if defined(_WIN64)
+        delete[] map;
+#else
         int *ref_count = &map[-1].method_index.cur_index;
         if (map[-1].method_index.cur_index == 0) {
             if (ref_count != 0) {
@@ -9075,6 +9126,7 @@ Liberr GraphicPieces::init_doober_map()
         } else {
             map->__vecDelDtor(7);
         }
+#endif
         this->rmaps[14] = 0;
     }
 
@@ -9253,17 +9305,20 @@ Liberr GraphicPieces::init_build_map()
 
 Liberr GraphicPieces::init_naval_unit_map(void)
 {
-    BasicBoatTransformMethod *boat_transform = new (malloc(0x2c)) BasicBoatTransformMethod[1];
-    DepthBasedColorSetMethod *depth_color = new (malloc(0x18)) DepthBasedColorSetMethod[1];
-    TexCrdSetMethod *tex_crd = new (malloc(0x10)) TexCrdSetMethod[1];
-    AddPrimMethod *add_prim = new (malloc(0x14)) AddPrimMethod[1];
-    RepeatPrimMethod *repeat_prim = new (malloc(0x10)) RepeatPrimMethod[1];
+    BasicBoatTransformMethod *boat_transform = new (malloc(sizeof(BasicBoatTransformMethod) + sizeof(size_t))) BasicBoatTransformMethod[1];
+    DepthBasedColorSetMethod *depth_color = new (malloc(sizeof(DepthBasedColorSetMethod) + sizeof(size_t))) DepthBasedColorSetMethod[1];
+    TexCrdSetMethod *tex_crd = new (malloc(sizeof(TexCrdSetMethod) + sizeof(size_t))) TexCrdSetMethod[1];
+    AddPrimMethod *add_prim = new (malloc(sizeof(AddPrimMethod) + sizeof(size_t))) AddPrimMethod[1];
+    RepeatPrimMethod *repeat_prim = new (malloc(sizeof(RepeatPrimMethod) + sizeof(size_t))) RepeatPrimMethod[1];
 
     depth_color[0].top_z = -30.0f;
     depth_color[0].bottom_z = -300.0f;
 
     RMap *old_map = rmaps[2];
     if (old_map != 0) {
+#if defined(_WIN64)
+        delete[] old_map;
+#else
         int *array_cookie = &old_map[-1].method_index.cur_index;
         if (old_map[-1].method_index.cur_index == 0) {
             if (array_cookie != 0)
@@ -9271,12 +9326,13 @@ Liberr GraphicPieces::init_naval_unit_map(void)
         } else {
             old_map->__vecDelDtor(7);
         }
+#endif
         rmaps[2] = 0;
     }
 
-    RMap *rmap = new (malloc(0x5c)) RMap[1];
-    PtrArray<RMethod> *methods = new (malloc(0x20)) PtrArray<RMethod>[1];
-    RenderStateMethod *render_state_method = new (malloc(0x14)) RenderStateMethod[1];
+    RMap *rmap = new (malloc(sizeof(RMap) + sizeof(size_t))) RMap[1];
+    PtrArray<RMethod> *methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    RenderStateMethod *render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(size_t))) RenderStateMethod[1];
 
     render_state_method->set_render_state(render_states.list[4]);
 
@@ -9290,8 +9346,8 @@ Liberr GraphicPieces::init_naval_unit_map(void)
     rmap->add_method(1, methods);
     rmap->add_method(4, methods);
 
-    methods = new (malloc(0x20)) PtrArray<RMethod>[1];
-    render_state_method = new (malloc(0x14)) RenderStateMethod[1];
+    methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(size_t))) RenderStateMethod[1];
     render_state_method->set_render_state(render_states.list[5]);
 
     append_render_method(methods, render_state_method);
@@ -9302,8 +9358,8 @@ Liberr GraphicPieces::init_naval_unit_map(void)
 
     rmap->add_method(2, methods);
 
-    methods = new (malloc(0x20)) PtrArray<RMethod>[1];
-    render_state_method = new (malloc(0x14)) RenderStateMethod[1];
+    methods = new (malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t))) PtrArray<RMethod>[1];
+    render_state_method = new (malloc(sizeof(RenderStateMethod) + sizeof(size_t))) RenderStateMethod[1];
     render_state_method->set_render_state(render_states.list[6]);
 
     append_render_method(methods, render_state_method);
@@ -9363,7 +9419,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
     methods->length++;
 
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[0]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[0], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9377,7 +9437,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
 
     methods = new PtrArray<RMethod>[1];
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[1]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[1], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9389,7 +9453,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
     methods->length++;
 
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[0]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[0], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9408,7 +9476,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
     methods->length++;
 
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[1]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[1], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9420,7 +9492,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
     methods->length++;
 
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[0]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[0], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9434,7 +9510,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
 
     methods = new PtrArray<RMethod>[1];
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[2]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[2], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9453,7 +9533,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
     methods->length++;
 
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[2]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[2], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -9475,7 +9559,11 @@ Liberr GraphicPieces::init_land_unit_cache_map()
     methods->length++;
 
     state_method = new RenderStateMethod[1];
+#if defined(_WIN64)
+    state_method->set_render_state(render_states.list[3]);
+#else
     memcpy(static_cast<RMethod *>(state_method) + 1, &render_states.list[3], sizeof(RenderState *));
+#endif
     if (methods->size <= methods->length)
         methods->increase_size(methods->increment);
     methods->list[methods->length] = state_method;
@@ -10697,7 +10785,7 @@ Liberr GraphicPieces::close()
 {
     flush_cache();
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10714,7 +10802,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10731,7 +10819,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10748,7 +10836,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10767,7 +10855,7 @@ Liberr GraphicPieces::close()
     skeleton_names.length = 0;
     scorch_names.length = 0;
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10804,7 +10892,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10833,7 +10921,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10854,7 +10942,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10875,7 +10963,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10896,7 +10984,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -10977,7 +11065,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -11008,7 +11096,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -11033,7 +11121,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -11054,7 +11142,7 @@ Liberr GraphicPieces::close()
         profile.~ProfileLog();
     }
     {
-        __int64 profile_storage[4];
+        __int64 profile_storage[(sizeof(ProfileLog) + sizeof(__int64) - 1) / sizeof(__int64)];
         ProfileLog &profile = *reinterpret_cast<ProfileLog *>(profile_storage);
         profile.name.hash_value = 0;
         profile.name.hash_value_insensitive = 0;
@@ -11234,8 +11322,14 @@ Liberr GraphicPieces::init(int show_status)
             free(data_pieces.list);
         data_pieces.size = count;
         if (count > 0)
+#if defined(_WIN64)
+            data_pieces.list = (RData **)malloc(
+                (size_t)count > (size_t)-1 / sizeof(RData *) ? (size_t)-1 :
+                (size_t)count * sizeof(RData *));
+#else
             data_pieces.list = (RData **)malloc(
                 (unsigned int)count > 0x3fffffff ? (size_t)-1 : (size_t)count * 4);
+#endif
     }
     count = first_ammo_piece;
     data_pieces.length = count;
@@ -12291,8 +12385,12 @@ Liberr GraphicPieces::flush_doobers(int)
     GraphicPieces &gp = MiscAccess::graphic_pieces;
     String *name = &int_str_array->list[ISTR_DOOBERS];
 
+#if defined(_WIN64)
+    the_card.gs_card->set_poly_count_type(*name);
+#else
     ((void (__thiscall **)(GSGraphicCard *, String *))*(void ***)the_card.gs_card)[12](
         the_card.gs_card, name);
+#endif
 
     for (int i = gp.first_land_doober_piece; i < gp.first_land_doober_piece + gp.num_land_doober_pieces; i++) {
         RData *rd = gp.data_pieces.list[i];
@@ -12489,8 +12587,12 @@ Liberr GraphicPieces::draw_explosions()
 
         if (drew)
         {
+#if defined(_WIN64)
+            the_card.gs_card->set_poly_count_type(int_str_array->list[ISTR_EFFECTS]);
+#else
             ((void (__thiscall *)(void *, String *))(*(void ***)the_card.gs_card)[12])(
                 the_card.gs_card, &int_str_array->list[ISTR_EFFECTS]);
+#endif
             rdata->flags |= 4;
             rdata->execute(1, 0);
         }
@@ -12499,8 +12601,12 @@ Liberr GraphicPieces::draw_explosions()
     RData *rd = gp.data_pieces.list[gp.first_explosion_piece];
     if (rd != 0)
     {
+#if defined(_WIN64)
+        the_card.gs_card->set_poly_count_type(int_str_array->list[ISTR_EFFECTS]);
+#else
         ((void (__thiscall *)(void *, String *))(*(void ***)the_card.gs_card)[12])(
             the_card.gs_card, &int_str_array->list[ISTR_EFFECTS]);
+#endif
         rd->flags |= 4;
         rd->execute(1, 0);
         rd->parameters.length = 0;
@@ -12613,9 +12719,13 @@ Liberr GraphicPieces::expire_building_graphics(int build)
             for (int o = 2000; o < objects.build_mark[who]; ++o)
             {
                 // Preserve the original Object slot 0x10.
+#if defined(_WIN64)
+                if (objects.lists[who].list[o]->is_valid_build() &&
+#else
                 if (reinterpret_cast<int (__thiscall *)(Object *)>(
                         (*reinterpret_cast<void ***>(objects.lists[who].list[o]))[4])(
                         objects.lists[who].list[o]) &&
+#endif
                     objects.lists[who].list[o]->ptype->type == build)
                 {
                     int gpiece = objects.lists[who].list[o]->get_gpiece();
@@ -12781,6 +12891,13 @@ Liberr GraphicPieces::init_trees()
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_GraphicPieces.obj_0a683520/00904090.c
 // SOURCE: main/game/graphicpieces.cpp:8176
 // STATUS: unowned
+#if defined(_WIN64)
+inline FaceArray *FaceScratchPacket::get_faces() { return &faces; }
+inline Vert4Array *Vert4Packet::get_verts() { return &verts; }
+inline Vert3Array *Vert3ScratchPacket::get_verts() { return &verts; }
+inline TexArray *TexcrdScratchPacket::get_texs() { return &texs; }
+inline SimpleArray<unsigned long> *DiffuseScratchPacket::get_diffuse_colors() { return &diffuse_colors; }
+#endif
 Liberr GraphicPieces::clear_doobers()
 {
     GraphicPieces *gp = &MiscAccess::graphic_pieces;
@@ -12790,6 +12907,18 @@ Liberr GraphicPieces::clear_doobers()
         do {
             RData *r = gp->data_pieces.list[i];
             if (r != 0 && gp->doober_used.list[i - first] != 0) {
+#if defined(_WIN64)
+                if (r->packets[FACE_SCRATCH_PACKET])
+                    static_cast<FaceScratchPacket *>(r->packets[FACE_SCRATCH_PACKET])->get_faces()->length = 0;
+                if (r->packets[VERT4_PACKET])
+                    static_cast<Vert4Packet *>(r->packets[VERT4_PACKET])->get_verts()->length = 0;
+                else if (r->packets[VERT3_SCRATCH_PACKET])
+                    static_cast<Vert3ScratchPacket *>(r->packets[VERT3_SCRATCH_PACKET])->get_verts()->length = 0;
+                if (r->packets[TEXCRD_SCRATCH_PACKET])
+                    static_cast<TexcrdScratchPacket *>(r->packets[TEXCRD_SCRATCH_PACKET])->get_texs()->length = 0;
+                if (r->packets[DIFFUSE_SCRATCH_PACKET])
+                    static_cast<DiffuseScratchPacket *>(r->packets[DIFFUSE_SCRATCH_PACKET])->get_diffuse_colors()->length = 0;
+#else
                 RPacket *p = r->packets[FACE_SCRATCH_PACKET];
                 if (p != 0)
                     reinterpret_cast<FaceArray *>(p + 1)->length = 0;
@@ -12804,6 +12933,7 @@ Liberr GraphicPieces::clear_doobers()
                 p = r->packets[DIFFUSE_SCRATCH_PACKET];
                 if (p != 0)
                     reinterpret_cast<SimpleArray<unsigned long> *>(p + 1)->length = 0;
+#endif
             }
             first = i - gp->first_land_doober_piece;
             i += 2;
@@ -12906,9 +13036,21 @@ Liberr GraphicPieces::restore_from_resolution_change(int old_resolution, int new
 
 Liberr GraphicPieces::init_bounding_volumes(RData *rdata, XMLNode *node)
 {
+#if defined(_WIN64)
+    alignas(XMLElement) unsigned char bounding_storage[sizeof(XMLElement)];
+#else
     unsigned long bounding_storage[(sizeof(XMLElement) + 3) / 4];
+#endif
+#if defined(_WIN64)
+    alignas(XMLElement) unsigned char current_storage[sizeof(XMLElement)];
+#else
     unsigned long current_storage[(sizeof(XMLElement) + 3) / 4];
+#endif
+#if defined(_WIN64)
+    alignas(ObjectArray<XMLElement>) unsigned char elements_storage[sizeof(ObjectArray<XMLElement>)];
+#else
     unsigned long elements_storage[(sizeof(ObjectArray<XMLElement>) + 3) / 4];
+#endif
     XMLElement &bounding_node = *new (bounding_storage) XMLElement;
     XMLElement &current_element = *new (current_storage) XMLElement;
     ObjectArray<XMLElement> &elements = *new (elements_storage) ObjectArray<XMLElement>;
@@ -13206,14 +13348,22 @@ int GraphicPieces::ensure_emitter(ParticleSourceDesc &source, int check)
         if (empty_particle_emitters.length) {
             ParticleEmitter *emitter = empty_particle_emitters.list[empty_particle_emitters.length - 1];
             if (particle_emitters.size <= particle_emitters.length)
+#if defined(_WIN64)
+                array_grow(particle_emitters, particle_emitters.increment);
+#else
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(particle_emitters).ArrayBaseSimpleCopy<int>::increase_size(particle_emitters.increment);
+#endif
             particle_emitters.list[particle_emitters.length] = emitter;
             ++particle_emitters.length;
             --empty_particle_emitters.length;
         } else {
             ParticleEmitter *emitter = new ParticleEmitter[1];
             if (particle_emitters.size <= particle_emitters.length)
+#if defined(_WIN64)
+                array_grow(particle_emitters, particle_emitters.increment);
+#else
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(particle_emitters).ArrayBaseSimpleCopy<int>::increase_size(particle_emitters.increment);
+#endif
             particle_emitters.list[particle_emitters.length] = emitter;
             ++particle_emitters.length;
         }
@@ -13937,7 +14087,7 @@ Liberr GraphicPieces::verify_load(int piece)
                             if (data_pieces.list[piece]->unit_data)
                                 free(data_pieces.list[piece]->unit_data);
                             data_pieces.list[piece]->unit_data = 0;
-                            data_pieces.list[piece]->build_data = (BuildRDataStruct *)malloc(0x30);
+                            data_pieces.list[piece]->build_data = (BuildRDataStruct *)malloc(sizeof(BuildRDataStruct));
                             data_pieces.list[piece]->build_data->build_half_tcoord = 0;
                             data_pieces.list[piece]->build_data->build_construction = 0;
                             data_pieces.list[piece]->flags |= 2;
@@ -14371,7 +14521,12 @@ Liberr GraphicPieces::emit_queue_particles(float amount, GraphicChad &chad)
             count = 4;
 
         desc.system_type =
+#if defined(_WIN64)
+            // x86: 0x810 + type*2 == quick_particle_lookups + (type-414)*2.
+            quick_particle_lookups[get_type(desc.gpiece) - 414];
+#else
             reinterpret_cast<short *>(&falling_build_who.list)[get_type(desc.gpiece)];
+#endif
 
         if (desc.system_type != -1) {
             unsigned int i = 0;
@@ -16456,7 +16611,14 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
         } while (i < graphicPieces->add_ons.length);
     }
 
-    // ShockWave's private fields prevent replacing this inherited raw loop.
+    // Use the compiler's ShockWave layout on x64; retain the recovered x86 loop.
+#if defined(_WIN64)
+    for (i = 0; i < graphicPieces->shock_waves.length; ++i) {
+        ShockWave &wave = graphicPieces->shock_waves.list[i];
+        if (wave.valid != 0 && wave.num_frames + wave.first_frame < GameAccessConst::gamec.frame)
+            wave.valid = 0;
+    }
+#else
     i = 0;
     if (0 < graphicPieces->shock_waves.length) {
         int offset = 0;
@@ -16471,6 +16633,7 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
             offset += 0x2c;
         } while (i < graphicPieces->shock_waves.length);
     }
+#endif
 
     Underlays::inc_time(elapsed);
     SmokeTrails::inc_time(elapsed);
@@ -16494,9 +16657,13 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
                 if (emitter->valid == 0) {
                     if (graphicPieces->empty_particle_emitters.size <=
                         graphicPieces->empty_particle_emitters.length) {
+#if defined(_WIN64)
+                        array_grow(graphicPieces->empty_particle_emitters, (int)graphicPieces->empty_particle_emitters.increment);
+#else
                         ((ArrayBaseSimpleCopy<int> *)&graphicPieces->empty_particle_emitters)
                             ->ArrayBaseSimpleCopy<int>::increase_size(
                                 (int)graphicPieces->empty_particle_emitters.increment);
+#endif
                     }
                     graphicPieces->empty_particle_emitters
                         .list[graphicPieces->empty_particle_emitters.length] = emitter;
@@ -16521,9 +16688,13 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
                 if (emitter->valid == 0) {
                     if (graphicPieces->empty_particle_emitters.size <=
                         graphicPieces->empty_particle_emitters.length) {
+#if defined(_WIN64)
+                        array_grow(graphicPieces->empty_particle_emitters, (int)graphicPieces->empty_particle_emitters.increment);
+#else
                         ((ArrayBaseSimpleCopy<int> *)&graphicPieces->empty_particle_emitters)
                             ->ArrayBaseSimpleCopy<int>::increase_size(
                                 (int)graphicPieces->empty_particle_emitters.increment);
+#endif
                     }
                     graphicPieces->empty_particle_emitters
                         .list[graphicPieces->empty_particle_emitters.length] = emitter;
@@ -16540,9 +16711,13 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
                     if (emitter->valid == 2) {
                         if (graphicPieces->stopped_particle_emitters.size <=
                             graphicPieces->stopped_particle_emitters.length) {
+#if defined(_WIN64)
+                            array_grow(graphicPieces->stopped_particle_emitters, (int)graphicPieces->stopped_particle_emitters.increment);
+#else
                             ((ArrayBaseSimpleCopy<int> *)&graphicPieces->stopped_particle_emitters)
                                 ->ArrayBaseSimpleCopy<int>::increase_size(
                                     (int)graphicPieces->stopped_particle_emitters.increment);
+#endif
                         }
                         graphicPieces->stopped_particle_emitters
                             .list[graphicPieces->stopped_particle_emitters.length] = emitter;
@@ -16568,9 +16743,13 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
 
                 if (graphicPieces->empty_particle_emitters.size <=
                     graphicPieces->empty_particle_emitters.length) {
+#if defined(_WIN64)
+                    array_grow(graphicPieces->empty_particle_emitters, (int)graphicPieces->empty_particle_emitters.increment);
+#else
                     ((ArrayBaseSimpleCopy<int> *)&graphicPieces->empty_particle_emitters)
                         ->ArrayBaseSimpleCopy<int>::increase_size(
                             (int)graphicPieces->empty_particle_emitters.increment);
+#endif
                 }
                 graphicPieces->empty_particle_emitters
                     .list[graphicPieces->empty_particle_emitters.length] = emitter;
@@ -16588,9 +16767,13 @@ Liberr GraphicPieces::inc_time(unsigned long elapsed)
 
                 if (graphicPieces->empty_particle_emitters.size <=
                     graphicPieces->empty_particle_emitters.length) {
+#if defined(_WIN64)
+                    array_grow(graphicPieces->empty_particle_emitters, (int)graphicPieces->empty_particle_emitters.increment);
+#else
                     ((ArrayBaseSimpleCopy<int> *)&graphicPieces->empty_particle_emitters)
                         ->ArrayBaseSimpleCopy<int>::increase_size(
                             (int)graphicPieces->empty_particle_emitters.increment);
+#endif
                 }
                 graphicPieces->empty_particle_emitters
                     .list[graphicPieces->empty_particle_emitters.length] = emitter;
@@ -16834,20 +17017,33 @@ Liberr GraphicPieces::clear_batch(RenderBatchType batch)
 // STATUS: unowned
 Liberr GraphicPieces::close_rmap(int map_index)
 {
+#if defined(_WIN64)
+    size_t* array_cookie;
+#else
     int* array_cookie;
+#endif
     RMap* map;
 
     map = this->rmaps[map_index];
     if (map != (RMap*)0)
     {
+#if defined(_WIN64)
+        array_cookie = reinterpret_cast<size_t *>(map) - 1;
+        if (*array_cookie != 0)
+#else
         array_cookie = &map[-1].method_index.cur_index;
         if (map[-1].method_index.cur_index != 0)
+#endif
         {
             map->~RMap();
             this->rmaps[map_index] = (RMap*)0;
             return LIBERR_OK;
         }
+#if defined(_WIN64)
+        if (array_cookie != 0)
+#else
         if (array_cookie != (int*)0)
+#endif
         {
             free(array_cookie);
         }

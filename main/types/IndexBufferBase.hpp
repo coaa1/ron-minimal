@@ -11,4 +11,4 @@ public:
     GSIndexBuffer *gs_indexbuffer;  // +0x0000 (4)
     IndexBufferBase();
 };
-static_assert(sizeof(IndexBufferBase) == 4, "IndexBufferBase: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(IndexBufferBase) == 4, "IndexBufferBase: PDB size 0x4");

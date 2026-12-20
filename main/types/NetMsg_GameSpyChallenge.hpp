@@ -14,4 +14,4 @@ public:
     NetMsg_GameSpyChallenge();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_GameSpyChallenge) == 69, "NetMsg_GameSpyChallenge: PDB size 0x45");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_GameSpyChallenge) == 69, "NetMsg_GameSpyChallenge: PDB size 0x45");

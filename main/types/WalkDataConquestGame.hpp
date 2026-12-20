@@ -21,4 +21,4 @@ public:
     // compiler-generated: WalkDataConquestGame & operator=(WalkDataConquestGame &&)
     // compiler-generated: WalkDataConquestGame & operator=(const WalkDataConquestGame &)
 };
-static_assert(sizeof(WalkDataConquestGame) == 4, "WalkDataConquestGame: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(WalkDataConquestGame) == 4, "WalkDataConquestGame: PDB size 0x4");

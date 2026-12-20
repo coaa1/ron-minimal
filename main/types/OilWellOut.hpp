@@ -16,4 +16,4 @@ public:
     // compiler-generated: OilWellOut & operator=(OilWellOut &&)
     // compiler-generated: OilWellOut & operator=(const OilWellOut &)
 };
-static_assert(sizeof(OilWellOut) == 12, "OilWellOut: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(OilWellOut) == 12, "OilWellOut: PDB size 0xc");

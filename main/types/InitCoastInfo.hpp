@@ -24,4 +24,4 @@ public:
     // compiler-generated: InitCoastInfo & operator=(const InitCoastInfo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(InitCoastInfo) == 40, "InitCoastInfo: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(InitCoastInfo) == 40, "InitCoastInfo: PDB size 0x28");

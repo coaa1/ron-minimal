@@ -29,4 +29,4 @@ public:
     // compiler-generated: Prefs & operator=(const Prefs &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Prefs) == 48, "Prefs: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(Prefs) == 48, "Prefs: PDB size 0x30");

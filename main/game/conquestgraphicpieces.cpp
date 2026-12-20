@@ -92,7 +92,7 @@ enum { MISSING_TRANSFORM_REPORT_LINE = 821, MISSING_ANIMATION_REPORT_LINE = 836 
 // The original allocates one-element arrays with malloc and a four-byte cookie.
 template<class T> static __forceinline T *allocate_single_array()
 {
-    void *storage = malloc(sizeof(T) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(T) + sizeof(size_t));
     return storage ? new (storage) T[1] : 0;
 }
 
@@ -422,7 +422,7 @@ int NamedArray<RParam>::increase_size(int amount)
     }
     count = size + amount;
     unsigned int bytes = count > 0xffffffffu / sizeof(String) ? 0xffffffffu : count * sizeof(String);
-    void *block = malloc(bytes > 0xfffffffbu ? 0xffffffffu : bytes + 4);
+    void *block = malloc(bytes > 0xfffffffbu ? 0xffffffffu : bytes + sizeof(size_t));
     String *new_namelist = block ? new (block) String[count] : 0;
     size += amount;
     if ((signed char)flags < 0)
@@ -516,7 +516,7 @@ Liberr ConquestGraphicPieces::init_piece(String &name, XMLElement &piece_element
 {
     String model_path;
     String texture_path;
-    RData *render_data = new (malloc(sizeof(RData) + sizeof(unsigned int))) RData[1];
+    RData *render_data = new (malloc(sizeof(RData) + sizeof(size_t))) RData[1];
     render_data->map = &rmap;
     render_data->scale = 1.0f;
 
@@ -561,23 +561,23 @@ Liberr ConquestGraphicPieces::init_piece(String &name, XMLElement &piece_element
 
 Liberr ConquestGraphicPieces::init_map()
 {
-    void *allocation = malloc(0x2c);
+    void *allocation = malloc(sizeof(BasicTransformMethod) + sizeof(size_t));
     BasicTransformMethod *local_14;
     if (allocation == 0) local_14 = 0;
     else local_14 = new (allocation) BasicTransformMethod[1];
 
-    allocation = malloc(0x14);
+    allocation = malloc(sizeof(AddPrimMethod) + sizeof(size_t));
     AddPrimMethod *puVar2;
     if (allocation == 0) puVar2 = 0;
     else puVar2 = new (allocation) AddPrimMethod[1];
     puVar2[0].skip_copy = 1;
 
-    allocation = malloc(0x20);
+    allocation = malloc(sizeof(PtrArray<RMethod>) + sizeof(size_t));
     PtrArray<RMethod> *pPVar3;
     if (allocation == 0) pPVar3 = 0;
     else pPVar3 = new (allocation) PtrArray<RMethod>[1];
 
-    allocation = malloc(0x14);
+    allocation = malloc(sizeof(RenderStateMethod) + sizeof(size_t));
     RenderStateMethod *puVar4;
     if (allocation == 0) puVar4 = 0;
     else puVar4 = new (allocation) RenderStateMethod[1];
@@ -630,8 +630,8 @@ void ConquestGraphicPieces::close()
         RData *piece = list[index];
         if (piece != 0) {
             // The zero-count cookie frees storage without invoking a destructor.
-            if (((unsigned int *)piece)[-1] == 0) {
-                free((char *)piece - 4);
+            if (((uintptr_t *)piece)[-1] == 0) {
+                free((char *)piece - sizeof(uintptr_t));
             } else {
                 piece->__vecDelDtor(7); // slot 0x0; preserve vector-delete flags
             }

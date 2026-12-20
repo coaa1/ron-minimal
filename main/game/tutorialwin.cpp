@@ -171,7 +171,7 @@ int ObjectArray<IFaceButton>::init(int n, int)
     delete[] list;
     size = n;
     if (n > 0)
-        list = new (malloc((unsigned int)n > (0xffffffffu - 4) / sizeof(IFaceButton) ? 0xffffffffu : (unsigned int)n * sizeof(IFaceButton) + 4)) IFaceButton[n];
+        list = new (malloc((unsigned int)n > (0xffffffffu - 4) / sizeof(IFaceButton) ? 0xffffffffu : (unsigned int)n * sizeof(IFaceButton) + sizeof(size_t))) IFaceButton[n];
     return 0;
 }
 
@@ -956,7 +956,7 @@ void TutorialWin::on_button_clicked(Button *button)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_tutorialwin.obj_24f7946b/007bdbb0.c
 // SOURCE: main/game/tutorialwin.cpp:290
 // STATUS: unowned
-void TutorialWin::on_button_clicked(int)
+void TutorialWin::on_button_clicked(intptr_t)
 {
     return;
 }

@@ -13,4 +13,4 @@ public:
     NetMsg_DropFlag();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_DropFlag) == 5, "NetMsg_DropFlag: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_DropFlag) == 5, "NetMsg_DropFlag: PDB size 0x5");

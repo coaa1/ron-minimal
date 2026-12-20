@@ -55,4 +55,4 @@ public:
     void invert();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Stack<BRTree<TreeNode<PathNode *,int> *,unsigned long> *>) == 16, "Stack<BRTree<TreeNode<PathNode *,int> *,unsigned long> *>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Stack<BRTree<TreeNode<PathNode *,int> *,unsigned long> *>) == 16, "Stack<BRTree<TreeNode<PathNode *,int> *,unsigned long> *>: PDB size 0x10");

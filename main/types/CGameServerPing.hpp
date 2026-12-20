@@ -22,4 +22,4 @@ public:
     // compiler-generated: CGameServerPing & operator=(CGameServerPing &&)
     // compiler-generated: CGameServerPing & operator=(const CGameServerPing &)
 };
-static_assert(sizeof(CGameServerPing) == 8, "CGameServerPing: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(CGameServerPing) == 8, "CGameServerPing: PDB size 0x8");

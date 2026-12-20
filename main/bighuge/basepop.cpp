@@ -6,6 +6,7 @@
 // FUNCTIONS: 70 (crt-or-library 1, game 69)
 #include "basepop.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Dialog.hpp"
 #include "../types/StringListEntry.hpp"
 #include "../types/GraphSys.hpp"
@@ -1284,7 +1285,7 @@ long BasePop::exec(int, int (__cdecl *)(void))
         else
             dialog->dialog_flags &= 0xfffffffc;
         if (dialog_edit_default.curr_len && dialog->get_editgroup())
-            dialog->get_editgroup()->set_default(dialog_edit_default, (int)dialog);
+            dialog->get_editgroup()->set_default(dialog_edit_default, (int)(intptr_t)dialog); // Safe: set_default ignores its position argument.
         int i = 0;
         if (dialog_type == 4) {
             if (0 < itemlist.length) {
@@ -1813,7 +1814,7 @@ Liberr BasePop::calculate_dimensions()
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_basepop.obj_f9217e55/0052f730.c
 // SOURCE: main/bighuge/basepop.cpp:1825
 // STATUS: unowned
-void BasePop::on_button_clicked(int id)
+void BasePop::on_button_clicked(intptr_t id)
 {
     result = 0;
     if (dialog) {

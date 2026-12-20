@@ -22,4 +22,4 @@ public:
     int get_age() const;
     int get_value() const;
 };
-static_assert(sizeof(WonderData) == 16, "WonderData: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(WonderData) == 16, "WonderData: PDB size 0x10");

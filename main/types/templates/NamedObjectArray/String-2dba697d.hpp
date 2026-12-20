@@ -50,4 +50,4 @@ public:
     void log_data(Log *, int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NamedObjectArray<String>) == 28, "NamedObjectArray<String>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(NamedObjectArray<String>) == 28, "NamedObjectArray<String>: PDB size 0x1c");

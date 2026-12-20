@@ -27,4 +27,4 @@ public:
     // compiler-generated: ~CCallback<Steam,GSClientDeny_t,1>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallback<Steam,GSClientDeny_t,1>) == 24, "CCallback<Steam,GSClientDeny_t,1>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(CCallback<Steam,GSClientDeny_t,1>) == 24, "CCallback<Steam,GSClientDeny_t,1>: PDB size 0x18");

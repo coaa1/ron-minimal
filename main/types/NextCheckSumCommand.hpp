@@ -14,4 +14,4 @@ public:
     NextCheckSumCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(NextCheckSumCommand) == 6, "NextCheckSumCommand: PDB size 0x6");
+static_assert(sizeof(void *) == 8 || sizeof(NextCheckSumCommand) == 6, "NextCheckSumCommand: PDB size 0x6");

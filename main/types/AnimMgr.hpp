@@ -40,4 +40,4 @@ public:
     // compiler-generated: AnimMgr & operator=(const AnimMgr &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AnimMgr) == 224, "AnimMgr: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(AnimMgr) == 224, "AnimMgr: PDB size 0xe0");

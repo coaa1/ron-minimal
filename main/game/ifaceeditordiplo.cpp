@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 28 (game 19, template-instantiation 9)
+#include "../basic/arraygrow.hpp"
 #include "ifaceeditordiplo.hpp"
 #include "../types/CheckBox.hpp"
 #include "../types/IFaceComboBox.hpp"
@@ -32,7 +33,25 @@
 #include "../types/Error.hpp"
 #include "../types/StringGuts.hpp"
 #include "../types/Liberr.hpp"
-#include "../types/templates/ObjectArray/PullDownStruct-70dec7ea.bodies.hpp"  // elem_bodies.py
+#if defined(_WIN64)
+// The shared recovered body reserves a four-byte new[] cookie. Let the
+// compiler allocate the native cookie and use the native element stride.
+static int grow_editor_pulldowns(ObjectArray<PullDownStruct> &array, int amount) {
+    if (amount == 0) { if (array.size == 0) return 0; }
+    else if (amount < 0) amount = array.size ? array.size : 4;
+    unsigned int count = array.size + amount;
+    PullDownStruct *replacement = new PullDownStruct[count];
+    array.size += amount;
+    if (array.flags & 0x80) array.length = array.size;
+    if (array.list) {
+        for (int i = 0; i < array.length; ++i) replacement[i] = array.list[i];
+        delete[] array.list;
+    }
+    array.list = replacement;
+    return 0;
+}
+#else
+#endif
 
 #include "../globals/basic/stringtable.hpp"
 
@@ -157,7 +176,7 @@ void ObjectArray<CheckBox>::operator=(const ObjectArray<CheckBox>& copy) {
     if (copy.size > size) {
         int amount = copy.size - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment)) amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount);
         }
     }
@@ -201,8 +220,12 @@ void ObjectArray<PullDownStruct>::operator=(const ObjectArray<PullDownStruct>& c
     if (copy.size > size) {
         int amount = copy.size - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment)) amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
+#if defined(_WIN64)
+            grow_editor_pulldowns(*this, amount);
+#else
             ObjectArray<PullDownStruct>::increase_size(amount);
+#endif
         }
     }
     length = copy.length;
@@ -260,6 +283,7 @@ int ObjectArray<IFaceComboBox >::increase_size(int amount) {
 // FUNCLET: 0x00aa9118 8 __unwindfunclet$?on_redraw@IFaceEditorDiplo@@UAEXXZ$1
 // STATIC-LOCAL:
 void IFaceEditorDiplo::on_redraw() {
+    // Color is a pointer-free 12-byte value; unsigned long stays 32-bit on Win64.
     volatile unsigned long *color = reinterpret_cast<volatile unsigned long *>(&text_color[0]);
     const unsigned long *white = reinterpret_cast<const unsigned long *>(&WHITE);
     color[0] = white[0];
@@ -320,6 +344,7 @@ int __thiscall IFaceEditorDiplo::on_combobox_select(int, int)
 }
 // gc40 castfix: receivers of LTCG constant-this callees
 #include "../globals/game/miscaccess.hpp"
+#include "../types/templates/ObjectArray/PullDownStruct-70dec7ea.bodies.hpp"  // elem_bodies.py
 
 // FUNCTION: riseofnations 0x00984ed0 264
 // STATUS: residue
@@ -363,7 +388,7 @@ int IFaceEditorDiplo::on_check_clicked(int id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifaceeditordiplo.obj_a506de73/00984fe0.c
 // SOURCE: main/game/ifaceeditordiplo.cpp:267
 // STATUS: unowned
-void IFaceEditorDiplo::on_button_clicked(int)
+void IFaceEditorDiplo::on_button_clicked(intptr_t)
 {
 }
 
@@ -401,7 +426,7 @@ void IFaceEditorDiplo::on_button_up(int)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifaceeditordiplo.obj_a506de73/00985010.c
 // SOURCE: main/game/ifaceeditordiplo.cpp:248
 // STATUS: unowned
-void IFaceEditorDiplo::on_button_move(int)
+void IFaceEditorDiplo::on_button_move(intptr_t)
 {
     return;
 }

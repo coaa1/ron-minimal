@@ -27,4 +27,4 @@ public:
     // compiler-generated: PtrArray<OilWell> & operator=(const PtrArray<OilWell> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<OilWell>) == 28, "PtrArray<OilWell>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<OilWell>) == 28, "PtrArray<OilWell>: PDB size 0x1c");

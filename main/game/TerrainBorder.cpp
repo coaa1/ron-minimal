@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 18 (game 13, template-instantiation 5)
 #include "TerrainBorder.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/TerrainBorder.hpp"
 #include "../types/Camera.hpp"
 #include "../types/GraphSys.hpp"
@@ -176,7 +177,7 @@ static __forceinline void append_border_bucket_data(BorderBuckets &buckets,
 {
     // ICF shares pointer-array growth with the int array implementation.
     if (buckets.length >= buckets.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&buckets)->ArrayBaseSimpleCopy<int>::increase_size(buckets.increment);
+        array_grow(buckets, buckets.increment);
     buckets.list[buckets.length++] = data;
 }
 
@@ -528,10 +529,10 @@ void TerrainBorder::build_edge(int wx, int wy, int dirx, int diry,
         small_data = new WCoordBorderData[1];
         large_data = new WCoordBorderData[1];
         if (small_buckets.length >= small_buckets.size)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&small_buckets)->ArrayBaseSimpleCopy<int>::increase_size(small_buckets.increment);
+            array_grow(small_buckets, small_buckets.increment);
         small_buckets.list[small_buckets.length++] = small_data;
         if (large_buckets.length >= large_buckets.size)
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&large_buckets)->ArrayBaseSimpleCopy<int>::increase_size(large_buckets.increment);
+            array_grow(large_buckets, large_buckets.increment);
         large_buckets.list[large_buckets.length++] = large_data;
         bucket = small_buckets.length-1;
     }

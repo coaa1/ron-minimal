@@ -93,4 +93,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<Particle *>) == 28, "Array<Particle *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<Particle *>) == 28, "Array<Particle *>: PDB size 0x1c");

@@ -129,7 +129,12 @@ Special::Special()
 void Special::walk_data(DataWalk *walk)
 {
     // Preserve the original object-address argument, although the callee ignores length.
+#if defined(_WIN64)
+    // Array<ActiveSpell>::walk_data ignores this argument; no pointer conversion is needed.
+    active_spells.walk_data(walk, 0);
+#else
     active_spells.walk_data(walk, (int)this);
+#endif
     // Walk the six serialized bytes, excluding the two trailing padding bytes.
     walk->walk_function(&special, reinterpret_cast<char *>(&who) + sizeof(who)); // slot 0x00
 }

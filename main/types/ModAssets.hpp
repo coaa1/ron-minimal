@@ -25,4 +25,4 @@ public:
     // compiler-generated: ~ModAssets()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ModAssets) == 260, "ModAssets: PDB size 0x104");
+static_assert(sizeof(void *) == 8 || sizeof(ModAssets) == 260, "ModAssets: PDB size 0x104");

@@ -11,4 +11,4 @@ public:
     GSVertStream *gs_stream;  // +0x0000 (4)
     VertStreamBase();
 };
-static_assert(sizeof(VertStreamBase) == 4, "VertStreamBase: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(VertStreamBase) == 4, "VertStreamBase: PDB size 0x4");

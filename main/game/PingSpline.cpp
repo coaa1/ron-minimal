@@ -160,10 +160,15 @@ enum {
 
 static __forceinline void recycle_ping(PingStripSplineRender *render)
 {
+#if defined(_WIN64)
+    // Let the compiler adjust the Recycler base for the native class layout.
+    render->push();
+#else
     // The original's base-pointer adjustment maps address -5 to null.
     if (render == reinterpret_cast<PingStripSplineRender *>(-5))
         render = 0;
     Recycler<PingStripSplineRender>::temp_pool.push(render);
+#endif
 }
 
 
@@ -547,10 +552,16 @@ void PingSplineGenerator::issue_spline(int who)
 
     String warning(loc_str_array_orig.list[LSTR_SPLINE_FLOOD_WARNING]);
     MiscAccess::message_win.next_message_color = WHITE;
+#if defined(_WIN64)
+    // add_message ignores delta_time and doober; neither argument carries a pointer.
+    MiscAccess::message_win.add_message(warning, Coord(-1), Coord(-1), 0, RED,
+        -1, 0, 0, 0, 0);
+#else
     // Preserve the original's otherwise surprising message-window pointer arguments.
     MiscAccess::message_win.add_message(warning, Coord(-1), Coord(-1), 0, RED,
         -1, reinterpret_cast<int>(&MiscAccess::message_win), 0, 0,
         reinterpret_cast<int>(&MiscAccess::message_win));
+#endif
     ::sound_global.play(S_INVALID_ORDER);
     if (IFaceDiploBase::current) {
         StringBox *chat = IFaceDiploBase::current->find_stringbox(

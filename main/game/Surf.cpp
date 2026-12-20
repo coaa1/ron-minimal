@@ -4,7 +4,9 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 73 (game 60, template-instantiation 13)
+#include "../basic/arraygrow.hpp"
 #include "Surf.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/templates/Vector/float-99e6652f.hpp"
 #include "../types/Vert3Array.hpp"
 #include "../types/TexArray.hpp"
@@ -440,8 +442,8 @@ void SimpleArray<unsigned short>::operator=(const SimpleArray<unsigned short> &a
     if (a.size > size) {
         int add = a.size - size;
         if (add > 0) {
-            int inc = increment < 0 ? size : increment;
-            increase_size(add > inc ? add : (increment < 0 ? size : increment));
+            int inc = grow_step(*this);
+            increase_size(add > inc ? add : grow_step(*this));
         }
     }
     length = a.length;
@@ -462,9 +464,7 @@ int SimpleArray<unsigned long>::append(const unsigned long value, const int num)
     if (num > size - length) {
         int amount = length - size + num;
         if (amount >= 1) {
-            int minimum = increment < 0 ? size : increment;
-            if (amount <= minimum)
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount); // slot 0x00
         }
     }
@@ -938,8 +938,7 @@ Liberr SurfWave::init(int tex_num, String name, int time_index,
         do {
             if (sections.size <= sections.length) {
                 // LTCG shares the pointer-array allocator with the int version.
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&sections)
-                    ->ArrayBaseSimpleCopy<int>::increase_size(sections.increment);
+                array_grow(sections, sections.increment);
             }
             sections.list[sections.length++] = 0;
         } while (--remaining != 0);
@@ -949,7 +948,7 @@ Liberr SurfWave::init(int tex_num, String name, int time_index,
     if (section) {
         section->close();
     } else {
-        void *storage = malloc(sizeof(SurfWaveSection) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(SurfWaveSection) + sizeof(size_t));
         sections.list[tex_num] = storage ? new (storage) SurfWaveSection[1] : 0;
     }
 
@@ -1227,9 +1226,9 @@ Liberr SurfWaveSection::init(String name, int unused, int timing, int world)
 
     packet->can_delete_data = 1;
     for (int i = 0; i < packet->num_frames; ++i) {
-        void *verts_storage = malloc(sizeof(TexArray) + sizeof(int));
+        void *verts_storage = malloc(sizeof(TexArray) + sizeof(size_t));
         TexArray *verts = verts_storage ? new (verts_storage) TexArray[1] : 0;
-        void *texs_storage = malloc(sizeof(TexArray) + sizeof(int));
+        void *texs_storage = malloc(sizeof(TexArray) + sizeof(size_t));
         TexArray *texs = texs_storage ? new (texs_storage) TexArray[1] : 0;
         // Original 0x0089eb78/0x0089eb80: mulss by [0x00b695c8] = 3.0f (mesh units to world units), not 0.01f.
         for (int j = 0; j < packet->verts_list.list[i]->length; ++j)
@@ -1240,7 +1239,7 @@ Liberr SurfWaveSection::init(String name, int unused, int timing, int world)
         if (src->size > texs->size) {
             int diff = src->size - texs->size;
             if (diff > 0) {
-                int inc = texs->increment < 0 ? texs->size : texs->increment;
+                int inc = grow_step(*texs);
                 texs->increase_size(diff > inc ? diff : inc);
             }
         }
@@ -1417,7 +1416,7 @@ Liberr Surf::init_class()
                 texture_names.increase_size(texture_names.increment);
             texture_names.list[texture_names.length++] = msg;
 
-            void *texture_memory = malloc(sizeof(Texture) + sizeof(unsigned int));
+            void *texture_memory = malloc(sizeof(Texture) + sizeof(size_t));
             Texture *texture = texture_memory ? new (texture_memory) Texture[1] : 0;
 
             msg = element.get_attrib(int_str_array->list[ISTR_TEXTURE_FILE], EMPTY_STRING);
@@ -1435,39 +1434,39 @@ Liberr Surf::init_class()
                 surf_texture_rs_index.increase_size(surf_texture_rs_index.increment);
             surf_texture_rs_index.list[surf_texture_rs_index.length++] = 0;
 
-            void *verts_memory = malloc(sizeof(Vert3Array) + sizeof(unsigned int));
+            void *verts_memory = malloc(sizeof(Vert3Array) + sizeof(size_t));
             Vert3Array *verts = verts_memory ? new (verts_memory) Vert3Array[1] : 0;
             if (final_verts.size <= final_verts.length)
                 final_verts.increase_size(final_verts.increment);
             final_verts.list[final_verts.length++] = verts;
 
-            void *tex0_memory = malloc(sizeof(TexArray) + sizeof(unsigned int));
+            void *tex0_memory = malloc(sizeof(TexArray) + sizeof(size_t));
             TexArray *tex0 = tex0_memory ? new (tex0_memory) TexArray[1] : 0;
             if (final_tex0.size <= final_tex0.length)
                 final_tex0.increase_size(final_tex0.increment);
             final_tex0.list[final_tex0.length++] = tex0;
 
-            void *tex1_memory = malloc(sizeof(TexArray) + sizeof(unsigned int));
+            void *tex1_memory = malloc(sizeof(TexArray) + sizeof(size_t));
             TexArray *tex1 = tex1_memory ? new (tex1_memory) TexArray[1] : 0;
             if (final_tex1.size <= final_tex1.length)
                 final_tex1.increase_size(final_tex1.increment);
             final_tex1.list[final_tex1.length++] = tex1;
 
             void *color_memory =
-                malloc(sizeof(SimpleArray<unsigned long>) + sizeof(unsigned int));
+                malloc(sizeof(SimpleArray<unsigned long>) + sizeof(size_t));
             SimpleArray<unsigned long> *color =
                 color_memory ? new (color_memory) SimpleArray<unsigned long>[1] : 0;
             if (final_color.size <= final_color.length)
                 final_color.increase_size(final_color.increment);
             final_color.list[final_color.length++] = color;
 
-            void *faces_memory = malloc(sizeof(FaceArray) + sizeof(unsigned int));
+            void *faces_memory = malloc(sizeof(FaceArray) + sizeof(size_t));
             FaceArray *faces = faces_memory ? new (faces_memory) FaceArray[1] : 0;
             if (final_faces.size <= final_faces.length)
                 final_faces.increase_size(final_faces.increment);
             final_faces.list[final_faces.length++] = faces;
 
-            void *ibuf_memory = malloc(sizeof(IndexBuffer) + sizeof(unsigned int));
+            void *ibuf_memory = malloc(sizeof(IndexBuffer) + sizeof(size_t));
             IndexBuffer *ibuf = ibuf_memory ? new (ibuf_memory) IndexBuffer[1] : 0;
             if (final_ibuf.size <= final_ibuf.length)
                 final_ibuf.increase_size(final_ibuf.increment);
@@ -1481,7 +1480,7 @@ Liberr Surf::init_class()
                 cur_section_test.increase_size(cur_section_test.increment);
             cur_section_test.list[cur_section_test.length++] = 0;
 
-            void *order_memory = malloc(sizeof(SimpleArray<int>) + sizeof(unsigned int));
+            void *order_memory = malloc(sizeof(SimpleArray<int>) + sizeof(size_t));
             SimpleArray<int> *order =
                 order_memory ? new (order_memory) SimpleArray<int>[1] : 0;
             if (on_screen_section_order.size <= on_screen_section_order.length)
@@ -1506,12 +1505,12 @@ Liberr Surf::init_class()
             timeline_names.list[timeline_names.length++] = msg;
 
             void *percents_memory =
-                malloc(sizeof(SimpleArray<float>) + sizeof(unsigned int));
+                malloc(sizeof(SimpleArray<float>) + sizeof(size_t));
             SimpleArray<float> *percents =
                 percents_memory ? new (percents_memory) SimpleArray<float>[1] : 0;
 
             void *alphas_memory =
-                malloc(sizeof(SimpleArray<int>) + sizeof(unsigned int));
+                malloc(sizeof(SimpleArray<int>) + sizeof(size_t));
             SimpleArray<int> *alphas =
                 alphas_memory ? new (alphas_memory) SimpleArray<int>[1] : 0;
 
@@ -1584,7 +1583,7 @@ Liberr Surf::init_class()
         do {
             element = *entry;
 
-            void *wave_memory = malloc(sizeof(SurfWave) + sizeof(unsigned int));
+            void *wave_memory = malloc(sizeof(SurfWave) + sizeof(size_t));
             SurfWave *wave = wave_memory ? new (wave_memory) SurfWave[1] : 0;
 
             if (waves.size <= waves.length)

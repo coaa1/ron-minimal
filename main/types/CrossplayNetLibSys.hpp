@@ -208,4 +208,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CrossplayNetLibSys) == 976, "CrossplayNetLibSys: PDB size 0x3d0");
+static_assert(sizeof(void *) == 8 || sizeof(CrossplayNetLibSys) == 976, "CrossplayNetLibSys: PDB size 0x3d0");

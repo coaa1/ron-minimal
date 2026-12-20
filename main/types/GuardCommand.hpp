@@ -16,4 +16,4 @@ public:
     GuardCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(GuardCommand) == 13, "GuardCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(GuardCommand) == 13, "GuardCommand: PDB size 0xd");

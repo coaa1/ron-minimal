@@ -26,4 +26,4 @@ public:
     // compiler-generated: RecursiveFileSearch & operator=(const RecursiveFileSearch &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RecursiveFileSearch) == 624, "RecursiveFileSearch: PDB size 0x270");
+static_assert(sizeof(void *) == 8 || sizeof(RecursiveFileSearch) == 624, "RecursiveFileSearch: PDB size 0x270");

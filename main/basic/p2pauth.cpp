@@ -610,6 +610,13 @@ void CNetworkTransport::CloseConnection(CSteamID steamID)
 bool CNetworkTransport::SendNetMessage(CSteamID steamID, void *pMessage, int cubMessage)
 {
     ISteamNetworking *networking = SteamInternal_ModuleContext().SteamNetworking();
+#if defined(_WIN64)
+    // The recovered x86 word shuffle cannot carry a 64-bit buffer address.
+    // Use the declared ID/buffer/length arguments with the native SDK ABI.
+    return networking->SendP2PPacket(
+        steamID, pMessage, static_cast<unsigned int>(cubMessage),
+        k_EP2PSendReliable, 0);
+#else
     // Preserve the original's argument placement: the recovered signature does not
     // describe the words passed to the Steam SDK's SendP2PPacket in their usual order.
     unsigned int recipientWords[2] = {
@@ -620,6 +627,7 @@ bool CNetworkTransport::SendNetMessage(CSteamID steamID, void *pMessage, int cub
     return networking->SendP2PPacket(
         recipient, reinterpret_cast<const void *>(steamID.GetAccountID()), 0x410,
         k_EP2PSendReliable, 0); // slot 0x00
+#endif
 }
 
 // FUNCTION: riseofnations 0x00a4d770 131

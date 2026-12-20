@@ -107,4 +107,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainMap) == 3192, "TerrainMap: PDB size 0xc78");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainMap) == 3192, "TerrainMap: PDB size 0xc78");

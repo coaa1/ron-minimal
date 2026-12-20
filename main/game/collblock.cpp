@@ -106,7 +106,7 @@ void CollBlock::operator delete(void *obj)
 // SOURCE: main/game/collblock.cpp:10
 // STATUS: unowned
 // FUNCLET: 0x00a8b7aa 8 __unwindfunclet$??2CollBlock@@SAPAXI@Z$0
-void *CollBlock::operator new(unsigned int)
+void *CollBlock::operator new(size_t)
 {
     // The original ignores the requested size and counts allocations before construction.
     ++num_blocks;
@@ -117,7 +117,7 @@ void *CollBlock::operator new(unsigned int)
         return block;
     }
     // Keep the recovered allocation's array cookie and constructor behavior.
-    return ::new (malloc(sizeof(CollBlock) + sizeof(int))) CollBlock[1];
+    return ::new (malloc(sizeof(CollBlock) + sizeof(size_t))) CollBlock[1];
 }
 
 // FUNCTION: riseofnations 0x00682070 103

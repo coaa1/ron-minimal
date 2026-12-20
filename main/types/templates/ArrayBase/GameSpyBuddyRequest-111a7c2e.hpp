@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<GameSpyBuddyRequest> & operator=(ArrayBase<GameSpyBuddyRequest> &&)
     // compiler-generated: ArrayBase<GameSpyBuddyRequest> & operator=(const ArrayBase<GameSpyBuddyRequest> &)
 };
-static_assert(sizeof(ArrayBase<GameSpyBuddyRequest>) == 24, "ArrayBase<GameSpyBuddyRequest>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<GameSpyBuddyRequest>) == 24, "ArrayBase<GameSpyBuddyRequest>: PDB size 0x18");

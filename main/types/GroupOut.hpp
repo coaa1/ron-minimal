@@ -62,4 +62,4 @@ public:
     // compiler-generated: GroupOut & operator=(GroupOut &&)
     // compiler-generated: GroupOut & operator=(const GroupOut &)
 };
-static_assert(sizeof(GroupOut) == 2512, "GroupOut: PDB size 0x9d0");
+static_assert(sizeof(void *) == 8 || sizeof(GroupOut) == 2512, "GroupOut: PDB size 0x9d0");

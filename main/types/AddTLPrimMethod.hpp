@@ -24,4 +24,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AddTLPrimMethod) == 12, "AddTLPrimMethod: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(AddTLPrimMethod) == 12, "AddTLPrimMethod: PDB size 0xc");

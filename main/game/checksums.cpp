@@ -168,50 +168,51 @@ unsigned long CheckSums::check_all()
         checksum_source_file(),
         0x15, cChecksumSync, L"check_all");
 
+    // These check_* functions ignore their second argument; truncated bits are never used.
     reset_checksum(sum);
-    ::check_sums.check_units(&sum, (int)SyncLogger::get());
+    ::check_sums.check_units(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x1a, cChecksumSync, L"  units: %u", sum.accum);
     unsigned long total = sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_builds(&sum, (int)SyncLogger::get());
+    ::check_sums.check_builds(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x1f, cChecksumSync, L"  builds: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_walls(&sum, (int)SyncLogger::get());
+    ::check_sums.check_walls(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x24, cChecksumSync, L"  walls: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_ammo(&sum, (int)SyncLogger::get());
+    ::check_sums.check_ammo(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x29, cChecksumSync, L"  ammo: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_deaths(&sum, (int)SyncLogger::get());
+    ::check_sums.check_deaths(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x2e, cChecksumSync, L"  deaths: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_groups(&sum, (int)SyncLogger::get());
+    ::check_sums.check_groups(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x33, cChecksumSync, L"  groups: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_guys(&sum, (int)SyncLogger::get());
+    ::check_sums.check_guys(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x38, cChecksumSync, L"  guys: %u", sum.accum);
@@ -229,21 +230,21 @@ unsigned long CheckSums::check_all()
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_cities(&sum, (int)SyncLogger::get());
+    ::check_sums.check_cities(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x42, cChecksumSync, L"  cities: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_items(&sum, (int)SyncLogger::get());
+    ::check_sums.check_items(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x47, cChecksumSync, L"  items: %u", sum.accum);
     total += sum.accum;
 
     reset_checksum(sum);
-    ::check_sums.check_goods(&sum, (int)SyncLogger::get());
+    ::check_sums.check_goods(&sum, (int)(intptr_t)SyncLogger::get());
     SyncLogger::get()->logToMemory(
         checksum_source_file(),
         0x4c, cChecksumSync, L"  goods: %u", sum.accum);
@@ -893,7 +894,8 @@ void CheckSums::check_guys(CheckSum *sum, int)
             while (index < GameAccess::objects.obj_mark[0][player]) {
                 Unit *unit = units.lists[player].list[index];
                 if (unit->flags & 1)
-                    unit->guys.walk_data(sum, (int)unit);
+                    // PtrArray<Guy>::walk_data ignores mode; no pointer is recovered from it.
+                    unit->guys.walk_data(sum, (int)(intptr_t)unit);
                 ++index;
             }
             if (player == 8)

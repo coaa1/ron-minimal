@@ -148,4 +148,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptEditor) == 1560, "ScriptEditor: PDB size 0x618");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptEditor) == 1560, "ScriptEditor: PDB size 0x618");

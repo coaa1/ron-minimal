@@ -66,8 +66,9 @@ Error::Error()
 // STATUS: unowned
 void __cdecl error_set_dialog_func(int (__cdecl *func)(const String *, const String *))
 {
-    // The original ignores func and installs this fixed dialog handler.
-    dialog_func = BasePop::error_dialog_func;
+    // 26 Nov 2026: the exe's code stores the constant BasePop::error_dialog_func (LTCG folded in its one caller's
+    // argument); d3dgl.dll's copy of this file references no BasePop at all, so the source stores the argument.
+    dialog_func = func;
 }
 
 // FUNCTION: riseofnations 0x00a2e280 6

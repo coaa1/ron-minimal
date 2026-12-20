@@ -29,9 +29,15 @@
 // sequence in this forced-inline adapter rather than supplying a new this.
 static __forceinline const SkyString &category_directory(ModCategoryType category)
 {
+#if defined(_WIN64)
+    // x64 has one calling convention: calling the member as a free function would pass the category as `this`.
+    // getRelativeDirectory ignores `this` and reads TheModCategories itself.
+    return TheModCategories->getRelativeDirectory(category);
+#else
     typedef const SkyString &(__stdcall *GetDirectoryFn)(ModCategoryType);
     const SkyString &(ModCategories::*getDirectory)(ModCategoryType) = &ModCategories::getRelativeDirectory;
     return reinterpret_cast<GetDirectoryFn &>(getDirectory)(category);
+#endif
 }
 
 // These declared accessors replace recovered private-field access without
@@ -196,7 +202,7 @@ template std::_List_node<ModPackage *, void *> *std::_List_alloc<std::_List_base
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_basic_Skybox_ModManager.obj_6f924394/004d4c80.c
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/list:1725
 // KIND: crt-or-library
-template std::list<ModPackage *>::iterator std::list<ModPackage *>::_Sort(std::list<ModPackage *>::iterator, std::list<ModPackage *>::iterator, bool (__cdecl *&)(const ModPackage *, const ModPackage *), unsigned int);
+template std::list<ModPackage *>::iterator std::list<ModPackage *>::_Sort(std::list<ModPackage *>::iterator, std::list<ModPackage *>::iterator, bool (__cdecl *&)(const ModPackage *, const ModPackage *), size_t);
 
 // FUNCTION: riseofnations 0x004d4d70 135
 // STATUS: residue
@@ -217,7 +223,7 @@ template std::_List_node<ModPackage *, void *> *std::_List_buy<ModPackage *, std
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_basic_Skybox_ModManager.obj_6f924394/004d4e00.c
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/list:1842
 // KIND: crt-or-library
-template void std::list<ModPackage *>::_Splice_same(std::list<ModPackage *>::const_iterator, std::list<ModPackage *> &, std::list<ModPackage *>::const_iterator, std::list<ModPackage *>::const_iterator, unsigned int);
+template void std::list<ModPackage *>::_Splice_same(std::list<ModPackage *>::const_iterator, std::list<ModPackage *> &, std::list<ModPackage *>::const_iterator, std::list<ModPackage *>::const_iterator, size_t);
 
 // FUNCTION: riseofnations 0x00a21140 3283
 // STATUS: residue
@@ -361,7 +367,9 @@ inline TFileInfo *TArray<TFileInfo,132628>::Data() const
     return m_pData;
 }
 
-inline SkyString::SkyString(const SkyString &other)
+// Defined out of line (27 Nov 2026): other TUs call it (one copy, here: the x86 link took this TU's); an `inline`
+// definition was emitted only while some call here stayed out of line, which the x64 compile does not keep.
+SkyString::SkyString(const SkyString &other)
     : m_Data(m_NullStr), m_narrowData(nullptr), m_Length(0), m_AllocatedLength(0)
 {
     if (other.m_Data != m_NullStr) {

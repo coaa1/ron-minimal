@@ -28,4 +28,4 @@ public:
     // compiler-generated: PtrLinkListAbstract<UndoEvent,unsigned char> & operator=(const PtrLinkListAbstract<UndoEvent,unsigned char> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrLinkListAbstract<UndoEvent,unsigned char>) == 28, "PtrLinkListAbstract<UndoEvent,unsigned char>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrLinkListAbstract<UndoEvent,unsigned char>) == 28, "PtrLinkListAbstract<UndoEvent,unsigned char>: PDB size 0x1c");

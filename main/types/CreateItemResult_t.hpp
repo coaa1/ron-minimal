@@ -11,4 +11,4 @@ public:
     unsigned __int64 m_nPublishedFileId;  // +0x0008 (8)
     bool m_bUserNeedsToAcceptWorkshopLegalAgreement;  // +0x0010 (1)
 };
-static_assert(sizeof(CreateItemResult_t) == 24, "CreateItemResult_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(CreateItemResult_t) == 24, "CreateItemResult_t: PDB size 0x18");

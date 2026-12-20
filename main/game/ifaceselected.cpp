@@ -345,12 +345,17 @@ int SimpleArray<Color>::increase_size(int amount)
     if (amount < 0)
         amount = size ? size : 4;
 
+#if defined(_WIN64)
+    // Let new[] reserve the native-size array cookie required by Color's destructor.
+    Color *new_list = new Color[static_cast<size_t>(size) + amount];
+#else
     unsigned int count = size + amount;
     unsigned int bytes = count > 0xffffffffu / sizeof(Color)
         ? 0xffffffffu : count * sizeof(Color);
-    bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + 4;
+    bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + sizeof(size_t);
     void *allocation = malloc(bytes);
     Color *new_list = allocation ? new (allocation) Color[count] : 0;
+#endif
     size += amount;
     if (list) {
         memcpy(new_list, list, length * sizeof(Color));
@@ -1480,7 +1485,12 @@ void IFaceSelected::draw_build_text(const RectTemplate<short>* rect)
         && ((const Object*)objects.lists[who].list[o])->is_active()) {
         const LeaderData& leader = leadersc.list[who];
         if (gamec.frame < leader.gov_hero_frame) {
+#if defined(_WIN64)
+            // get_gov_hero ignores its legacy int argument; it does not carry a pointer.
+            int hero = leader.get_gov_hero(0);
+#else
             int hero = leader.get_gov_hero((int)&leader);
+#endif
             if (hero >= 0) {
                 int time = (leader.gov_hero_frame - gamec.frame) / 15;
                 str = loc_str_array_orig.list[LSTR_HEROTYPE0_TIMERSECONDS1];
@@ -3041,7 +3051,12 @@ IFaceButton *IFaceSelected::setup_progress_bar_and_button(float percent, const S
             text_size = text.curr_len ? Buffer::text_width(text, text.curr_len) : 0;
             if (width < text_size) {
                 wrapping_progress_text = 1;
+#if defined(_WIN64)
+                // wrap_height ignores line_breaks; text_size is a pixel width, not an array.
+                text_wrap_y_offset = Buffer::wrap_height(text, EMPTY_STRING, width, 0);
+#else
                 text_wrap_y_offset = Buffer::wrap_height(text, EMPTY_STRING, width, (SimpleArray<int> *)text_size);
+#endif
             }
         }
     }

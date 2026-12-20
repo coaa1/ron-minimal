@@ -51,4 +51,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BuddyListWin) == 1324, "BuddyListWin: PDB size 0x52c");
+static_assert(sizeof(void *) == 8 || sizeof(BuddyListWin) == 1324, "BuddyListWin: PDB size 0x52c");

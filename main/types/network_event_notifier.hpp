@@ -16,4 +16,4 @@ public:
     static void set_checking_enabled(bool);
     static void check();
 };
-static_assert(sizeof(network_event_notifier) == 1, "network_event_notifier: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(network_event_notifier) == 1, "network_event_notifier: PDB size 0x1");

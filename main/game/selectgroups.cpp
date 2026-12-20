@@ -28,6 +28,7 @@
 #include "../types/NetSys.hpp"
 #include "../types/DataWalk.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include <new>
 #include "../types/UnitType.hpp"
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
@@ -276,7 +277,8 @@ void SelectGroup::selection_sound()
             sound_context = this;
         }
         if (-1 < object_id) {
-            objects.lists[who].list[object_id]->play_sound_nonlocal(SoundTypeCat::S_SELECT, reinterpret_cast<int>(sound_context));
+            // Safe narrowing: SoundType::play ignores this forwarded variation argument.
+            objects.lists[who].list[object_id]->play_sound_nonlocal(SoundTypeCat::S_SELECT, (int)(intptr_t)sound_context);
         }
     }
 }

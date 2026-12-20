@@ -44,6 +44,7 @@
 #include "../types/StringGuts.hpp"
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Categories.hpp"
 #include "../types/JukeBox.hpp"
 #include "../types/Sound.hpp"
@@ -1257,7 +1258,8 @@ void IFaceMainBase::setup_progress_buttons()
     // The first column has six items; wrapping resets count to zero,
     // so subsequent columns retain the original seven-item behavior.
     int count = 0;
-    int top = draw_timers((int)this);
+    // draw_timers ignores this argument; no pointer is recovered from it.
+    int top = draw_timers((int)(intptr_t)this);
     RectTemplate<short> rect = IFaceButton::data[3].tex.rect;
     rect.right -= rect.left;
     rect.bottom -= rect.top;
@@ -2032,7 +2034,7 @@ void IFaceMainBase::techs_update()
 
     int packet_index = iface_render_manager.packets.find(
         int_str_array->list[ISTR_TEX_LIBRARY_2],
-        (int)this);
+        (int)(intptr_t)this); // find ignores its second argument.
     if (packet_index >= 0)
     {
         IFaceTexPacket *packet = iface_render_manager.packets.list[packet_index];
@@ -2064,7 +2066,8 @@ void IFaceMainBase::techs_update()
             texture_name += conditional_text;
             texture_name += tech_extra;
 
-            Liberr result = packet->texture.init(texture_name, pixformat, MEM_HARDWARE, 0, 1, (int)&texture_name);
+            // Texture::init ignores its final argument; it does not carry a pointer.
+            Liberr result = packet->texture.init(texture_name, pixformat, MEM_HARDWARE, 0, 1, (int)(intptr_t)&texture_name);
             if (result != (Liberr)0 && ignore_always == '\0')
             {
                 String file(L"ifacemainbase.cpp");
@@ -2410,13 +2413,23 @@ void IFaceMainBase::on_button_clicked(Button *button)
         selection_member = selection->member(object_id, owner, 1);
         object = objects.lists[owner].list[object_id];
         // Keep the original raw virtual slot 0x48.
+#if defined(_WIN64)
+        // Slot 18: index by function pointers, not the original 4-byte entries.
+        can_select = (*reinterpret_cast<decltype(can_select) **>(object))[18];
+#else
         can_select = (int (__thiscall *)(Object *, int, int))(*(int *)(*(int *)object + 0x48));
+#endif
         object_id = can_select(object, console->who, 0);
         if (object_id != 0) {
             if (selection_member == 0) {
                 selection->clear(-1);
                 // Keep the original raw virtual slot 0x18.
+#if defined(_WIN64)
+                // Slot 6: preserve the original dispatch with pointer-sized entries.
+                add_to_selection = (*reinterpret_cast<decltype(add_to_selection) **>(selection))[6];
+#else
                 add_to_selection = (void (__thiscall *)(SelectGroup *, int, int, int))(*(int *)(*(int *)selection + 0x18));
+#endif
                 add_to_selection(selection, static_cast<IFaceButton *>(button)->o, static_cast<IFaceButton *>(button)->who, 0);
                 selection_member = 1;
             }
@@ -2438,6 +2451,39 @@ void IFaceMainBase::on_button_clicked(Button *button)
 // STATUS: unowned
 void IFaceMainBase::on_button_move(Button *button)
 {
+#if defined(_WIN64)
+    IFaceButton *iface_button = static_cast<IFaceButton *>(button);
+    MouseOver *mouseover = &MiscAccess::mouseover;
+    // The recovered x86 code used integer IDs as fake this pointers because
+    // set_option updates the shared instance. Use that real instance on x64.
+    int option = iface_button->id;
+    if (option >= 0) {
+        mouseover->set_option((OptionIndex)option, -1, -1, -1);
+        return;
+    }
+    int owner = iface_button->who;
+    int type = iface_button->t;
+    if (iface_button->o >= 0 && owner >= 0) {
+        if (type < 0) {
+            int object_type = objects.lists[owner].list[iface_button->o]->ptype->type;
+            mouseover->type = 1;
+            if (mouseover->option != 0xc4 || mouseover->o != object_type || mouseover->whom != owner || mouseover->city != -1) {
+                mouseover->o = object_type;
+                mouseover->frame = GameAccessConst::gamec.graphic_tick;
+                mouseover->option = 0xc4;
+                mouseover->whom = owner;
+                mouseover->city = -1;
+                return;
+            }
+        } else {
+            if (type == 0x29a || type == 0x29b) {
+                mouseover->set_option(OPTION_DISBANDPROGRESS, iface_button->t2, owner, -1);
+                return;
+            }
+            mouseover->set_option(OPTION_RESEARCHPROGRESS, type, owner, iface_button->city);
+        }
+    }
+#else
     IFaceButton *iface_button = (IFaceButton *)button;
     MouseOver *mouseover = &MiscAccess::mouseover;
     // Preserve the original LTCG call argument: set_option ignores this.
@@ -2468,6 +2514,7 @@ void IFaceMainBase::on_button_move(Button *button)
             option_receiver->set_option(OPTION_RESEARCHPROGRESS, (int)option_receiver, owner, iface_button->city);
         }
     }
+#endif
 }
 
 // FUNCTION: riseofnations 0x00811600 1367

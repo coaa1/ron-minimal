@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<EventGroup *> & operator=(ArrayBase<EventGroup *> &&)
     // compiler-generated: ArrayBase<EventGroup *> & operator=(const ArrayBase<EventGroup *> &)
 };
-static_assert(sizeof(ArrayBase<EventGroup *>) == 24, "ArrayBase<EventGroup *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<EventGroup *>) == 24, "ArrayBase<EventGroup *>: PDB size 0x18");

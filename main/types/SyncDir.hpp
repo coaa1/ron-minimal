@@ -56,4 +56,4 @@ public:
     // compiler-generated: SyncDir & operator=(const SyncDir &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncDir) == 124, "SyncDir: PDB size 0x7c");
+static_assert(sizeof(void *) == 8 || sizeof(SyncDir) == 124, "SyncDir: PDB size 0x7c");

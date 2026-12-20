@@ -600,4 +600,4 @@ public:
     // compiler-generated: LeaderData & operator=(const LeaderData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LeaderData) == 28388, "LeaderData: PDB size 0x6ee4");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderData) == 28388, "LeaderData: PDB size 0x6ee4");

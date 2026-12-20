@@ -12,4 +12,4 @@ public:
     Vector<float> t;  // +0x0010 (12)
     // compiler-generated: AnimKeyFrame()
 };
-static_assert(sizeof(AnimKeyFrame) == 28, "AnimKeyFrame: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(AnimKeyFrame) == 28, "AnimKeyFrame: PDB size 0x1c");

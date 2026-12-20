@@ -28,7 +28,7 @@ inline LLNode<BreakInfo,unsigned short> * Recycler<LLNode<BreakInfo,unsigned sho
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(LLNode<BreakInfo,unsigned short>) + (__has_trivial_destructor(LLNode<BreakInfo,unsigned short>) ? 0 : sizeof(unsigned int)))) LLNode<BreakInfo,unsigned short>[1];
+        node = new (malloc(sizeof(LLNode<BreakInfo,unsigned short>) + (__has_trivial_destructor(LLNode<BreakInfo,unsigned short>) ? 0 : sizeof(size_t)))) LLNode<BreakInfo,unsigned short>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;

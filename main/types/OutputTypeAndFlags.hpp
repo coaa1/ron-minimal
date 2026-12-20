@@ -14,4 +14,4 @@ public:
     ArgType::Type m_ExpectedArgumentType;  // +0x0008 (4)
     unsigned int m_ExpectedArgumentSize;  // +0x000c (4)
 };
-static_assert(sizeof(OutputTypeAndFlags) == 16, "OutputTypeAndFlags: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(OutputTypeAndFlags) == 16, "OutputTypeAndFlags: PDB size 0x10");

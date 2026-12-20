@@ -10,4 +10,4 @@ public:
     int num_units;  // +0x0004 (4)
     int units[128];  // +0x0008 (512)
 };
-static_assert(sizeof(GroupPropertiesChunk) == 520, "GroupPropertiesChunk: PDB size 0x208");
+static_assert(sizeof(void *) == 8 || sizeof(GroupPropertiesChunk) == 520, "GroupPropertiesChunk: PDB size 0x208");

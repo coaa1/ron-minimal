@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 58 (game 46, template-instantiation 12)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "Roads.hpp"
 #include "../types/RoadElementCandidate.hpp"
 #include "../types/TerrainOut.hpp"
@@ -35,6 +37,7 @@
 #include "../types/templates/Vector/float-99e6652f.hpp"
 #include <new>
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/GSGraphicCard.hpp"
 #include "../types/Color.hpp"
 #include "../types/Window.hpp"
@@ -244,7 +247,7 @@ static __forceinline void copy_pointer_array(Array<T *> &destination, const Arra
     if (source.size > destination.size) {
         const int difference = source.size - destination.size;
         if (difference > 0) {
-            const int increment = destination.increment < 0 ? destination.size : destination.increment;
+            const int increment = grow_step(destination);
             destination.ArrayBaseSimpleCopy<T *>::increase_size(
                 difference > increment ? difference : increment);
         }
@@ -341,7 +344,7 @@ int ObjectArray<RenderHelper>::init_len(int requested_size, int len_eq_size)
     if (size < requested_size) {
         int growth = requested_size - size;
         if (growth > 0) {
-            int minimum_growth = increment < 0 ? size : increment;
+            int minimum_growth = grow_step(*this);
             if (growth <= minimum_growth)
                 growth = minimum_growth;
             ObjectArray<RenderHelper>::increase_size(growth);   // direct call, as the original
@@ -397,10 +400,16 @@ int ObjectArray<RenderHelper>::init(int requested_size, int inc)
     size = requested_size;
     if (requested_size > 0)
     {
+#if defined(_WIN64)
+        // MSVC's array cookie is size_t-sized; retain room for every element.
+        const size_t allocation_size = (size_t)(unsigned int)requested_size * sizeof(RenderHelper) + sizeof(size_t);
+        list = new (malloc(allocation_size)) RenderHelper[requested_size];
+#else
         unsigned __int64 bytes = (unsigned __int64)(unsigned int)requested_size * sizeof(RenderHelper);
         unsigned int allocation_size = bytes > 0xffffffffu ? 0xffffffffu : (unsigned int)bytes;
-        allocation_size = allocation_size > 0xfffffffbu ? 0xffffffffu : allocation_size + 4;
+        allocation_size = allocation_size > 0xfffffffbu ? 0xffffffffu : allocation_size + sizeof(size_t);
         list = new (malloc(allocation_size)) RenderHelper[requested_size];
+#endif
     }
     return 0;
 }
@@ -475,8 +484,13 @@ int ArrayBaseSimpleCopy<RoadModification>::increase_size(int amount)
     } else if (amount < 0)
         amount = size ? size : 4;
     unsigned int count = size + amount;
+#if defined(_WIN64)
+    // The nontrivial destructor requires a size_t-sized array cookie on x64.
+    const size_t bytes = (size_t)count * sizeof(RoadModification) + sizeof(size_t);
+#else
     unsigned int bytes = count > 0x1fffffffU ? 0xffffffffU : count * sizeof(RoadModification);
-    bytes = bytes > 0xfffffffbU ? 0xffffffffU : bytes + 4;
+    bytes = bytes > 0xfffffffbU ? 0xffffffffU : bytes + sizeof(size_t);
+#endif
     RoadModification *new_list = new (malloc(bytes)) RoadModification[count];
     size += amount;
     if (list && length) {
@@ -574,8 +588,13 @@ int ObjectArray<RenderHelper>::increase_size(int amount)
     } else if (amount < 0)
         amount = size ? size : 4;
     unsigned int count = size + amount;
+#if defined(_WIN64)
+    // Both the element size and the compiler's array cookie grow on x64.
+    const size_t bytes = (size_t)count * sizeof(RenderHelper) + sizeof(size_t);
+#else
     unsigned int bytes = count > 0xffffffffU / sizeof(RenderHelper) ? 0xffffffffU : count * sizeof(RenderHelper);
-    bytes = bytes > 0xfffffffbU ? 0xffffffffU : bytes + 4;
+    bytes = bytes > 0xfffffffbU ? 0xffffffffU : bytes + sizeof(size_t);
+#endif
     void *storage = malloc(bytes);
     RenderHelper *new_list = storage ? new (storage) RenderHelper[count] : 0;
     size += amount;
@@ -1579,7 +1598,8 @@ __declspec(noinline) int RoadsOut::set_neighbor(int x, int y, unsigned long flag
 
 void RoadsOut::find_piece()
 {
-    int result = road_pieces.find_map(tx, ty, cand_cache->flags, (int)this, cand_cache);
+    // find_map ignores its legacy is_modern argument; no pointer is recovered from it.
+    int result = road_pieces.find_map(tx, ty, cand_cache->flags, (int)(intptr_t)this, cand_cache);
     if (result != 0) {
         String message;
         message.printf_varied(L"could not find road map for flags at (%d, %d)::flags=%X", tx, ty, cand_cache->flags);
@@ -3850,3 +3870,14 @@ void RoadsOut::registration()
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_Roads.obj_976765cc/00ab9ed0.c
 // STATUS: unowned
 // compiler-generated: emitted from the definition of remove_list in this translation unit (tools/init_gen.py)
+
+#if defined(_WIN64)
+// x64 only: the 32-bit link keeps binding the name to the folded copy (/ALTERNATENAME, tools/source_build.py),
+// so the x86 object stays as it was (a body here would be inlined into RoadsOut::init).
+// ArrayBase<Texture *>::get_length (main/basic/arraybase.h). The original link folded it into another getter of the
+// first int; its own body here (at the end: no line moves for __LINE__) lets a link without that fold (the x64 build) resolve it.
+inline int ArrayBase<Texture *>::get_length() const
+{
+    return length;
+}
+#endif

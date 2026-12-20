@@ -210,7 +210,7 @@ const unsigned int kWorkshopTagNameCount = sizeof(s_SteamWorkshopTagNames) / siz
 // STATUS: unowned
 // KIND: crt-or-library
 // FUNCLET: 0x004fb109 25 Catch@004fb109
-template void std::vector<class Lobby const *,class std::allocator<class Lobby const *> >::_Reallocate(unsigned int);
+template void std::vector<class Lobby const *,class std::allocator<class Lobby const *> >::_Reallocate(size_t);
 
 // FUNCTION: riseofnations 0x00a34db0 1182
 // STATUS: residue

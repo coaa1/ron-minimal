@@ -38,7 +38,7 @@ static __forceinline SkyString *allocate_string_array(unsigned int capacity)
     const unsigned int maxElements = 0x0fffffffU;
     const size_t bytes = capacity > maxElements
         ? static_cast<size_t>(-1)
-        : capacity * sizeof(SkyString) + sizeof(unsigned int);
+        : capacity * sizeof(SkyString) + sizeof(size_t);
     void *memory = malloc(bytes);
     return memory ? new (memory) SkyString[capacity] : 0;
 }

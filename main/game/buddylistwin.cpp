@@ -14,6 +14,7 @@
 #include "../types/String.hpp"
 #include "../types/GraphicWinXML.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Button.hpp"
 #include "../types/GSBuffer.hpp"
 #include "../types/IFaceTex.hpp"
@@ -553,7 +554,8 @@ inline Liberr GraphicWinXML::resize_xml(const XMLElement *element, int x, int y)
     static int guard;
     if (guard == 0) {
         guard = 1;
-        resize_elements(element, (int)this, x, y, 0, 0, 0);
+        // Safe narrowing: resize_elements never reads its legacy unused_id argument.
+        resize_elements(element, (int)(intptr_t)this, x, y, 0, 0, 0);
         guard = 0;
     }
     return (Liberr)0;
@@ -577,8 +579,8 @@ void BuddyListWin::reposition(const RectTemplate<short> *rect)
 // STATUS: unowned
 void BuddyListWin::start_chat(int profile, const String &nickname)
 {
-    // LTCG leaves this pointer in the unused type argument.
-    BuddyChatWin *chat = activate_chat_win(profile, (int)this, nickname);
+    // Safe narrowing: LTCG leaves this pointer in the unused type argument.
+    BuddyChatWin *chat = activate_chat_win(profile, (int)(intptr_t)this, nickname);
     if (chat) {
         Window *box = chat->find_editbox(0);
         if (!box)
@@ -711,9 +713,9 @@ BuddyChatWin * BuddyListWin::activate_chat_win(int profile, int /*type*/, const 
         return new_chat;
     }
     BuddyChatWin *chat = buddy_list_win.chat_wins.list[chat_index];
-    // The type argument is unused by init; the original passes the chat pointer.
+    // Safe narrowing: init never reads type; the original passes the chat pointer.
     if (!(chat->flags & WINDOW_OPEN))
-        chat->init(profile, (int)chat, nickname);
+        chat->init(profile, (int)(intptr_t)chat, nickname);
     buddy_list_win.chat_wins.list[chat_index]->show(0);
     if (buddy_list_win.chat_wins.list[chat_index])
         buddy_list_win.chat_wins.list[chat_index]->bring_to_top();

@@ -16,4 +16,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<bool> & operator=(ArrayBaseSimpleCopy<bool> &&)
     // compiler-generated: ArrayBaseSimpleCopy<bool> & operator=(const ArrayBaseSimpleCopy<bool> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<bool>) == 24, "ArrayBaseSimpleCopy<bool>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<bool>) == 24, "ArrayBaseSimpleCopy<bool>: PDB size 0x18");

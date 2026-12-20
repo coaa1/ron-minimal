@@ -19,4 +19,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StringTable) == 24, "StringTable: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(StringTable) == 24, "StringTable: PDB size 0x18");

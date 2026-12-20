@@ -48,7 +48,7 @@ private:
 public:
     int style;  // +0x0004 (4)
     int flags;  // +0x0008 (4)
-    int id;  // +0x000c (4)
+    intptr_t id;  // +0x000c (4); pointer-sized: garrison buttons store their own address here
     String id_string;  // +0x0010 (20)
     std::vector<std::function<bool __cdecl(void)>,std::allocator<std::function<bool __cdecl(void)> > > StackConditions;  // +0x0024 (12)
     bool ignoreStackConditions;  // +0x0030 (1)
@@ -389,7 +389,7 @@ public:
     virtual int on_spot_move(int, int, RectTemplate<short> *);
     virtual int on_spot_move(const String &, int, int, RectTemplate<short> *);
     virtual int on_spot_move(const String &, const String &, RectTemplate<short> *);
-    virtual void on_button_move(int);
+    virtual void on_button_move(intptr_t);
     virtual void on_button_move(const String &);
     virtual void on_button_move(Button *);
     virtual void on_button_passover(int, int);
@@ -401,7 +401,7 @@ public:
     virtual void on_button_down(int);
     virtual void on_button_down(const String &);
     virtual void on_button_down(Button *);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual void on_button_clicked(const String &);
     virtual void on_button_clicked(Button *);
     virtual void on_button_double_clicked(int);
@@ -413,7 +413,7 @@ public:
     virtual void on_button_right_down(int);
     virtual void on_button_right_down(const String &);
     virtual void on_button_right_down(Button *);
-    virtual void on_button_right_clicked(int);
+    virtual void on_button_right_clicked(intptr_t);
     virtual void on_button_right_clicked(const String &);
     virtual void on_button_right_clicked(Button *);
     virtual void on_button_right_double_clicked(int);
@@ -616,8 +616,8 @@ public:
     static void update_screen(RectTemplate<short> *, Window *, int);
     void set_id_string(const String &);
     const String & get_id_string();
-    void set_id(int);
-    int get_id();
+    void set_id(intptr_t);
+    intptr_t get_id();
     virtual void on_child_id_changed();
     static void update_key_states();
     static void clean_pending_closes();
@@ -649,4 +649,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Window) == 340, "Window: PDB size 0x154");
+static_assert(sizeof(void *) == 8 || sizeof(Window) == 340, "Window: PDB size 0x154");

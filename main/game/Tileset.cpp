@@ -32,7 +32,7 @@
 #include "../types/templates/ObjectArray/XMLElement-4779cc6b.hpp"
 #include "../types/GraphSys.hpp"
 #include "../types/GSTexture.hpp"
-
+#include <stdint.h>
 // container accessors for class elements the generated headers declare but cannot define (2 Nov 2026)
 inline String &ObjectArray<String>::operator[](int i) const { return list[i]; }
 
@@ -538,7 +538,6 @@ ObjectArray<String> TileSet::available_tilesets;
 void TileSet::load_weathering_data(TileSetData *data, XMLElement *)
 {
     XML xml;
-
     XMLElement root;
 
     XMLElement tileset;
@@ -583,8 +582,9 @@ void TileSet::load_weathering_data(TileSetData *data, XMLElement *)
             element.get_attrib(int_str_array->list[ISTR_NAME], EMPTY_STRING);
             element.get_attrib(int_str_array->list[ISTR_AGE], EMPTY_STRING);
 
+            // The placement array cookie is size_t (4 bytes on x86, 8 on x64).
             Texture *texture =
-                new (malloc(sizeof(Texture) + sizeof(unsigned int))) Texture[1];
+                new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
             texture->format = PF_DXT3;
             texture->memtype = MEM_HARDWARE;
             texture->miplevels = 3;
@@ -601,7 +601,7 @@ void TileSet::load_weathering_data(TileSetData *data, XMLElement *)
                 weather_texture[-3] = texture;
 
                 texture =
-                    new (malloc(sizeof(Texture) + sizeof(unsigned int))) Texture[1];
+                    new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
                 texture->format = PF_DXT3;
                 texture->memtype = MEM_HARDWARE;
                 texture->miplevels = 3;
@@ -654,11 +654,11 @@ void TileSet::load_weathering_data(TileSetData *data, XMLElement *)
                     static_cast<WeatherMapping *>(malloc(sizeof(WeatherMapping)));
 
                 Texture *texture0 =
-                    new (malloc(sizeof(Texture) + sizeof(unsigned int))) Texture[1];
+                    new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
                 Texture *texture1 =
-                    new (malloc(sizeof(Texture) + sizeof(unsigned int))) Texture[1];
+                    new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
                 Texture *texture2 =
-                    new (malloc(sizeof(Texture) + sizeof(unsigned int))) Texture[1];
+                    new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
 
                 texture0->format = PF_32;
                 texture1->format = PF_32;
@@ -1487,9 +1487,9 @@ void TileSetData::flush_all()
 
 void TileSetData::load_all()
 {
+    // Address casts feed unused int flags in Texture::init; truncation is harmless.
     if (loaded)
         return;
-
     for (int i = 0; i < 3; ++i) {
         SplashScreen::refresh();
         PtrArray<TextureEffect>& textures = land_textures[i];
@@ -1557,13 +1557,13 @@ void TileSetData::load_all()
         SplashScreen::refresh();
         Texture* texture = weather_textures_fertile_0[i];
         texture->init(texture->filename, texture->format, texture->memtype,
-                      texture->usage, texture->miplevels, (int)texture);
+                      texture->usage, texture->miplevels, (int)(intptr_t)texture);
         if (weather_textures_fertile_0[i]->gs_texture)
             weather_textures_fertile_0[i]->gs_texture->generate_mips();
 
         texture = weather_textures_other[i];
         texture->init(texture->filename, texture->format, texture->memtype,
-                      texture->usage, texture->miplevels, (int)texture);
+                      texture->usage, texture->miplevels, (int)(intptr_t)texture);
         if (weather_textures_other[i]->gs_texture)
             weather_textures_other[i]->gs_texture->generate_mips();
 
@@ -1577,7 +1577,7 @@ void TileSetData::load_all()
             WeatherMapping* mapping = alphas.list[alphas.cur_index];
             texture = mapping->alpha;
             texture->init(texture->filename, texture->format, texture->memtype,
-                          texture->usage, texture->miplevels, (int)texture);
+                          texture->usage, texture->miplevels, (int)(intptr_t)texture);
             if (mapping->alpha->gs_texture)
                 mapping->alpha->gs_texture->generate_mips();
             if (++alphas.cur_index >= alphas.length)
@@ -1586,53 +1586,53 @@ void TileSetData::load_all()
     }
 
     river_delta_tex.init(river_delta_tex.filename, river_delta_tex.format, river_delta_tex.memtype,
-                         river_delta_tex.usage, river_delta_tex.miplevels, (int)&river_delta_tex);
+                         river_delta_tex.usage, river_delta_tex.miplevels, (int)(intptr_t)&river_delta_tex);
     river_halfdelta_tex.init(river_halfdelta_tex.filename, river_halfdelta_tex.format, river_halfdelta_tex.memtype,
-                             river_halfdelta_tex.usage, river_halfdelta_tex.miplevels, (int)&river_halfdelta_tex);
+                             river_halfdelta_tex.usage, river_halfdelta_tex.miplevels, (int)(intptr_t)&river_halfdelta_tex);
     river_tex.init(river_tex.filename, river_tex.format, river_tex.memtype,
-                   river_tex.usage, river_tex.miplevels, (int)&river_tex);
+                   river_tex.usage, river_tex.miplevels, (int)(intptr_t)&river_tex);
     river_water_tex.init(river_water_tex.filename, river_water_tex.format, river_water_tex.memtype,
-                         river_water_tex.usage, river_water_tex.miplevels, (int)&river_water_tex);
+                         river_water_tex.usage, river_water_tex.miplevels, (int)(intptr_t)&river_water_tex);
     cliff_tex.init(cliff_tex.filename, cliff_tex.format, cliff_tex.memtype,
-                   cliff_tex.usage, cliff_tex.miplevels, (int)&cliff_tex);
+                   cliff_tex.usage, cliff_tex.miplevels, (int)(intptr_t)&cliff_tex);
     coral_tex.init(coral_tex.filename, coral_tex.format, coral_tex.memtype,
-                   coral_tex.usage, coral_tex.miplevels, (int)&coral_tex);
+                   coral_tex.usage, coral_tex.miplevels, (int)(intptr_t)&coral_tex);
 
     for (int i = 0; i < weather_underlay_textures.length; ++i) {
         SplashScreen::refresh();
         Texture* texture = weather_underlay_textures.list[i];
         texture->init(texture->filename, texture->format, texture->memtype,
-                      texture->usage, texture->miplevels, (int)texture);
+                      texture->usage, texture->miplevels, (int)(intptr_t)texture);
     }
     for (int i = 0; i < base_deco_alphas.length; ++i) {
         SplashScreen::refresh();
         Texture* texture = base_deco_alphas.list[i];
         texture->init(texture->filename, texture->format, texture->memtype,
-                      texture->usage, texture->miplevels, (int)texture);
+                      texture->usage, texture->miplevels, (int)(intptr_t)texture);
     }
 
     base_deco_texture.init(base_deco_texture.filename, base_deco_texture.format, base_deco_texture.memtype,
-                           base_deco_texture.usage, base_deco_texture.miplevels, (int)&base_deco_texture);
+                           base_deco_texture.usage, base_deco_texture.miplevels, (int)(intptr_t)&base_deco_texture);
     border_texture.init(border_texture.filename, border_texture.format, border_texture.memtype,
-                        border_texture.usage, border_texture.miplevels, (int)&border_texture);
+                        border_texture.usage, border_texture.miplevels, (int)(intptr_t)&border_texture);
     border_texture_outer.init(border_texture_outer.filename, border_texture_outer.format, border_texture_outer.memtype,
-                              border_texture_outer.usage, border_texture_outer.miplevels, (int)&border_texture_outer);
+                              border_texture_outer.usage, border_texture_outer.miplevels, (int)(intptr_t)&border_texture_outer);
     mountain_base.init(mountain_base.filename, mountain_base.format, mountain_base.memtype,
-                       mountain_base.usage, mountain_base.miplevels, (int)&mountain_base);
+                       mountain_base.usage, mountain_base.miplevels, (int)(intptr_t)&mountain_base);
     mountain_alpha.init(mountain_alpha.filename, mountain_alpha.format, mountain_alpha.memtype,
-                        mountain_alpha.usage, mountain_alpha.miplevels, (int)&mountain_alpha);
+                        mountain_alpha.usage, mountain_alpha.miplevels, (int)(intptr_t)&mountain_alpha);
     mountain_mtrl.init(mountain_mtrl.filename, mountain_mtrl.format, mountain_mtrl.memtype,
-                       mountain_mtrl.usage, mountain_mtrl.miplevels, (int)&mountain_mtrl);
+                       mountain_mtrl.usage, mountain_mtrl.miplevels, (int)(intptr_t)&mountain_mtrl);
     fow_fade_texture.init(fow_fade_texture.filename, fow_fade_texture.format, fow_fade_texture.memtype,
-                          fow_fade_texture.usage, fow_fade_texture.miplevels, (int)&fow_fade_texture);
+                          fow_fade_texture.usage, fow_fade_texture.miplevels, (int)(intptr_t)&fow_fade_texture);
     wheat_texture.init(wheat_texture.filename, wheat_texture.format, wheat_texture.memtype,
-                       wheat_texture.usage, wheat_texture.miplevels, (int)&wheat_texture);
+                       wheat_texture.usage, wheat_texture.miplevels, (int)(intptr_t)&wheat_texture);
 
     for (int i = 0; i < base_deco_alphas.length; ++i) {
         SplashScreen::refresh();
         Texture* texture = base_deco_alphas.list[i];
         texture->init(texture->filename, texture->format, texture->memtype,
-                      texture->usage, texture->miplevels, (int)texture);
+                      texture->usage, texture->miplevels, (int)(intptr_t)texture);
     }
 
     ::tree_scale = tree_scale;

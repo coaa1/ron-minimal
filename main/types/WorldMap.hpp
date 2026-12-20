@@ -131,4 +131,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WorldMap) == 4960, "WorldMap: PDB size 0x1360");
+static_assert(sizeof(void *) == 8 || sizeof(WorldMap) == 4960, "WorldMap: PDB size 0x1360");

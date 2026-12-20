@@ -35,6 +35,9 @@
 #include "../types/TileSet.hpp"
 #include "../types/WCoordData.hpp"
 #include "../types/PrimitiveType.hpp"
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *debug_skel_rs$initializer$)(void);  // DATA: riseofnations 0x00ac5fd0 4
@@ -629,9 +632,14 @@ void RiverSectionOut::create_doobers()
     int pending_count = 0;
     int saved_pending_count = 0;
     int hyperclump_remaining = 0;
+#if defined(_WIN64)
+    // Keep full pointers through growth, selection, and compaction.
+    Array<RiverDoober *> pending_doobers;
+#else
     // Preserve Array<int> storage and its original allocator specialization.
     // Each element holds a pointer in this 32-bit build.
     Array<int> pending_doobers;
+#endif
     float position_w = 1.0f;
 
     float center_x = (center1.v[0] + center2.v[0]) * 0.5f;
@@ -851,9 +859,17 @@ void RiverSectionOut::create_doobers()
             if (pending_count >= pending_doobers.size)
             {
                 pending_count = saved_pending_count;
+#if defined(_WIN64)
+                array_grow(pending_doobers, pending_doobers.increment);
+#else
                 pending_doobers.ArrayBaseSimpleCopy<int>::increase_size(pending_doobers.increment);
+#endif
             }
+#if defined(_WIN64)
+            pending_doobers.list[pending_count] = doober;
+#else
             pending_doobers.list[pending_count] = reinterpret_cast<int>(doober);
+#endif
             pending_count = pending_count + 1;
             pending_doobers.length = pending_count;
 
@@ -900,8 +916,12 @@ void RiverSectionOut::create_doobers()
             {
                 do
                 {
+#if defined(_WIN64)
+                    RiverDoober *doober = pending_doobers.list[scan_index];
+#else
                     RiverDoober *doober =
                         reinterpret_cast<RiverDoober *>(pending_doobers.list[scan_index]);
+#endif
                     float position_sum = doober->position.x + doober->position.y;
                     if (position_sum < smallest_sum)
                     {
@@ -912,8 +932,12 @@ void RiverSectionOut::create_doobers()
                 } while (scan_index < pending_count);
             }
 
+#if defined(_WIN64)
+            RiverDoober *doober = pending_doobers.list[smallest_index];
+#else
             RiverDoober *doober =
                 reinterpret_cast<RiverDoober *>(pending_doobers.list[smallest_index]);
+#endif
             if (doobers.size <= doobers.length)
             {
                 doobers.ArrayBaseSimpleCopy<RiverDoober *>::increase_size(doobers.increment);
@@ -1205,9 +1229,14 @@ void RiverSectionOut::create_water_plane(float tv1, float tv2, unsigned short fl
     float u = (x / 768.0f) * MiscAccess::terrain.water_t_scale;
     float v = (y / 768.0f) * MiscAccess::terrain.water_t_scale;
 
+#if defined(_WIN64)
+    // set_name does not use this; supply the actual helper instead of an index.
+    water.set_name(L"water");
+#else
     // Original 0088b742/0088b7a8 passes trough.cur_pass as the receiver.
     // Retain that unusual call even though it looks like an invalid pointer.
     reinterpret_cast<RenderHelper *>(trough.cur_pass)->set_name(L"water");
+#endif
 
     Vert3Array *verts = water.verts.list[water.cur_pass];
     if (verts->length >= verts->size)

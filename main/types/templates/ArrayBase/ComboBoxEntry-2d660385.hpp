@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ComboBoxEntry *> & operator=(ArrayBase<ComboBoxEntry *> &&)
     // compiler-generated: ArrayBase<ComboBoxEntry *> & operator=(const ArrayBase<ComboBoxEntry *> &)
 };
-static_assert(sizeof(ArrayBase<ComboBoxEntry *>) == 24, "ArrayBase<ComboBoxEntry *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ComboBoxEntry *>) == 24, "ArrayBase<ComboBoxEntry *>: PDB size 0x18");

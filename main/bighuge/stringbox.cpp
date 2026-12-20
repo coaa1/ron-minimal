@@ -238,7 +238,7 @@ void StringBox::add_fixup()
             } while (line_limit < (height - strings->list[count]->extra) / line_height);
             if (count != 0) {
                 memmove(strings->list, strings->list + count,
-                        (strings->length - count) * 4);
+                        (strings->length - count) * sizeof(*strings->list));
                 int i = strings->length - count;
                 if (i < strings->length) {
                     do {

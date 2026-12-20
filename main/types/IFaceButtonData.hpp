@@ -14,4 +14,4 @@ public:
     unsigned char has_disabled;  // +0x0041 (1)
     // compiler-generated: IFaceButtonData()
 };
-static_assert(sizeof(IFaceButtonData) == 68, "IFaceButtonData: PDB size 0x44");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceButtonData) == 68, "IFaceButtonData: PDB size 0x44");

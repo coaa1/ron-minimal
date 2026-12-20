@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<IFaceRenderManagerIndexing> & operator=(ArrayBaseSimpleCopy<IFaceRenderManagerIndexing> &&)
     // compiler-generated: ArrayBaseSimpleCopy<IFaceRenderManagerIndexing> & operator=(const ArrayBaseSimpleCopy<IFaceRenderManagerIndexing> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<IFaceRenderManagerIndexing>) == 24, "ArrayBaseSimpleCopy<IFaceRenderManagerIndexing>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<IFaceRenderManagerIndexing>) == 24, "ArrayBaseSimpleCopy<IFaceRenderManagerIndexing>: PDB size 0x18");

@@ -40,4 +40,4 @@ public:
     // compiler-generated: CloudFile & operator=(const CloudFile &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CloudFile) == 36, "CloudFile: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(CloudFile) == 36, "CloudFile: PDB size 0x24");

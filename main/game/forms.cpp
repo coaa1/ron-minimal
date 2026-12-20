@@ -115,7 +115,7 @@ int ObjectArray<Form>::init(int size, int)
     delete[] forms.list;
     forms.size = size;
     if (0 < size) {
-        forms.list = new (malloc(sizeof(Form) * size + sizeof(unsigned int))) Form[size];
+        forms.list = new (malloc(sizeof(Form) * size + sizeof(size_t))) Form[size];
     }
     return 0;
 }

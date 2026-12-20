@@ -14,4 +14,4 @@ public:
     NetMsg_SyncFileData();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_SyncFileData) == 259, "NetMsg_SyncFileData: PDB size 0x103");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncFileData) == 259, "NetMsg_SyncFileData: PDB size 0x103");

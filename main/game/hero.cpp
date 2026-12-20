@@ -152,9 +152,14 @@ Hero::Hero() : HeroOut()
 // STATUS: unowned
 void Hero::walk_data(DataWalk *walk)
 {
+#if defined(_WIN64)
+    // Array<ActiveSpell>::walk_data ignores its second argument; no owner pointer is needed.
+    active_spells.walk_data(walk, 0);
+#else
     // The array walker receives the original owner argument, even though its
     // recovered implementation does not use it.
     active_spells.walk_data(walk, reinterpret_cast<int>(this));
+#endif
     // Serialize the six bytes from hero through who, excluding tail padding.
     walk->walk_function(&hero, &who + 1); // slot 0x00
 }

@@ -4,8 +4,11 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 20 (game 14, template-instantiation 6)
+#include "../basic/arraygrow.hpp"
 #include "herds.hpp"
+#include "../basic/arraygrow.h"
 #include <stdlib.h>
+#include <stdint.h>
 #include "gameaccess.hpp"
 #include "../basic/str.hpp"
 #include "../basic/stringtable.hpp"
@@ -33,8 +36,7 @@ inline int Array<Herd *>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -203,14 +205,15 @@ void PtrArray<Herd>::walk_data(DataWalk *walk, int /* len */)
         for (int i = 0; i < count; ++i) {
             walk->walk_function(&present, &present + 1);
             // Keep each serialized presence byte until the allocation pass below.
-            herds.list[i] = reinterpret_cast<Herd *>(static_cast<unsigned int>(present));
+            herds.list[i] = reinterpret_cast<Herd *>(static_cast<uintptr_t>(present));
         }
     }
 
     if (walk->input) {
         for (int i = 0; i < herds.length; ++i) {
             if (herds.list[i]) {
-                void *memory = malloc(sizeof(Herd) + sizeof(unsigned int));
+                // MSVC's new[] cookie stores the element count as size_t.
+                void *memory = malloc(sizeof(Herd) + sizeof(size_t));
                 herds.list[i] = memory ? new (memory) Herd[1] : 0;
             }
         }
@@ -282,12 +285,9 @@ int Array<Herd *>::make_valid(int index)
     if (herds.size < required_length) {
         int growth = required_length - herds.size;
         if (growth > 0) {
-            int minimum_growth = herds.increment < 0 ? herds.size : herds.increment;
-            if (growth <= minimum_growth)
-                growth = minimum_growth;
+            growth = grow_amount(herds, growth);
             // The original calls the ICF-shared int-array implementation directly.
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&herds)
-                ->ArrayBaseSimpleCopy<int>::increase_size(growth);
+            array_grow(herds, growth);
         }
     }
     // Original 0048d9e6..0048d9f5 accesses +4 (length), not +0x18 (cur_index).
@@ -346,8 +346,7 @@ int Herds::init_herd(WCoord x, WCoord y, TypeIndex t, int good_ox)
         Herd *herd = new Herd[1];
         if (::herds.size <= ::herds.length) {
             // Preserve the original direct call to the shared int-array growth code.
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&::herds)
-                ->ArrayBaseSimpleCopy<int>::increase_size(::herds.increment);
+            array_grow(::herds, ::herds.increment);
         }
         ::herds.list[::herds.length] = herd;
         index = ::herds.length;
@@ -416,8 +415,8 @@ int Herds::start_herds()
 void Herds::walk_data(DataWalk *walk)
 {
     walk->walk_test(int_str_array->list[kHerdsWalkTestString]); // slot 0x4
-    // The original forwards the walker address as the unused second argument.
-    ::herds.PtrArray<Herd>::walk_data(walk, reinterpret_cast<int>(walk));
+    // The second argument is unused; truncation cannot affect the walker or data.
+    ::herds.PtrArray<Herd>::walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(walk)));
 }
 
 // FUNCTION: riseofnations 0x00741d80 151

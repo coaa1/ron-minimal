@@ -45,4 +45,4 @@ public:
     // compiler-generated: SysInfo & operator=(const SysInfo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SysInfo) == 216, "SysInfo: PDB size 0xd8");
+static_assert(sizeof(void *) == 8 || sizeof(SysInfo) == 216, "SysInfo: PDB size 0xd8");

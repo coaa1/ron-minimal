@@ -19,4 +19,4 @@ public:
     // compiler-generated: MapScript & operator=(const MapScript &)
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MapScript) == 752, "MapScript: PDB size 0x2f0");
+static_assert(sizeof(void *) == 8 || sizeof(MapScript) == 752, "MapScript: PDB size 0x2f0");

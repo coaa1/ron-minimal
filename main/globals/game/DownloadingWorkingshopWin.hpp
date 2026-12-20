@@ -10,6 +10,6 @@ class __single_inheritance ISteamUser;
 template <> struct RectTemplate<short>;
 
 extern DownloadingWorkshopWin workshop_downloading_win;  // ?workshop_downloading_win@@3VDownloadingWorkshopWin@@A
-extern void *__cdecl operator new[](unsigned int, int);  // ??_U@YAPAXIH@Z
+extern void *__cdecl operator new[](size_t, int);  // ??_U@YAPAXIH@Z
 extern void set_rect_s(RectTemplate<short> *, int, int, int, int);  // ?set_rect_s@@YAXPAU?$RectTemplate@F@@HHHH@Z
 extern ISteamUser *SteamUser();  // ?SteamUser@@YAPAVISteamUser@@XZ

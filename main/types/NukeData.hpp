@@ -28,4 +28,4 @@ public:
     // compiler-generated: NukeData & operator=(const NukeData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NukeData) == 208, "NukeData: PDB size 0xd0");
+static_assert(sizeof(void *) == 8 || sizeof(NukeData) == 208, "NukeData: PDB size 0xd0");

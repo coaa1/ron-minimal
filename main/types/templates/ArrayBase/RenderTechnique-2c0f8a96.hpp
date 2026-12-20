@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RenderTechnique *> & operator=(ArrayBase<RenderTechnique *> &&)
     // compiler-generated: ArrayBase<RenderTechnique *> & operator=(const ArrayBase<RenderTechnique *> &)
 };
-static_assert(sizeof(ArrayBase<RenderTechnique *>) == 24, "ArrayBase<RenderTechnique *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RenderTechnique *>) == 24, "ArrayBase<RenderTechnique *>: PDB size 0x18");

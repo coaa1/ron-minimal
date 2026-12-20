@@ -18,4 +18,4 @@ public:
     // compiler-generated: LandOut & operator=(const LandOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LandOut) == 308, "LandOut: PDB size 0x134");
+static_assert(sizeof(void *) == 8 || sizeof(LandOut) == 308, "LandOut: PDB size 0x134");

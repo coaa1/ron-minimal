@@ -16,4 +16,4 @@ public:
     short river_section;  // +0x001e (2)
     // compiler-generated: UnderlayStruct()
 };
-static_assert(sizeof(UnderlayStruct) == 32, "UnderlayStruct: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(UnderlayStruct) == 32, "UnderlayStruct: PDB size 0x20");

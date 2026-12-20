@@ -19,4 +19,4 @@ public:
     static void clear_stored(int);
     static void init_stored(int);
 };
-static_assert(sizeof(Recycler<BRTree<PathNode *,unsigned long> >) == 1, "Recycler<BRTree<PathNode *,unsigned long> >: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Recycler<BRTree<PathNode *,unsigned long> >) == 1, "Recycler<BRTree<PathNode *,unsigned long> >: PDB size 0x1");

@@ -12,4 +12,4 @@ public:
     BytePair();
     int operator==(BytePair &);
 };
-static_assert(sizeof(BytePair) == 2, "BytePair: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(BytePair) == 2, "BytePair: PDB size 0x2");

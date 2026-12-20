@@ -10,4 +10,4 @@ public:
     SteamUGCDetails_t m_details;  // +0x0000 (9776)
     bool m_bCachedData;  // +0x2630 (1)
 };
-static_assert(sizeof(SteamUGCRequestUGCDetailsResult_t) == 9784, "SteamUGCRequestUGCDetailsResult_t: PDB size 0x2638");
+static_assert(sizeof(void *) == 8 || sizeof(SteamUGCRequestUGCDetailsResult_t) == 9784, "SteamUGCRequestUGCDetailsResult_t: PDB size 0x2638");

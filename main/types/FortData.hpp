@@ -18,4 +18,4 @@ public:
     void log_data(Log *) const;
     int is_valid() const;
 };
-static_assert(sizeof(FortData) == 8, "FortData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(FortData) == 8, "FortData: PDB size 0x8");

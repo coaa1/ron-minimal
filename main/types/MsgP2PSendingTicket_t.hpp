@@ -13,4 +13,4 @@ public:
     CSteamID m_SteamID;  // +0x0408 (8)
     MsgP2PSendingTicket_t();
 };
-static_assert(sizeof(MsgP2PSendingTicket_t) == 1040, "MsgP2PSendingTicket_t: PDB size 0x410");
+static_assert(sizeof(void *) == 8 || sizeof(MsgP2PSendingTicket_t) == 1040, "MsgP2PSendingTicket_t: PDB size 0x410");

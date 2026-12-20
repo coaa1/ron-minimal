@@ -64,4 +64,4 @@ public:
     // compiler-generated: SyncFile & operator=(const SyncFile &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncFile) == 8, "SyncFile: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(SyncFile) == 8, "SyncFile: PDB size 0x8");

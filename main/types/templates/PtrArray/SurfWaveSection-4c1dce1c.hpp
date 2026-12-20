@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<SurfWaveSection> & operator=(const PtrArray<SurfWaveSection> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<SurfWaveSection>) == 28, "PtrArray<SurfWaveSection>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<SurfWaveSection>) == 28, "PtrArray<SurfWaveSection>: PDB size 0x1c");

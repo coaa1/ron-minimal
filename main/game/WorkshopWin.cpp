@@ -1487,7 +1487,7 @@ void WorkshopWin::storeInitialStateForDirtyCheck()
         unsigned int numMods = workshop_win.mNumMods;
         unsigned int bytes = (0u - (static_cast<unsigned __int64>(numMods) * sizeof(SkyString) > 0xffffffffu)) |
                              (numMods * sizeof(SkyString));
-        unsigned int allocationSize = bytes + 4u;
+        unsigned int allocationSize = bytes + sizeof(size_t);
         allocationSize |= 0u - (allocationSize < bytes);
         void *memory = malloc(allocationSize);
         workshop_win.mModNames = memory ? new (memory) SkyString[numMods] : 0;

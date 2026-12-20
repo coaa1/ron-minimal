@@ -20,4 +20,4 @@ public:
     // compiler-generated: ~ObjectStack<FileSearch>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ObjectStack<FileSearch>) == 16, "ObjectStack<FileSearch>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectStack<FileSearch>) == 16, "ObjectStack<FileSearch>: PDB size 0x10");

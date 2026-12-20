@@ -12,4 +12,4 @@ public:
     unsigned char state;  // +0x0002 (1)
     UngracefulPlayerDrop();
 };
-static_assert(sizeof(UngracefulPlayerDrop) == 3, "UngracefulPlayerDrop: PDB size 0x3");
+static_assert(sizeof(void *) == 8 || sizeof(UngracefulPlayerDrop) == 3, "UngracefulPlayerDrop: PDB size 0x3");

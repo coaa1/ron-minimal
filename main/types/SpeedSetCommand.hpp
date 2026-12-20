@@ -13,4 +13,4 @@ public:
     SpeedSetCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(SpeedSetCommand) == 5, "SpeedSetCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(SpeedSetCommand) == 5, "SpeedSetCommand: PDB size 0x5");

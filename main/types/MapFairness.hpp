@@ -41,4 +41,4 @@ public:
     // compiler-generated: MapFairness & operator=(const MapFairness &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MapFairness) == 120, "MapFairness: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(MapFairness) == 120, "MapFairness: PDB size 0x78");

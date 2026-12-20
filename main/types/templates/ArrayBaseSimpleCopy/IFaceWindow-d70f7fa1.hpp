@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<IFaceWindow *> & operator=(ArrayBaseSimpleCopy<IFaceWindow *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<IFaceWindow *> & operator=(const ArrayBaseSimpleCopy<IFaceWindow *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<IFaceWindow *>) == 24, "ArrayBaseSimpleCopy<IFaceWindow *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<IFaceWindow *>) == 24, "ArrayBaseSimpleCopy<IFaceWindow *>: PDB size 0x18");

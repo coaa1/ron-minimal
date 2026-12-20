@@ -849,7 +849,7 @@ int Scroll::on_button_pressed(int button)
 // STATUS: unowned
 
 
-void Scroll::on_button_clicked(int button)
+void Scroll::on_button_clicked(intptr_t button)
 {
     scroll_from_key = 0;
     delay_time = 0;

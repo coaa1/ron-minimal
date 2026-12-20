@@ -16,4 +16,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<wchar_t *> & operator=(ArrayBaseSimpleCopy<wchar_t *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<wchar_t *> & operator=(const ArrayBaseSimpleCopy<wchar_t *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<wchar_t *>) == 24, "ArrayBaseSimpleCopy<wchar_t *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<wchar_t *>) == 24, "ArrayBaseSimpleCopy<wchar_t *>: PDB size 0x18");

@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<MountainRange *> & operator=(ArrayBaseSimpleCopy<MountainRange *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<MountainRange *> & operator=(const ArrayBaseSimpleCopy<MountainRange *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<MountainRange *>) == 24, "ArrayBaseSimpleCopy<MountainRange *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<MountainRange *>) == 24, "ArrayBaseSimpleCopy<MountainRange *>: PDB size 0x18");

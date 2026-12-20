@@ -18,7 +18,7 @@ BRTreeNode<TreeNode<PathNode *,int> *,unsigned long> * Recycler<BRTreeNode<TreeN
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(BRTreeNode<TreeNode<PathNode *,int> *,unsigned long>) + (__has_trivial_destructor(BRTreeNode<TreeNode<PathNode *,int> *,unsigned long>) ? 0 : sizeof(unsigned int)))) BRTreeNode<TreeNode<PathNode *,int> *,unsigned long>[1];
+        node = new (malloc(sizeof(BRTreeNode<TreeNode<PathNode *,int> *,unsigned long>) + (__has_trivial_destructor(BRTreeNode<TreeNode<PathNode *,int> *,unsigned long>) ? 0 : sizeof(size_t)))) BRTreeNode<TreeNode<PathNode *,int> *,unsigned long>[1];
     node->right = 0;
     node->left = 0;
     node->red = 1;

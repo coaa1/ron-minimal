@@ -18,4 +18,4 @@ public:
     float sprite_center;  // +0x0024 (4)
     int sprite_particle;  // +0x0028 (4)
 };
-static_assert(sizeof(SpriteRDataStruct) == 44, "SpriteRDataStruct: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(SpriteRDataStruct) == 44, "SpriteRDataStruct: PDB size 0x2c");

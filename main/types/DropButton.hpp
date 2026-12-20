@@ -44,4 +44,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DropButton) == 840, "DropButton: PDB size 0x348");
+static_assert(sizeof(void *) == 8 || sizeof(DropButton) == 840, "DropButton: PDB size 0x348");

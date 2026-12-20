@@ -18,4 +18,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamInvitation) == 36, "SteamInvitation: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(SteamInvitation) == 36, "SteamInvitation: PDB size 0x24");

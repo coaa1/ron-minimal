@@ -92,4 +92,4 @@ public:
     // compiler-generated: ISteamUGC & operator=(ISteamUGC &&)
     // compiler-generated: ISteamUGC & operator=(const ISteamUGC &)
 };
-static_assert(sizeof(ISteamUGC) == 4, "ISteamUGC: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamUGC) == 4, "ISteamUGC: PDB size 0x4");

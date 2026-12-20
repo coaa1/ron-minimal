@@ -203,7 +203,7 @@ inline String &ObjectArray<String>::operator[](int i) const
     return list[i];
 }
 
-inline Liberr Buffer::set_font(const Font *f1, const Font *f2, const Font *f3)
+Liberr Buffer::set_font(const Font *f1, const Font *f2, const Font *f3)   // not inline: other TUs call it (one definition)
 {
     if (f1)
     {
@@ -347,7 +347,7 @@ inline bool SyncLogger::alwaysEnabledTag(SyncTags tag)
     return tag == cNoteOnlySync || tag == cFinalSync;
 }
 
-inline SyncLogLineEntry::SyncLogLineEntry(SyncTags tag, std::wstring text, const char *file, int line)
+SyncLogLineEntry::SyncLogLineEntry(SyncTags tag, std::wstring text, const char *file, int line)   // not inline: other TUs call it (one definition)
 {
     mTag = tag;
     mText = text;
@@ -690,7 +690,7 @@ inline const Font *Buffer::get_font(int i) const
     return font[i];
 }
 
-inline int Window::get_id()
+inline intptr_t Window::get_id()
 {
     return id;
 }
@@ -2794,7 +2794,7 @@ template std::_Vb_iterator<std::_Wrap_alloc<std::allocator<unsigned int> > > &st
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/vector:2912
 // STATUS: unowned
 // KIND: crt-or-library
-template unsigned int std::vector<bool,class std::allocator<bool> >::_Insert_x(class std::_Vb_const_iterator<struct std::_Wrap_alloc<class std::allocator<unsigned int> > >,unsigned int);
+template size_t std::vector<bool,class std::allocator<bool> >::_Insert_x(class std::_Vb_const_iterator<struct std::_Wrap_alloc<class std::allocator<unsigned int> > >,size_t);
 
 // FUNCTION: riseofnations 0x00466af0 225
 // STATUS: residue
@@ -8325,8 +8325,14 @@ int SetupWin::validate_file_transfer()
     auto script_builtin = &ModManager::isScriptBuiltin;
     bool built_in = gd.scenario_workshop_id == 0;
     bool is_builtin;
+#if defined(_WIN64)
+    if (TheModManager.isScenarioBuiltIn(SkyString(gd.scenario_name)) ||
+        TheModManager.isScriptBuiltin(SkyString(MiscAccess::connection_data.game_data.scenario_name)))
+#else
     if (reinterpret_cast<bool (__stdcall *&)(const SkyString &)>(scenario_builtin)(SkyString(gd.scenario_name)) ||
         reinterpret_cast<bool (__stdcall *&)(const SkyString &)>(script_builtin)(SkyString(MiscAccess::connection_data.game_data.scenario_name)))
+#endif
+#line 10983 "setupwin.cpp"
         is_builtin = true;
     else
         is_builtin = false;

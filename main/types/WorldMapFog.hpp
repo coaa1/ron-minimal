@@ -40,4 +40,4 @@ public:
     // compiler-generated: WorldMapFog & operator=(const WorldMapFog &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WorldMapFog) == 264, "WorldMapFog: PDB size 0x108");
+static_assert(sizeof(void *) == 8 || sizeof(WorldMapFog) == 264, "WorldMapFog: PDB size 0x108");

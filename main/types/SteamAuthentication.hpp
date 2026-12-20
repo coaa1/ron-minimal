@@ -24,7 +24,7 @@ public:
         ~CCallbackInternal_OnAuthSessionTicketResponse();
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(CCallbackInternal_OnAuthSessionTicketResponse) == 12, "SteamAuthentication::CCallbackInternal_OnAuthSessionTicketResponse: PDB size 0xc");
+    static_assert(sizeof(void *) == 8 || sizeof(CCallbackInternal_OnAuthSessionTicketResponse) == 12, "SteamAuthentication::CCallbackInternal_OnAuthSessionTicketResponse: PDB size 0xc");
     typedef std::function<void __cdecl(std::vector<unsigned char,std::allocator<unsigned char> > const &)> Success;
     typedef std::function<void __cdecl(void)> Error;
 private:
@@ -53,4 +53,4 @@ public:
     ~SteamAuthentication();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamAuthentication) == 152, "SteamAuthentication: PDB size 0x98");
+static_assert(sizeof(void *) == 8 || sizeof(SteamAuthentication) == 152, "SteamAuthentication: PDB size 0x98");

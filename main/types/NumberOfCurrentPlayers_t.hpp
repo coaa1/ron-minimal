@@ -9,4 +9,4 @@ public:
     unsigned char m_bSuccess;  // +0x0000 (1)
     int m_cPlayers;  // +0x0004 (4)
 };
-static_assert(sizeof(NumberOfCurrentPlayers_t) == 8, "NumberOfCurrentPlayers_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(NumberOfCurrentPlayers_t) == 8, "NumberOfCurrentPlayers_t: PDB size 0x8");

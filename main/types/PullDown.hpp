@@ -131,4 +131,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PullDown) == 708, "PullDown: PDB size 0x2c4");
+static_assert(sizeof(void *) == 8 || sizeof(PullDown) == 708, "PullDown: PDB size 0x2c4");

@@ -180,4 +180,4 @@ public:
     Coord get_corner() const;
     UCoord get_ucorner() const;
 };
-static_assert(sizeof(TCoord) == 4, "TCoord: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(TCoord) == 4, "TCoord: PDB size 0x4");

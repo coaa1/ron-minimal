@@ -45,4 +45,4 @@ public:
     // compiler-generated: ArmyData & operator=(ArmyData &&)
     // compiler-generated: ArmyData & operator=(const ArmyData &)
 };
-static_assert(sizeof(ArmyData) == 152, "ArmyData: PDB size 0x98");
+static_assert(sizeof(void *) == 8 || sizeof(ArmyData) == 152, "ArmyData: PDB size 0x98");

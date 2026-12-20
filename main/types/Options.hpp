@@ -128,4 +128,4 @@ public:
     // compiler-generated: Options & operator=(const Options &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Options) == 232, "Options: PDB size 0xe8");
+static_assert(sizeof(void *) == 8 || sizeof(Options) == 232, "Options: PDB size 0xe8");

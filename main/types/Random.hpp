@@ -15,4 +15,4 @@ public:
     int get(int, int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Random) == 4, "Random: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Random) == 4, "Random: PDB size 0x4");

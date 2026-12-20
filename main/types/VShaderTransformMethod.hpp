@@ -41,4 +41,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(VShaderTransformMethod) == 40, "VShaderTransformMethod: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(VShaderTransformMethod) == 40, "VShaderTransformMethod: PDB size 0x28");

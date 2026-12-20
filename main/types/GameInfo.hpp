@@ -84,4 +84,4 @@ public:
     // compiler-generated: GameInfo & operator=(const GameInfo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameInfo) == 1348, "GameInfo: PDB size 0x544");
+static_assert(sizeof(void *) == 8 || sizeof(GameInfo) == 1348, "GameInfo: PDB size 0x544");

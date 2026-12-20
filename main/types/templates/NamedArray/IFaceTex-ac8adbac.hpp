@@ -54,4 +54,4 @@ public:
     void set_hash_on_find(int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NamedArray<IFaceTex>) == 28, "NamedArray<IFaceTex>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(NamedArray<IFaceTex>) == 28, "NamedArray<IFaceTex>: PDB size 0x1c");

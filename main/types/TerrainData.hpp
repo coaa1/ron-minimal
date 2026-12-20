@@ -288,4 +288,4 @@ public:
     // compiler-generated: TerrainData & operator=(const TerrainData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainData) == 27264, "TerrainData: PDB size 0x6a80");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainData) == 27264, "TerrainData: PDB size 0x6a80");

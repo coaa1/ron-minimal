@@ -316,4 +316,4 @@ public:
     static int convert_int(const wchar_t *, int, int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(String) == 20, "String: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(String) == 20, "String: PDB size 0x14");

@@ -34,4 +34,4 @@ public:
     // compiler-generated: KeyMapEntry & operator=(const KeyMapEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(KeyMapEntry) == 80, "KeyMapEntry: PDB size 0x50");
+static_assert(sizeof(void *) == 8 || sizeof(KeyMapEntry) == 80, "KeyMapEntry: PDB size 0x50");

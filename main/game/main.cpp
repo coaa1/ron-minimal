@@ -55,7 +55,7 @@
 // Declarations other blocks rely on (tools/hoist_decls.py).
 #include "../globals/game/game.hpp"
 
-int __cdecl error_handler(unsigned int);
+int __cdecl error_handler(size_t);
 #include "../globals/basic/stringtable.hpp"
 
 #include "../globals/basic/str.hpp"
@@ -395,7 +395,7 @@ void __cdecl error_callback(int starting)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_main.obj_44c59da0/00595780.c
 // SOURCE: main/game/main.cpp:36
 // STATUS: unowned
-int __cdecl error_handler(unsigned int)
+int __cdecl error_handler(size_t)
 {
     _exit(1);
 }
@@ -451,7 +451,9 @@ int Main::init()
     Telemetry::Get()->PostEvent(Telemetry::LaunchTitle, std::vector<std::wstring>());
     _set_new_mode(1);
     CRT::_set_new_handler(error_handler);
+#if !defined(_WIN64)
     _set_SSE2_enable(0);
+#endif
     error_set_callback(error_callback);
     Crossplay::Service()->Init();
     Crossplay::Service()->SetReliability(true);

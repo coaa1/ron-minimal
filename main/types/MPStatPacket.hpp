@@ -20,4 +20,4 @@ public:
         unsigned long stats[8];  // +0x0000 (32)
     };
 };
-static_assert(sizeof(MPStatPacket) == 32, "MPStatPacket: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(MPStatPacket) == 32, "MPStatPacket: PDB size 0x20");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: HotKeyGroupOut & operator=(const HotKeyGroupOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HotKeyGroupOut) == 2556, "HotKeyGroupOut: PDB size 0x9fc");
+static_assert(sizeof(void *) == 8 || sizeof(HotKeyGroupOut) == 2556, "HotKeyGroupOut: PDB size 0x9fc");

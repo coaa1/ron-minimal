@@ -28,4 +28,4 @@ public:
     // compiler-generated: RiverSection & operator=(const RiverSection &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiverSection) == 1076, "RiverSection: PDB size 0x434");
+static_assert(sizeof(void *) == 8 || sizeof(RiverSection) == 1076, "RiverSection: PDB size 0x434");

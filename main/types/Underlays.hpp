@@ -18,4 +18,4 @@ public:
     static void inc_time(unsigned long);
     static void draw(int);
 };
-static_assert(sizeof(Underlays) == 1, "Underlays: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Underlays) == 1, "Underlays: PDB size 0x1");

@@ -15,4 +15,4 @@ public:
     DeclareCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(DeclareCommand) == 13, "DeclareCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(DeclareCommand) == 13, "DeclareCommand: PDB size 0xd");

@@ -10,4 +10,4 @@ public:
     SteamWorkshopTags tag;  // +0x0000 (4)
     char tagName[40];  // +0x0004 (40)
 };
-static_assert(sizeof(SteamWorkshopTagNames) == 44, "SteamWorkshopTagNames: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(SteamWorkshopTagNames) == 44, "SteamWorkshopTagNames: PDB size 0x2c");

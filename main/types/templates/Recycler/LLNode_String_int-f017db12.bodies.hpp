@@ -18,7 +18,7 @@ inline LLNode<String,int> * Recycler<LLNode<String,int> >::pop()
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(LLNode<String,int>) + (__has_trivial_destructor(LLNode<String,int>) ? 0 : sizeof(unsigned int)))) LLNode<String,int>[1];
+        node = new (malloc(sizeof(LLNode<String,int>) + (__has_trivial_destructor(LLNode<String,int>) ? 0 : sizeof(size_t)))) LLNode<String,int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;

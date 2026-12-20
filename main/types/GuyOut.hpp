@@ -52,4 +52,4 @@ public:
     // compiler-generated: GuyOut & operator=(const GuyOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GuyOut) == 232, "GuyOut: PDB size 0xe8");
+static_assert(sizeof(void *) == 8 || sizeof(GuyOut) == 232, "GuyOut: PDB size 0xe8");

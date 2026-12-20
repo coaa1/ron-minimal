@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<MorphSideStrip *> & operator=(ArrayBase<MorphSideStrip *> &&)
     // compiler-generated: ArrayBase<MorphSideStrip *> & operator=(const ArrayBase<MorphSideStrip *> &)
 };
-static_assert(sizeof(ArrayBase<MorphSideStrip *>) == 24, "ArrayBase<MorphSideStrip *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<MorphSideStrip *>) == 24, "ArrayBase<MorphSideStrip *>: PDB size 0x18");

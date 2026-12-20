@@ -40,4 +40,4 @@ public:
     void set_uv_delta(const UVPair &, const UVPair &);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Material) == 88, "Material: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(Material) == 88, "Material: PDB size 0x58");

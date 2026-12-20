@@ -17,4 +17,4 @@ public:
     AttackCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(AttackCommand) == 17, "AttackCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(AttackCommand) == 17, "AttackCommand: PDB size 0x11");

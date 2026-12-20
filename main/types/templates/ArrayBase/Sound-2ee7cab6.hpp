@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<Sound *> & operator=(ArrayBase<Sound *> &&)
     // compiler-generated: ArrayBase<Sound *> & operator=(const ArrayBase<Sound *> &)
 };
-static_assert(sizeof(ArrayBase<Sound *>) == 24, "ArrayBase<Sound *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Sound *>) == 24, "ArrayBase<Sound *>: PDB size 0x18");

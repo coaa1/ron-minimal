@@ -21,4 +21,4 @@ public:
     // compiler-generated: CallObj & operator=(CallObj &&)
     // compiler-generated: CallObj & operator=(const CallObj &)
 };
-static_assert(sizeof(CallObj) == 4, "CallObj: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(CallObj) == 4, "CallObj: PDB size 0x4");

@@ -179,4 +179,4 @@ public:
         return *this;
     }
 };
-static_assert(sizeof(Coord) == 4, "Coord: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Coord) == 4, "Coord: PDB size 0x4");

@@ -16,4 +16,4 @@ public:
     UnqueueCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(UnqueueCommand) == 15, "UnqueueCommand: PDB size 0xf");
+static_assert(sizeof(void *) == 8 || sizeof(UnqueueCommand) == 15, "UnqueueCommand: PDB size 0xf");

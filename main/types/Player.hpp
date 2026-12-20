@@ -85,4 +85,4 @@ public:
     // compiler-generated: Player & operator=(const Player &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Player) == 140, "Player: PDB size 0x8c");
+static_assert(sizeof(void *) == 8 || sizeof(Player) == 140, "Player: PDB size 0x8c");

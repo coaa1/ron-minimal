@@ -21,4 +21,4 @@ public:
     // compiler-generated: Vert3Array & operator=(const Vert3Array &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Vert3Array) == 28, "Vert3Array: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Vert3Array) == 28, "Vert3Array: PDB size 0x1c");

@@ -26,4 +26,4 @@ public:
     // compiler-generated: ~CCallback<Steam,GameLobbyJoinRequested_t,0>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallback<Steam,GameLobbyJoinRequested_t,0>) == 24, "CCallback<Steam,GameLobbyJoinRequested_t,0>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(CCallback<Steam,GameLobbyJoinRequested_t,0>) == 24, "CCallback<Steam,GameLobbyJoinRequested_t,0>: PDB size 0x18");

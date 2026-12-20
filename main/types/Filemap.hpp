@@ -29,4 +29,4 @@ public:
     // compiler-generated: Filemap & operator=(const Filemap &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Filemap) == 36, "Filemap: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(Filemap) == 36, "Filemap: PDB size 0x24");

@@ -121,5 +121,5 @@ public:
     // compiler-generated: Crossplay::ICrossPlayService & operator=(Crossplay::ICrossPlayService &&)
     // compiler-generated: Crossplay::ICrossPlayService & operator=(const Crossplay::ICrossPlayService &)
 };
-static_assert(sizeof(ICrossPlayService) == 4, "Crossplay::ICrossPlayService: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ICrossPlayService) == 4, "Crossplay::ICrossPlayService: PDB size 0x4");
 }  // namespace Crossplay

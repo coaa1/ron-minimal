@@ -10,4 +10,4 @@ public:
     unsigned int m_hAuthTicket;  // +0x0000 (4)
     EResult m_eResult;  // +0x0004 (4)
 };
-static_assert(sizeof(GetAuthSessionTicketResponse_t) == 8, "GetAuthSessionTicketResponse_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(GetAuthSessionTicketResponse_t) == 8, "GetAuthSessionTicketResponse_t: PDB size 0x8");

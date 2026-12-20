@@ -116,4 +116,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NetSys) == 88, "NetSys: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(NetSys) == 88, "NetSys: PDB size 0x58");

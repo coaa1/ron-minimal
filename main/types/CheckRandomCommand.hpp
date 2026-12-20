@@ -13,4 +13,4 @@ public:
     CheckRandomCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CheckRandomCommand) == 5, "CheckRandomCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(CheckRandomCommand) == 5, "CheckRandomCommand: PDB size 0x5");

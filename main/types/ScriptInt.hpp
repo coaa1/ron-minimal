@@ -38,4 +38,4 @@ public:
     // compiler-generated: ScriptInt & operator=(ScriptInt &&)
     // compiler-generated: ScriptInt & operator=(const ScriptInt &)
 };
-static_assert(sizeof(ScriptInt) == 20, "ScriptInt: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptInt) == 20, "ScriptInt: PDB size 0x14");

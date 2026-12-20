@@ -421,7 +421,9 @@ void SysMessageHandler::OnActivateApp(int fActivate, unsigned long dwThreadId)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_sysmessage.obj_50f11d6f/00549bf0.c
 // SOURCE: main/bighuge/sysmessage.cpp:473
 // STATUS: unowned
-void SysMessageHandler::OnJackalTimer(unsigned long param)
+// The timer message's WPARAM carries a Time pointer; ULONG_PTR preserves it on x64
+// and is the original unsigned long type on x86.
+void SysMessageHandler::OnJackalTimer(ULONG_PTR param)
 {
     Time *timer = reinterpret_cast<Time *>(param);
     int flags = timer->flags;

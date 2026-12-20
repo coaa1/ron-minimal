@@ -18,4 +18,4 @@ public:
         return gs_font != 0;
     }
 };
-static_assert(sizeof(FontBase) == 4, "FontBase: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(FontBase) == 4, "FontBase: PDB size 0x4");

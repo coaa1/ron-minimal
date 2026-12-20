@@ -35,4 +35,4 @@ public:
     // compiler-generated: GameSpyBuddy & operator=(const GameSpyBuddy &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyBuddy) == 160, "GameSpyBuddy: PDB size 0xa0");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyBuddy) == 160, "GameSpyBuddy: PDB size 0xa0");

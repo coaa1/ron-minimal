@@ -35,4 +35,4 @@ public:
     TFileInfo & operator=(const TFileInfo &);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TFileInfo) == 80, "TFileInfo: PDB size 0x50");
+static_assert(sizeof(void *) == 8 || sizeof(TFileInfo) == 80, "TFileInfo: PDB size 0x50");

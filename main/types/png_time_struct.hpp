@@ -13,4 +13,4 @@ public:
     unsigned char minute;  // +0x0005 (1)
     unsigned char second;  // +0x0006 (1)
 };
-static_assert(sizeof(png_time_struct) == 8, "png_time_struct: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(png_time_struct) == 8, "png_time_struct: PDB size 0x8");

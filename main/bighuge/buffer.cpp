@@ -86,7 +86,7 @@ void Buffer::set_pending_post_load(int)
 #include "../types/GraphicCard.hpp"
 #include <string.h>
 #include "../types/templates/Array/IFaceTex-aeeba331.emit.bodies.hpp"  // elem_bodies.py
-
+#include <stdint.h>
 #include "../globals/basic/basecolors.hpp"
 // String-table keys named for their use in this TU (numeric ABI positions preserved).
 enum BufferStringKey {
@@ -394,7 +394,7 @@ Liberr Buffer::init(int width, int height, PixFormat format,
                     const String& name)
 {
     Liberr result;
-    result = init(width, height, format, memory, usage, (int)this); // Original passes the unused this value as mip_levels.
+    result = init(width, height, format, memory, usage, (int)(intptr_t)this); // Safe truncation: this overload ignores mip_levels; no address is recovered.
     return result;
 }
 
@@ -414,7 +414,12 @@ Liberr Buffer::init(int width, int height, PixFormat format, MemType memory, int
     if (memory == MEM_DEFAULT) {
         memory = this->mem_type;
     }
+#if defined(_WIN64)
+    buffer = graphsys->get_buffer_data(this, memory); // Use the declared virtual method and x64 calling convention.
+#else
     buffer = reinterpret_cast<GSBuffer *(__thiscall *)(GraphSys *, BufferBase *, MemType)>((*reinterpret_cast<void ***>(graphsys))[38])(graphsys, this, memory); // slot 0x98
+#endif
+#line 418
     this->gs_buffer = buffer;
     result = buffer->init(width, height, format, memory, usage, 0);
     if (0 < (int)result) {
@@ -2096,7 +2101,7 @@ int Buffer::wrap_cent(const String &text, const String &prefix, int x, int y, in
     String line = operator+(prefix, text);
     while (line.curr_len != 0)
     {
-        String rest = find_line_break(line, width, (int)&line);
+        String rest = find_line_break(line, width, (int)(intptr_t)&line); // Safe truncation: find_line_break ignores force; no address is recovered.
         if (rest.curr_len == 0)
         {
             if (line.curr_len != 0)

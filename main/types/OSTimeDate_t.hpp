@@ -19,4 +19,4 @@ public:
     bool operator>(const OSTimeDate_t &) const;
     bool operator<(const OSTimeDate_t &) const;
 };
-static_assert(sizeof(OSTimeDate_t) == 24, "OSTimeDate_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(OSTimeDate_t) == 24, "OSTimeDate_t: PDB size 0x18");

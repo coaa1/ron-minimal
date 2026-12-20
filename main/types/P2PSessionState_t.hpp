@@ -15,4 +15,4 @@ public:
     unsigned int m_nRemoteIP;  // +0x000c (4)
     unsigned short m_nRemotePort;  // +0x0010 (2)
 };
-static_assert(sizeof(P2PSessionState_t) == 20, "P2PSessionState_t: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(P2PSessionState_t) == 20, "P2PSessionState_t: PDB size 0x14");

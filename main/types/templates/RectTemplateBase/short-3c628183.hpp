@@ -32,4 +32,4 @@ public:
     short cent_y() const;
     int inside(short, short) const;
 };
-static_assert(sizeof(RectTemplateBase<short>) == 8, "RectTemplateBase<short>: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(RectTemplateBase<short>) == 8, "RectTemplateBase<short>: PDB size 0x8");

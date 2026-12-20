@@ -27,4 +27,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MapConquest) == 752, "MapConquest: PDB size 0x2f0");
+static_assert(sizeof(void *) == 8 || sizeof(MapConquest) == 752, "MapConquest: PDB size 0x2f0");

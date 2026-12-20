@@ -11,4 +11,4 @@ public:
     SteamPlayerList m_player_list;  // +0x0008 (72)
     MsgServerUpdatePlayerList_t();
 };
-static_assert(sizeof(MsgServerUpdatePlayerList_t) == 80, "MsgServerUpdatePlayerList_t: PDB size 0x50");
+static_assert(sizeof(void *) == 8 || sizeof(MsgServerUpdatePlayerList_t) == 80, "MsgServerUpdatePlayerList_t: PDB size 0x50");

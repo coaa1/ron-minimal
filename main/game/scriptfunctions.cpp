@@ -764,6 +764,7 @@ void LinkListBase<XMLElement, int, LLNode<XMLElement, int>>::ordered_insert(XMLE
     current_metric = current_node->metric;
 }
 
+#if defined(_WIN64)
 // FUNCTION: riseofnations 0x004d1e00 165
 // SYMBOL: Recycler<LLNode<XMLElement,int> >::pop
 // DECORATED: ?pop@?$Recycler@V?$LLNode@VXMLElement@@H@@@@SAPAV?$LLNode@VXMLElement@@H@@XZ
@@ -784,7 +785,7 @@ LLNode<XMLElement, int> *Recycler<LLNode<XMLElement, int>>::pop()
     }
     else
     {
-        void *memory = malloc(sizeof(LLNode<XMLElement, int>) + sizeof(unsigned int));
+        void *memory = malloc(sizeof(LLNode<XMLElement, int>) + sizeof(size_t));
         node = memory ? new (memory) LLNode<XMLElement, int>[1] : 0;
     }
     node->metric = 0;
@@ -792,6 +793,36 @@ LLNode<XMLElement, int> *Recycler<LLNode<XMLElement, int>>::pop()
     node->next = 0;
     return node;
 }
+#else
+// FUNCTION: riseofnations 0x004d1e00 165
+// SYMBOL: Recycler<LLNode<XMLElement,int> >::pop
+// DECORATED: ?pop@?$Recycler@V?$LLNode@VXMLElement@@H@@@@SAPAV?$LLNode@VXMLElement@@H@@XZ
+// SIGNATURE: LLNode<XMLElement,int> * __cdecl Recycler<LLNode<XMLElement,int> >::pop(void)  [static, public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/004d1e00.c
+// SOURCE: main/basic/recycler.h:77
+// STATUS: unowned
+// KIND: template-instantiation
+LLNode<XMLElement, int> *Recycler<LLNode<XMLElement, int>>::pop()
+{
+    LLNode<XMLElement, int> *node;
+    if (temp_pool.length)
+    {
+        if (temp_pool.length < 1)
+            temp_pool.length = 1;
+        --temp_pool.length;
+        node = temp_pool.list[temp_pool.length];
+    }
+    else
+    {
+        void *memory = malloc(sizeof(LLNode<XMLElement, int>) + sizeof(size_t));
+        node = memory ? new (memory) LLNode<XMLElement, int>[1] : 0;
+    }
+    node->metric = 0;
+    node->prev = 0;
+    node->next = 0;
+    return node;
+}
+#endif
 
 // FUNCTION: riseofnations 0x004d1eb0 147
 // SYMBOL: LLNode<XMLElement,int>::LLNode<XMLElement,int>
@@ -813,6 +844,32 @@ LLNode<XMLElement,int>::LLNode()
     next = 0;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x004d1f50 125
+// SYMBOL: Stack<LLNode<XMLElement,int> *>::increase_size
+// DECORATED: ?increase_size@?$Stack@PAV?$LLNode@VXMLElement@@H@@@@QAEHH@Z
+// SIGNATURE: int __thiscall Stack<LLNode<XMLElement,int> *>::increase_size(int amount)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/004d1f50.c
+// SOURCE: main/basic/stack.h:183
+// STATUS: unowned
+// KIND: template-instantiation
+int Stack<LLNode<XMLElement,int> *>::increase_size(int amount)
+{
+    if (amount < 0)
+        amount = Recycler<LLNode<XMLElement,int> >::temp_pool.size ? Recycler<LLNode<XMLElement,int> >::temp_pool.size : 1;
+    unsigned __int64 bytes = (unsigned __int64)(unsigned int)(Recycler<LLNode<XMLElement,int> >::temp_pool.size + amount) * sizeof(LLNode<XMLElement,int> *);
+    LLNode<XMLElement,int> **new_list = (LLNode<XMLElement,int> **)malloc(static_cast<size_t>(bytes));
+    Recycler<LLNode<XMLElement,int> >::temp_pool.size += amount;
+    if (Recycler<LLNode<XMLElement,int> >::temp_pool.list) {
+        memcpy(new_list, Recycler<LLNode<XMLElement,int> >::temp_pool.list,
+               Recycler<LLNode<XMLElement,int> >::temp_pool.length * sizeof(LLNode<XMLElement,int> *));
+        if (Recycler<LLNode<XMLElement,int> >::temp_pool.list)
+            free(Recycler<LLNode<XMLElement,int> >::temp_pool.list);
+    }
+    Recycler<LLNode<XMLElement,int> >::temp_pool.list = new_list;
+    return 0;
+}
+#else
 // FUNCTION: riseofnations 0x004d1f50 125
 // SYMBOL: Stack<LLNode<XMLElement,int> *>::increase_size
 // DECORATED: ?increase_size@?$Stack@PAV?$LLNode@VXMLElement@@H@@@@QAEHH@Z
@@ -837,6 +894,7 @@ int Stack<LLNode<XMLElement,int> *>::increase_size(int amount)
     Recycler<LLNode<XMLElement,int> >::temp_pool.list = new_list;
     return 0;
 }
+#endif
 
 // FUNCTION: riseofnations 0x004d1fd0 96
 // SYMBOL: RunTimeEnv::get_curr_filename
@@ -1773,6 +1831,21 @@ int ScenarioFuncSet::set_objective_sound(const String &objective, const String &
     return 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e35b0 50
+// SYMBOL: ScenarioFuncSet::set_objective_loc
+// DECORATED: ?set_objective_loc@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::set_objective_loc(const String &obj_id, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e35b0.c
+// SOURCE: main/game/scriptfunctions.cpp:4710
+// STATUS: unowned
+int ScenarioFuncSet::set_objective_loc(const String &param_1, const int &param_2, const int &param_3)
+{
+    MiscAccess::message_win.set_scen_objective_loc(
+        param_1, Coord(param_2 * 0xc0 + 0x60), Coord(param_3 * 0xc0 + 0x60));
+    return 1;
+}
+#else
 // FUNCTION: riseofnations 0x009e35b0 50
 // SYMBOL: ScenarioFuncSet::set_objective_loc
 // DECORATED: ?set_objective_loc@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -1792,6 +1865,7 @@ int ScenarioFuncSet::set_objective_loc(const String &param_1, const int &param_2
     this_00->set_scen_objective_loc(param_1, *(Coord *)&value2, *(Coord *)&value3);
     return 1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e35f0 20
 // SYMBOL: ScenarioFuncSet::play_objective_sound
@@ -1845,6 +1919,7 @@ int ScenarioFuncSet::clear_objectives()
     return 1;
 }
 
+#if defined(_WIN64)
 // FUNCTION: riseofnations 0x009e3670 257
 // SYMBOL: ScenarioFuncSet::add_goal
 // DECORATED: ?add_goal@ScenarioFuncSet@@QAEHABHABVString@@1@Z
@@ -1861,7 +1936,7 @@ int ScenarioFuncSet::add_goal(const int &who, const String &id, const String &te
     if (player >= 8 || !(::leaders.list[player].leader_flags & 1))
         return -1;
 
-    void *storage = malloc(sizeof(ScenarioObjective) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(ScenarioObjective) + sizeof(size_t));
     ScenarioObjective *goal = storage ? new (storage) ScenarioObjective[1] : 0;
     goal->str = text;
     goal->id = id;
@@ -1870,6 +1945,33 @@ int ScenarioFuncSet::add_goal(const int &who, const String &id, const String &te
     objectives[player].ordered_insert(goal, objectives[player].length + 1);
     return objectives[player].length;
 }
+#else
+// FUNCTION: riseofnations 0x009e3670 257
+// SYMBOL: ScenarioFuncSet::add_goal
+// DECORATED: ?add_goal@ScenarioFuncSet@@QAEHABHABVString@@1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::add_goal(const int &who, const String &id, const String &text)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e3670.c
+// SOURCE: main/game/scriptfunctions.cpp:5228
+// STATUS: unowned
+// FUNCLET: 0x00aaca30 8 __unwindfunclet$?add_goal@ScenarioFuncSet@@QAEHABHABVString@@1@Z$0
+
+
+int ScenarioFuncSet::add_goal(const int &who, const String &id, const String &text)
+{
+    unsigned int player = static_cast<unsigned int>(who) - 1;
+    if (player >= 8 || !(::leaders.list[player].leader_flags & 1))
+        return -1;
+
+    void *storage = malloc(sizeof(ScenarioObjective) + sizeof(size_t));
+    ScenarioObjective *goal = storage ? new (storage) ScenarioObjective[1] : 0;
+    goal->str = text;
+    goal->id = id;
+    goal->color = objective_color;
+    goal->completed = 0;
+    objectives[player].ordered_insert(goal, objectives[player].length + 1);
+    return objectives[player].length;
+}
+#endif
 
 // FUNCTION: riseofnations 0x009e3780 243
 // SYMBOL: ScenarioFuncSet::complete_goal
@@ -1984,6 +2086,40 @@ int ScenarioFuncSet::remove_goal(const int &who, const String &id)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e3a50 122
+// SYMBOL: ScenarioFuncSet::clear_goals
+// DECORATED: ?clear_goals@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::clear_goals(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e3a50.c
+// SOURCE: main/game/scriptfunctions.cpp:5336
+// STATUS: unowned
+
+
+int ScenarioFuncSet::clear_goals(const int &who)
+{
+    unsigned int leader_index = who - 1;
+    if ((leader_index < 8) && ((::leaders.list[leader_index].leader_flags & 1) != 0)) {
+        PtrLinkList<ScenarioObjective,int> &objective_list = ScenarioData::objectives[leader_index];
+        LLNode<ScenarioObjective *,int> *head = objective_list.head_node;
+        int remaining = objective_list.length;
+        if (head != 0) {
+            objective_list.current_node = head;
+            objective_list.current_data = head->data;
+            objective_list.current_metric = head->metric;
+        }
+        if (0 < remaining) {
+            do {
+                objective_list.remove_current();
+                remaining = remaining + -1;
+            } while (remaining != 0);
+        }
+        objective_list.clear();
+        return 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e3a50 122
 // SYMBOL: ScenarioFuncSet::clear_goals
 // DECORATED: ?clear_goals@ScenarioFuncSet@@QAEHABH@Z
@@ -2016,6 +2152,7 @@ int ScenarioFuncSet::clear_goals(const int &who)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e3ad0 12
 // SYMBOL: ScenarioFuncSet::goal_dialog_shown
@@ -2029,6 +2166,22 @@ int ScenarioFuncSet::goal_dialog_shown()
     return ScenarioData::objective_dlg_viewed != '\0';
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e3ae0 30
+// SYMBOL: ScenarioFuncSet::show_goal_dialog
+// DECORATED: ?show_goal_dialog@ScenarioFuncSet@@QAEHXZ
+// SIGNATURE: int __thiscall ScenarioFuncSet::show_goal_dialog(void)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e3ae0.c
+// SOURCE: main/game/scriptfunctions.cpp:5362
+// STATUS: unowned
+int ScenarioFuncSet::show_goal_dialog()
+{
+    if (GameAccess::game.semaphore.ptr[0] & 4)
+        return -1;
+    ((ObjectivesDlg *)&::objectives_menu)->exec((int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    return 1;
+}
+#else
 // FUNCTION: riseofnations 0x009e3ae0 30
 // SYMBOL: ScenarioFuncSet::show_goal_dialog
 // DECORATED: ?show_goal_dialog@ScenarioFuncSet@@QAEHXZ
@@ -2043,6 +2196,7 @@ int ScenarioFuncSet::show_goal_dialog()
     ((ObjectivesDlg *)&::objectives_menu)->exec((int)this);
     return 1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e3b00 114
 // SYMBOL: ScenarioFuncSet::set_instruction_msg
@@ -3644,6 +3798,56 @@ int ScenarioFuncSet::set_leader_name(const int &who, const String &str)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e5960 449
+// SYMBOL: ScenarioFuncSet::switch_player_control
+// DECORATED: ?switch_player_control@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::switch_player_control(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e5960.c
+// SOURCE: main/game/scriptfunctions.cpp:1860
+// STATUS: unowned
+// FUNCLET: 0x00aacaf8 8 __unwindfunclet$?switch_player_control@ScenarioFuncSet@@QAEHABH@Z$0
+
+
+int ScenarioFuncSet::switch_player_control(const int &script_who)
+{
+    Console *player_console = &MiscAccess::console;
+    unsigned int leader_index = script_who - 1;
+    if (leader_index < 8) {
+        LeaderData *leader = &leaders.list[leader_index];
+        unsigned int leader_flags = leader->leader_flags;
+        if (((leader_flags & 1) != 0) && ((leader_flags & 2) != 0) &&
+            ((GameAccess::game.semaphore.ptr[0] & 4) == 0)) {
+            int previous_leader = MiscAccess::console.who;
+            MiscAccess::console.who = leader_index;
+            int player_or_saved_detail = leader->get_player();
+            player_console->play = player_or_saved_detail;
+            String source_file("scriptfunctions.cpp");
+            player_or_saved_detail = game_log.current_detail;
+            GameLogType saved_log_type = game_log.current_type;
+            game_log.current_type = GLOG_MISC;
+            game_log.current_detail = 0;
+            game_log.say(int_str_array->list[ISTR_SCRIPT_PLAYER_CHANGED], source_file, 0x74c, 0, 0, 0, 0, 0, 0, 1);
+            if (player_or_saved_detail >= 0) {
+                game_log.current_detail = player_or_saved_detail;
+            }
+            game_log.current_type = saved_log_type;
+            leaders.list[previous_leader].leader_flags &= 0xfffffffb;
+            leader->leader_flags |= 4;
+            SelectGroup *select_group = select_groups.select_list.list + MiscAccess::console.play;
+            select_group->clear(-1);
+            if (select_group->num != 0) {
+                MiscAccess::options.reset();
+            }
+            select_group->selection_sound();
+            MiscAccess::camera.outdate();
+            MiscAccess::fog.flags |= 2;
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e5960 449
 // SYMBOL: ScenarioFuncSet::switch_player_control
 // DECORATED: ?switch_player_control@ScenarioFuncSet@@QAEHABH@Z
@@ -3692,6 +3896,7 @@ int ScenarioFuncSet::switch_player_control(const int &script_who)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e5b30 13
 // SYMBOL: ScenarioFuncSet::speed_control_enable
@@ -4140,6 +4345,24 @@ int ScenarioFuncSet::get_attack_terr_str()
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e6230 75
+// SYMBOL: ScenarioFuncSet::set_ctw_int
+// DECORATED: ?set_ctw_int@ScenarioFuncSet@@QAEXABVString@@ABH@Z
+// SIGNATURE: void __thiscall ScenarioFuncSet::set_ctw_int(const String &id, const int &val)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e6230.c
+// SOURCE: main/game/scriptfunctions.cpp:2205
+// STATUS: unowned
+void ScenarioFuncSet::set_ctw_int(const String &name, const int &val)
+{
+    int idx = conquest_game.stored_ints.find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (idx >= 0) {
+        conquest_game.stored_ints.list[idx] = val;
+        return;
+    }
+    conquest_game.stored_ints.add(name, val);
+}
+#else
 // FUNCTION: riseofnations 0x009e6230 75
 // SYMBOL: ScenarioFuncSet::set_ctw_int
 // DECORATED: ?set_ctw_int@ScenarioFuncSet@@QAEXABVString@@ABH@Z
@@ -4156,6 +4379,7 @@ void ScenarioFuncSet::set_ctw_int(const String &name, const int &val)
     }
     conquest_game.stored_ints.add(name, val);
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e6280 205
 // SYMBOL: ScenarioFuncSet::set_ctw_str
@@ -4831,6 +5055,28 @@ int ScenarioFuncSet::ctw_deal_accepted(const String &name)
     return val;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e7170 115
+// SYMBOL: ScenarioFuncSet::ctw_set_deal_accepted
+// DECORATED: ?ctw_set_deal_accepted@ScenarioFuncSet@@QAEHABVString@@ABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_set_deal_accepted(const String &str_deal_id, const int &accept)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e7170.c
+// SOURCE: main/game/scriptfunctions.cpp:2836
+// STATUS: unowned
+int ScenarioFuncSet::ctw_set_deal_accepted(const String &a, const int &b)
+{
+    if (GameAccess::conquest_game.initialized == 0) {
+        return -1;
+    }
+    int idx = GameAccess::conquest_game.diplo_deals.find(a, (int)(intptr_t)&GameAccess::conquest_game /* unused find argument */);
+    if (idx < 0) {
+        msg = a;
+        idx = GameAccess::conquest_game.diplo_deals.add(msg, b);
+    }
+    GameAccess::conquest_game.diplo_deals.list[idx] = b;
+    return 1;
+}
+#else
 // FUNCTION: riseofnations 0x009e7170 115
 // SYMBOL: ScenarioFuncSet::ctw_set_deal_accepted
 // DECORATED: ?ctw_set_deal_accepted@ScenarioFuncSet@@QAEHABVString@@ABH@Z
@@ -4851,6 +5097,7 @@ int ScenarioFuncSet::ctw_set_deal_accepted(const String &a, const int &b)
     GameAccess::conquest_game.diplo_deals.list[idx] = b;
     return 1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e71f0 69
 // SYMBOL: ScenarioFuncSet::ctw_get_territory_value
@@ -5524,6 +5771,32 @@ int ScenarioFuncSet::ctw_give_territory(const String &a, const String &b, const 
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e7f80 104
+// SYMBOL: ScenarioFuncSet::ctw_give_colony
+// DECORATED: ?ctw_give_colony@ScenarioFuncSet@@QAEHABVString@@0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_give_colony(const String &str_col, const String &str_tribe)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e7f80.c
+// SOURCE: main/game/scriptfunctions.cpp:3626
+// STATUS: unowned
+
+
+int ScenarioFuncSet::ctw_give_colony(const String &str_col, const String &str_tribe)
+{
+    if (GameAccess::conquest_game.initialized == 0) {
+        return -1;
+    }
+    int tribe_index = ::tribes.Tribes::find(str_tribe);
+    if (-1 < tribe_index) {
+        int colony_index = GameAccess::conquest_game.conquest_colonies.find(str_col);
+        if (-1 < colony_index) {
+            GameAccess::conquest_game.conquest_colonies.list[colony_index].set_owner(tribe_index);
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e7f80 104
 // SYMBOL: ScenarioFuncSet::ctw_give_colony
 // DECORATED: ?ctw_give_colony@ScenarioFuncSet@@QAEHABVString@@0@Z
@@ -5548,7 +5821,28 @@ int ScenarioFuncSet::ctw_give_colony(const String &str_col, const String &str_tr
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e7ff0 74
+// SYMBOL: ScenarioFuncSet::ctw_remove_colony
+// DECORATED: ?ctw_remove_colony@ScenarioFuncSet@@QAEHABVString@@@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_remove_colony(const String &str_col)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e7ff0.c
+// SOURCE: main/game/scriptfunctions.cpp:3653
+// STATUS: unowned
+int ScenarioFuncSet::ctw_remove_colony(const String &name)
+{
+    if (GameAccess::conquest_game.initialized) {
+        int idx = GameAccess::conquest_game.conquest_colonies.find(name);
+        if (idx >= 0) {
+            GameAccess::conquest_game.conquest_colonies.list[idx].set_owner(-1);
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e7ff0 74
 // SYMBOL: ScenarioFuncSet::ctw_remove_colony
 // DECORATED: ?ctw_remove_colony@ScenarioFuncSet@@QAEHABVString@@@Z
@@ -5567,6 +5861,7 @@ int ScenarioFuncSet::ctw_remove_colony(const String &name)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e8040 66
 // SYMBOL: ScenarioFuncSet::ctw_get_colony_tribute
@@ -5588,6 +5883,71 @@ int ScenarioFuncSet::ctw_get_colony_tribute(const String &str_col)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e8090 352
+// SYMBOL: ScenarioFuncSet::ctw_add_link
+// DECORATED: ?ctw_add_link@ScenarioFuncSet@@QAEHABVString@@0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_add_link(const String &str_terr1, const String &str_terr2)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e8090.c
+// SOURCE: main/game/scriptfunctions.cpp:3692
+// STATUS: unowned
+int ScenarioFuncSet::ctw_add_link(const String &str_terr1, const String &str_terr2)
+{
+    int node_index_or_owner = 0;
+    int from_index_or_offset = -1;
+    int to_index = -1;
+    if (0 < GameAccess::conquest_game.conquest_nodes.length) {
+        int offset_or_sovereign = 0;
+        do {
+            bool matches_name = GameAccess::conquest_game.conquest_nodes.list[node_index_or_owner].id == str_terr1;
+            int from_or_link_index = node_index_or_owner;
+            if ((!matches_name) &&
+                (matches_name = GameAccess::conquest_game.conquest_nodes.list[node_index_or_owner].id == str_terr2,
+                 from_or_link_index = from_index_or_offset, matches_name)) {
+                to_index = node_index_or_owner;
+            }
+            from_index_or_offset = from_or_link_index;
+            if ((-1 < from_index_or_offset) && (-1 < to_index)) break;
+            node_index_or_owner = node_index_or_owner + 1;
+            offset_or_sovereign = offset_or_sovereign + 0xac;
+        } while (node_index_or_owner < GameAccess::conquest_game.conquest_nodes.length);
+        if ((-1 < from_index_or_offset) && (-1 < to_index)) {
+            ConquestNode *from_node = &GameAccess::conquest_game.conquest_nodes.list[from_index_or_offset];
+            node_index_or_owner = from_node->owner;
+            if ((node_index_or_owner < 0) ||
+                ((offset_or_sovereign = GameAccess::conquest_game.conquest_leaders.list[node_index_or_owner].vassal_of), offset_or_sovereign < 0)) {   // orig 0x9e814b +0x44
+                offset_or_sovereign = node_index_or_owner;
+            }
+            if ((offset_or_sovereign == GameAccess::conquest_game.player_tribe) &&
+                (node_index_or_owner = from_node->has_army(), node_index_or_owner != 0)) {
+                int from_or_link_index = 0;
+                node_index_or_owner = from_node->links.length;
+                if (0 < node_index_or_owner) {
+                    ConquestLink *link = from_node->links.list;
+                    do {
+                        if (link->to == to_index) {
+                            ConquestLink *links = from_node->links.list;
+                            if (GameAccess::conquest_game.available_links.size <=
+                                GameAccess::conquest_game.available_links.length) {
+                                GameAccess::conquest_game.available_links.increase_size(
+                                    GameAccess::conquest_game.available_links.increment);
+                            }
+                            GameAccess::conquest_game.available_links.list[
+                                GameAccess::conquest_game.available_links.length] =
+                                links + from_or_link_index;
+                            GameAccess::conquest_game.available_links.length++;
+                            return 1;
+                        }
+                        from_or_link_index = from_or_link_index + 1;
+                        link = link + 1;
+                    } while (from_or_link_index < node_index_or_owner);
+                }
+            }
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e8090 352
 // SYMBOL: ScenarioFuncSet::ctw_add_link
 // DECORATED: ?ctw_add_link@ScenarioFuncSet@@QAEHABVString@@0@Z
@@ -5652,6 +6012,7 @@ int ScenarioFuncSet::ctw_add_link(const String &str_terr1, const String &str_ter
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e81f0 106
 // SYMBOL: ScenarioFuncSet::ctw_territory_link
@@ -6665,6 +7026,28 @@ int ScenarioFuncSet::num_units_built(const int &p)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e98b0 48
+// SYMBOL: ScenarioFuncSet::num_units_lost
+// DECORATED: ?num_units_lost@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::num_units_lost(const int &whom)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e98b0.c
+// SOURCE: main/game/scriptfunctions.cpp:7124
+// STATUS: unowned
+
+
+int ScenarioFuncSet::num_units_lost(const int &player)
+{
+    int leader_offset;
+    if ((player - 1U < 8) &&
+        (leader_offset = player - 1U,
+         (leaders.list[leader_offset].leader_flags & 1) != 0))
+    {
+        return leaders.list[leader_offset].units_lost;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e98b0 48
 // SYMBOL: ScenarioFuncSet::num_units_lost
 // DECORATED: ?num_units_lost@ScenarioFuncSet@@QAEHABH@Z
@@ -6685,6 +7068,7 @@ int ScenarioFuncSet::num_units_lost(const int &player)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e98e0 48
 // SYMBOL: ScenarioFuncSet::num_units_killed
@@ -6815,6 +7199,34 @@ String ScenarioFuncSet::max_military_unit_type(const int &who)
     return msg;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e9bf0 111
+// SYMBOL: ScenarioFuncSet::num_buildings
+// DECORATED: ?num_buildings@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::num_buildings(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e9bf0.c
+// SOURCE: main/game/scriptfunctions.cpp:6849
+// STATUS: unowned
+int ScenarioFuncSet::num_buildings(const int &who)
+{
+    int total = 0;
+    if ((unsigned)(who - 1) < 8) {
+        Leader &l = leaders.list[who - 1];
+        if ((l.leader_flags & 1) && (l.leader_flags & 2)) {
+            int a = 0, b = 0;
+            const unsigned short *p = l.num_buildings;
+            for (int n = 0x2b; n != 0; n--) {
+                total += p[0];
+                b += p[2];
+                a += p[1];
+                p += 3;
+            }
+            return b + a + total;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e9bf0 111
 // SYMBOL: ScenarioFuncSet::num_buildings
 // DECORATED: ?num_buildings@ScenarioFuncSet@@QAEHABH@Z
@@ -6841,7 +7253,33 @@ int ScenarioFuncSet::num_buildings(const int &who)
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e9c60 120
+// SYMBOL: ScenarioFuncSet::num_military_buildings
+// DECORATED: ?num_military_buildings@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::num_military_buildings(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e9c60.c
+// SOURCE: main/game/scriptfunctions.cpp:6871
+// STATUS: unowned
+
+
+int ScenarioFuncSet::num_military_buildings(const int &who)
+{
+    int total = 0;
+    unsigned int w = who - 1;
+    if (w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2)) {
+        for (int i = 0; i < 0x81; i++) {
+            if (buildtypes.list[i + 0x19e]->cat == 1) {
+                total += leaders.list[w].num_buildings[i];
+            }
+        }
+        return total;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e9c60 120
 // SYMBOL: ScenarioFuncSet::num_military_buildings
 // DECORATED: ?num_military_buildings@ScenarioFuncSet@@QAEHABH@Z
@@ -6865,7 +7303,30 @@ int ScenarioFuncSet::num_military_buildings(const int &who)
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009e9ce0 120
+// SYMBOL: ScenarioFuncSet::num_civilian_buildings
+// DECORATED: ?num_civilian_buildings@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::num_civilian_buildings(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009e9ce0.c
+// SOURCE: main/game/scriptfunctions.cpp:6899
+// STATUS: unowned
+int ScenarioFuncSet::num_civilian_buildings(const int &p)
+{
+    int n = 0;
+    unsigned int who = p - 1;
+    if (who < 8 && (leaders.list[who].leader_flags & 1) && (leaders.list[who].leader_flags & 2)) {
+        for (int i = 0; i < 0x81; i++) {
+            if (buildtypes.list[i + 0x19e]->cat == 0)
+                n += leaders.list[who].num_buildings[i];
+        }
+        return n;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009e9ce0 120
 // SYMBOL: ScenarioFuncSet::num_civilian_buildings
 // DECORATED: ?num_civilian_buildings@ScenarioFuncSet@@QAEHABH@Z
@@ -6886,6 +7347,7 @@ int ScenarioFuncSet::num_civilian_buildings(const int &p)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009e9d60 91
 // SYMBOL: ScenarioFuncSet::num_units
@@ -8547,6 +9009,86 @@ int ScenarioFuncSet::find_military_build(const int &who)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ec630 353
+// SYMBOL: ScenarioFuncSet::find_civilian_build
+// DECORATED: ?find_civilian_build@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::find_civilian_build(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ec630.c
+// SOURCE: main/game/scriptfunctions.cpp:9414
+// STATUS: unowned
+int ScenarioFuncSet::find_civilian_build(const int &who)
+{
+    int player;
+    Object *object_words;
+    BuildType *building_type;
+    int start_or_type_offset;
+    int is_civilian;
+    unsigned int flags_or_result;
+    Objects *all_objects;
+    int slot;
+    unsigned int leader_index;
+
+    player = who;
+    leader_index = player - 1;
+    if ((ScenarioData::find_counters[0x15] < 0) ||
+        (GameAccess::objects.build_mark[player - 1] <= ScenarioData::find_counters[0x15]))
+    {
+        ScenarioData::find_counters[0x15] = 2000;
+    }
+    if (((leader_index < 8) &&
+         (flags_or_result = leaders.list[leader_index].leader_flags,
+          (flags_or_result & 1) != 0)) &&
+        ((flags_or_result & 2) != 0))
+    {
+        if ((GameAccess::objects.build_mark[player - 1] <= ScenarioData::find_counters[0x15]) ||
+            (ScenarioData::find_counters[0x15] < 0))
+        {
+            ScenarioData::find_counters[0x15] = 2000;
+        }
+        slot = ScenarioData::find_counters[0x15] + 1;
+        start_or_type_offset = ScenarioData::find_counters[0x15];
+        all_objects = &GameAccess::objects;
+        do
+        {
+            if (all_objects->build_mark[player - 1] <= slot)
+            {
+                slot = 2000;
+            }
+            object_words = all_objects->lists[leader_index].list[slot];
+            if ((object_words->flags & 1) != 0)
+            {
+                Build *object_data = object_words->get_build();
+                start_or_type_offset = object_data->ptype->type * 4;
+                building_type = GameAccess::buildtypes.list[start_or_type_offset / 4];
+                if (((building_type->build_flags & 0x2000U) == 0) &&
+                    ((building_type->build_flags & 0x10U) == 0))
+                {
+                    ScenarioData::find_counters[0x15] = slot;
+                    return slot;
+                }
+                is_civilian = building_type->is(0x19e, 0);
+                if (is_civilian != 0)
+                {
+                    ScenarioData::find_counters[0x15] = slot;
+                    return slot;
+                }
+                BuildType *build_type = GameAccess::buildtypes.list[start_or_type_offset / 4];
+                flags_or_result = build_type->is_gather_type();
+                start_or_type_offset = ScenarioData::find_counters[0x15];
+                all_objects = &GameAccess::objects;
+                if (flags_or_result != 0)
+                {
+                    ScenarioData::find_counters[0x15] = slot;
+                    return slot;
+                }
+            }
+            slot = slot + 1;
+        } while (slot != start_or_type_offset + 1);
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ec630 353
 // SYMBOL: ScenarioFuncSet::find_civilian_build
 // DECORATED: ?find_civilian_build@ScenarioFuncSet@@QAEHABH@Z
@@ -8629,6 +9171,7 @@ int ScenarioFuncSet::find_civilian_build(const int &who)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009ec7a0 841
 // SYMBOL: ScenarioFuncSet::find_build_at_city
@@ -9109,6 +9652,44 @@ int ScenarioFuncSet::at_least_buildings(const int &a, const int &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ed780 136
+// SYMBOL: ScenarioFuncSet::at_least_military_buildings
+// DECORATED: ?at_least_military_buildings@ScenarioFuncSet@@QAEHABH0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::at_least_military_buildings(const int &who, const int &num)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ed780.c
+// SOURCE: main/game/scriptfunctions.cpp:9977
+// STATUS: unowned
+
+
+int ScenarioFuncSet::at_least_military_buildings(const int &who, const int &num)
+{
+    unsigned int leader_flags;
+    int building_type_index;
+    BuildType **building_type;
+    int count;
+    unsigned int leader_index;
+
+    count = 0;
+    leader_index = who - 1;
+    if (((leader_index < 8) && (leader_flags = *reinterpret_cast<unsigned int *>(&leaders.list[leader_index]), (leader_flags & 1) != 0)) &&
+        ((leader_flags & 2) != 0)) {
+        building_type_index = 0;
+        building_type = GameAccess::buildtypes.list + 0x19E;
+        while (((*building_type)->cat != 1 ||
+                (count = count + (unsigned int)leaders.list[leader_index].num_buildings[building_type_index],
+                 count < num))) {
+            building_type_index = building_type_index + 1;
+            building_type = building_type + 1;
+            if (0x80 < building_type_index) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ed780 136
 // SYMBOL: ScenarioFuncSet::at_least_military_buildings
 // DECORATED: ?at_least_military_buildings@ScenarioFuncSet@@QAEHABH0@Z
@@ -9145,6 +9726,7 @@ int ScenarioFuncSet::at_least_military_buildings(const int &who, const int &num)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009ed810 136
 // SYMBOL: ScenarioFuncSet::at_least_civilian_buildings
@@ -9198,6 +9780,30 @@ int ScenarioFuncSet::at_least_civilian_units(const int &a, const int &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ed930 136
+// SYMBOL: ScenarioFuncSet::at_least_military_units
+// DECORATED: ?at_least_military_units@ScenarioFuncSet@@QAEHABH0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::at_least_military_units(const int &who, const int &num)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ed930.c
+// SOURCE: main/game/scriptfunctions.cpp:10076
+// STATUS: unowned
+int ScenarioFuncSet::at_least_military_units(const int &a, const int &b)
+{
+    int n = 0;
+    unsigned int p = a - 1;
+    if (p < 8 && (leaders.list[p].leader_flags & 1) && (leaders.list[p].leader_flags & 2)) {
+        UnitType **t = unittypes.list + 0x32;
+        for (int i = 0; i < 0x160; i++, t++) {
+            if ((*t)->cat == 5) continue;
+            n += leaders.list[p].num_units[i];
+            if (n >= b) return 1;
+        }
+        return 0;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ed930 136
 // SYMBOL: ScenarioFuncSet::at_least_military_units
 // DECORATED: ?at_least_military_units@ScenarioFuncSet@@QAEHABH0@Z
@@ -9220,6 +9826,7 @@ int ScenarioFuncSet::at_least_military_units(const int &a, const int &b)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009ed9c0 155
 // SYMBOL: ScenarioFuncSet::at_least_unit_category
@@ -9389,6 +9996,38 @@ int ScenarioFuncSet::less_than_type(const int &who, const int &amount, const Str
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ede10 120
+// SYMBOL: ScenarioFuncSet::less_than_buildings
+// DECORATED: ?less_than_buildings@ScenarioFuncSet@@QAEHABH0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::less_than_buildings(const int &who, const int &num)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ede10.c
+// SOURCE: main/game/scriptfunctions.cpp:10258
+// STATUS: unowned
+int ScenarioFuncSet::less_than_buildings(const int &a, const int &b)
+{
+    int total = 0;
+    if ((unsigned)(a - 1) < 8) {
+        int off = (a - 1) * 0x6eec;
+        unsigned flags = leaders.list[a - 1].leader_flags;
+        if ((flags & 1) && (flags & 2)) {
+            int s1 = 0;
+            int s2 = 0;
+            int n = 0x2b;
+            const unsigned short *p = leaders.list[a - 1].num_buildings + 1;
+            do {
+                total += p[-1];
+                s1 += p[0];
+                s2 += p[1];
+                n--;
+                p += 3;
+            } while (n != 0);
+            return (total + s2 + s1) < b;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ede10 120
 // SYMBOL: ScenarioFuncSet::less_than_buildings
 // DECORATED: ?less_than_buildings@ScenarioFuncSet@@QAEHABH0@Z
@@ -9419,7 +10058,29 @@ int ScenarioFuncSet::less_than_buildings(const int &a, const int &b)
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ede90 127
+// SYMBOL: ScenarioFuncSet::less_than_military_buildings
+// DECORATED: ?less_than_military_buildings@ScenarioFuncSet@@QAEHABH0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::less_than_military_buildings(const int &who, const int &num)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ede90.c
+// SOURCE: main/game/scriptfunctions.cpp:10280
+// STATUS: unowned
+int ScenarioFuncSet::less_than_military_buildings(const int &a, const int &b)
+{
+    int n = 0;
+    unsigned int p = a - 1;
+    if (p < 8 && (leaders.list[p].leader_flags & 1) && (leaders.list[p].leader_flags & 2)) {
+        for (int i = 0; i < 0x81; i++) {
+            if (buildtypes.list[i + 0x19e]->cat == 1) n += leaders.list[p].num_buildings[i];
+        }
+        return n < b;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ede90 127
 // SYMBOL: ScenarioFuncSet::less_than_military_buildings
 // DECORATED: ?less_than_military_buildings@ScenarioFuncSet@@QAEHABH0@Z
@@ -9439,6 +10100,7 @@ int ScenarioFuncSet::less_than_military_buildings(const int &a, const int &b)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009edf10 127
 // SYMBOL: ScenarioFuncSet::less_than_civilian_buildings
@@ -10180,6 +10842,73 @@ int ScenarioFuncSet::city_id_captured(const int &a, const int &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ef040 285
+// SYMBOL: ScenarioFuncSet::city_captured_by
+// DECORATED: ?city_captured_by@ScenarioFuncSet@@QAEHABH0ABVString@@@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::city_captured_by(const int &defender, const int &attacker, const String &city_name)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ef040.c
+// SOURCE: main/game/scriptfunctions.cpp:11492
+// STATUS: unowned
+
+int ScenarioFuncSet::city_captured_by(const int &defender, const int &attacker, const String &city_name)
+{
+    unsigned int defender_index = *&defender - 1;
+    unsigned int attacker_index = *&attacker - 1;
+
+    if (defender_index < 8 &&
+        (*reinterpret_cast<const unsigned int *>(&leaders.list[defender_index]) & 1) != 0 &&
+        attacker_index < 8 &&
+        (*reinterpret_cast<const unsigned int *>(&leaders.list[attacker_index]) & 1) != 0)
+    {
+        if (city_name.curr_len == 0)
+        {
+            int city_index = 0;
+            const auto &city_list_data = cities.lists[attacker_index];
+            int count_or_city_index = city_list_data.length;
+            if (0 < count_or_city_index)
+            {
+                City **city_array = city_list_data.list;
+                do
+                {
+                    City *city = city_array[city_index];
+                    const City *city_data = city;
+                    if ((city_data->city_flags & 0x101) == 0x101)
+                    {
+                        char char_5e = city_data->who;
+                        char char_60 = city_data->founder;
+                        if ((char_5e != char_60 || char_5e != city_data->race) &&
+                            (static_cast<int>(char_60) == defender_index ||
+                             static_cast<int>(city_data->race) == defender_index))
+                        {
+                            return 1;
+                        }
+                    }
+                    city_index = city_index + 1;
+                } while (city_index < count_or_city_index);
+            }
+            return 0;
+        }
+
+        int count_or_city_index = ScenarioFuncSet::get_city_index(attacker_index, city_name);
+        if (0 <= count_or_city_index)
+        {
+            const auto &city_list_data = cities.lists[attacker_index];
+            City **city_array = city_list_data.list;
+            City *city = city_array[count_or_city_index];
+            const City *city_data = city;
+            if ((city_data->city_flags & 0x101) == 0x101 &&
+                (static_cast<int>(city_data->race) == defender_index ||
+                 static_cast<int>(city_data->founder) == defender_index))
+            {
+                return 1;
+            }
+            return 0;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ef040 285
 // SYMBOL: ScenarioFuncSet::city_captured_by
 // DECORATED: ?city_captured_by@ScenarioFuncSet@@QAEHABH0ABVString@@@Z
@@ -10245,6 +10974,7 @@ int ScenarioFuncSet::city_captured_by(const int &defender, const int &attacker, 
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009ef160 226
 // SYMBOL: ScenarioFuncSet::city_captured_by
@@ -10884,6 +11614,67 @@ int ScenarioFuncSet::object_selected(const int &player, const int &object)
     return 0;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f03a0 312
+// SYMBOL: ScenarioFuncSet::resource_selected
+// DECORATED: ?resource_selected@ScenarioFuncSet@@QAEHXZ
+// SIGNATURE: int __thiscall ScenarioFuncSet::resource_selected(void)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f03a0.c
+// SOURCE: main/game/scriptfunctions.cpp:12081
+// STATUS: unowned
+
+
+int ScenarioFuncSet::resource_selected(void)
+{
+    int screen_height_or_count;
+    int height_or_index;
+    int selection_offset;
+    int resource_slot;
+
+    screen_height_or_count = graphsys->scaled_screen_ys;
+    if (MiscAccess::iface_current->gs_buffer == 0) {
+        height_or_index = 0;
+    } else {
+        height_or_index = (reinterpret_cast<int (__thiscall **)(GSBuffer *)>(
+                     *reinterpret_cast<void ***>(MiscAccess::iface_current->gs_buffer))[0x36])(
+                         MiscAccess::iface_current->gs_buffer);
+    }
+    if ((MiscAccess::console.select_y2 <= screen_height_or_count - height_or_index) ||
+        (MiscAccess::iface_current->opened == 0)) {
+        if (((GameAccess::game.semaphore).ptr[0] & 4) != 0) {
+            return -1;
+        }
+        screen_height_or_count = MiscAccess::console.cursor_x;
+        height_or_index = MiscAccess::console.cursor_y;
+        if ((((-1 < screen_height_or_count) && (-1 < height_or_index)) &&
+             (screen_height_or_count < GameAccess::world.tile_xs)) &&
+            (height_or_index < GameAccess::world.tile_ys)) {
+            if ((GameAccessConst::worldc.tdata[
+                    GameAccessConst::worldc.tile_xs * height_or_index + screen_height_or_count].mask & 0x200) == 0) {
+                resource_slot = -1;
+            } else {
+                resource_slot = static_cast<ObjectsData *>(&GameAccess::objects)->find_good_at(
+                    WCoord(screen_height_or_count >> 2), WCoord(height_or_index >> 2), -1, 0, 0);
+            }
+            selection_offset = MiscAccess::console.play * 0x9f0;
+            height_or_index = 0;
+            SelectGroup *select_group = select_groups.select_list.list + MiscAccess::console.play;
+            screen_height_or_count = select_group->num;
+            if (0 < screen_height_or_count) {
+                selection_offset = selection_offset + 0x8cc;
+                do {
+                    if (select_group->list[height_or_index] == resource_slot) {
+                        return 1;
+                    }
+                    height_or_index = height_or_index + 1;
+                    selection_offset = selection_offset + 2;
+                } while (height_or_index < screen_height_or_count);
+            }
+        }
+    }
+    return 0;
+}
+#else
 // FUNCTION: riseofnations 0x009f03a0 312
 // SYMBOL: ScenarioFuncSet::resource_selected
 // DECORATED: ?resource_selected@ScenarioFuncSet@@QAEHXZ
@@ -10944,6 +11735,7 @@ int ScenarioFuncSet::resource_selected(void)
     }
     return 0;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f04e0 415
 // SYMBOL: ScenarioFuncSet::object_type_selected
@@ -11079,6 +11871,27 @@ int ScenarioFuncSet::select_object(const int &a, const int &b, const int &c)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f0840 184
+// SYMBOL: ScenarioFuncSet::select_group
+// DECORATED: ?select_group@ScenarioFuncSet@@QAEHABVString@@@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::select_group(const String &group_name)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f0840.c
+// SOURCE: main/game/scriptfunctions.cpp:12304
+// STATUS: unowned
+int ScenarioFuncSet::select_group(const String &name)
+{
+    int g = reinterpret_cast<NamedObjectArray<ScenarioGroup> *>(this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (g >= 0 && !(game.semaphore.ptr[0] & 4)) {
+        select_groups.select_list.list[console.play].clear(-1);
+        for (int i = 0; i < scenario_groups.list[g].unit_ids.length; i++) {
+            select_groups.select_list.list[console.play].add(scenario_groups.list[g].unit_ids.list[i], scenario_groups.list[g].who, 0);
+        }
+        return 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009f0840 184
 // SYMBOL: ScenarioFuncSet::select_group
 // DECORATED: ?select_group@ScenarioFuncSet@@QAEHABVString@@@Z
@@ -11098,6 +11911,7 @@ int ScenarioFuncSet::select_group(const String &name)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f0900 44
 // SYMBOL: ScenarioFuncSet::find_selected_id
@@ -12294,6 +13108,27 @@ int ScenarioFuncSet::build_queue_percent_done(const int &who, const int &o)
     return counter * 100 / time;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f2980 49
+// SYMBOL: ScenarioFuncSet::get_last_razed_building
+// DECORATED: ?get_last_razed_building@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::get_last_razed_building(const int &whom)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f2980.c
+// SOURCE: main/game/scriptfunctions.cpp:7257
+// STATUS: unowned
+
+
+int ScenarioFuncSet::get_last_razed_building(const int &whom)
+{
+    unsigned int leader_index;
+
+    leader_index = whom - 1;
+    if ((leader_index < 8) && ((leaders.list[leader_index].leader_flags & 1) != 0)) {
+        return ScenarioData::last_razed[leader_index];
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009f2980 49
 // SYMBOL: ScenarioFuncSet::get_last_razed_building
 // DECORATED: ?get_last_razed_building@ScenarioFuncSet@@QAEHABH@Z
@@ -12313,6 +13148,7 @@ int ScenarioFuncSet::get_last_razed_building(const int &whom)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f29c0 127
 // SYMBOL: ScenarioFuncSet::unit_killed
@@ -12422,6 +13258,51 @@ int ScenarioFuncSet::unit_group_near(const String &group, const int &num, const 
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f2cd0 433
+// SYMBOL: ScenarioFuncSet::unit_group_near_build
+// DECORATED: ?unit_group_near_build@ScenarioFuncSet@@QAEHABVString@@ABH111@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::unit_group_near_build(const String &group_name, const int &num_units, const int &build_who, const int &build_id, const int &radius)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f2cd0.c
+// SOURCE: main/game/scriptfunctions.cpp:12954
+// STATUS: unowned
+
+
+int ScenarioFuncSet::unit_group_near_build(const String &group, const int &number, const int &who, const int &building, const int &distance)
+{
+    void *context = this;
+    int index = static_cast<const NamedObjectArray<ScenarioGroup> *>(context)->find(group, (int)(intptr_t)context /* unused find argument */);
+    if (index < 0)
+        return -1;
+    int count = 0;
+    int group_who = scenario_groups.list[index].who;
+    int build_who = who - 1;
+    int build_slot = building;
+    if (!valid_build_o(build_who, build_slot) || distance <= 0)
+        return -1;
+    int i = 0;
+    if (scenario_groups.list[index].unit_ids.length > 0) {
+        do {
+            int slot = scenario_groups.list[index].unit_ids.list[i];
+            if (active_unit_slot(group_who, slot)) {
+                int object_slot = ::units.lists[group_who].list[slot]->get_captain();
+                Object *object = objects.lists[build_who].list[build_slot];
+                ObjectType *type = object->ptype;
+                Object *unit_object = objects.lists[group_who].list[object_slot];
+                int dx = abs(div_3_table[(unit_object->x_internal.value ^ 0x63637) >> 6] - div_3_table[(object->x_internal.value ^ 0x63637) >> 6]);
+                int dy = abs(div_3_table[(unit_object->y_internal.value ^ 0x63637) >> 6] - div_3_table[(object->y_internal.value ^ 0x63637) >> 6]);
+                int dist = vector_dist(dx, dy);
+                if (dist - ((type->y_size + type->x_size) >> 1) < distance)
+                    ++count;
+                if (count >= number)
+                    return 1;
+            }
+            ++i;
+        } while (i < scenario_groups.list[index].unit_ids.length);
+    }
+    return 0;
+}
+#else
 // FUNCTION: riseofnations 0x009f2cd0 433
 // SYMBOL: ScenarioFuncSet::unit_group_near_build
 // DECORATED: ?unit_group_near_build@ScenarioFuncSet@@QAEHABVString@@ABH111@Z
@@ -12465,6 +13346,7 @@ int ScenarioFuncSet::unit_group_near_build(const String &group, const int &numbe
     }
     return 0;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f2e90 143
 // SYMBOL: ScenarioFuncSet::is_merchant_unpacked
@@ -12830,6 +13712,39 @@ int ScenarioFuncSet::city_cap_warning()
     return 0;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f36b0 103
+// SYMBOL: ScenarioFuncSet::commerce_cap_warning
+// DECORATED: ?commerce_cap_warning@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::commerce_cap_warning(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f36b0.c
+// SOURCE: main/game/scriptfunctions.cpp:13399
+// STATUS: unowned
+int ScenarioFuncSet::commerce_cap_warning(const int &who)
+{
+    int player = who;
+
+    if (((GameAccess::game.semaphore.ptr[0] & 4) == 0) && (player - 1U < 8)) {
+        if (((leaders.list[player - 1].leader_flags & 1) != 0) &&
+            ((leaders.list[player - 1].leader_flags & 2) != 0)) {
+            int good_index = 0;
+            int *warning_values = leaders.list[player - 1].data_encrypted->over_cap;
+
+            do {
+                if (*warning_values != 0x8932) {
+                    return 1;
+                }
+                good_index = good_index + 1;
+                warning_values = warning_values + 1;
+            } while (good_index < 6);
+
+            return 0;
+        }
+    }
+
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009f36b0 103
 // SYMBOL: ScenarioFuncSet::commerce_cap_warning
 // DECORATED: ?commerce_cap_warning@ScenarioFuncSet@@QAEHABH@Z
@@ -12862,6 +13777,7 @@ int ScenarioFuncSet::commerce_cap_warning(const int &who)
 
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f3720 156
 // SYMBOL: ScenarioFuncSet::resource_cap_warning
@@ -14372,6 +15288,32 @@ int ScenarioFuncSet::damage_object(const int &a, const int &b, const int &c)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f5cb0 238
+// SYMBOL: ScenarioFuncSet::heal_object
+// DECORATED: ?heal_object@ScenarioFuncSet@@QAEHABH00@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::heal_object(const int &nation, const int &id, const int &percent)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f5cb0.c
+// SOURCE: main/game/scriptfunctions.cpp:8190
+// STATUS: unowned
+int ScenarioFuncSet::heal_object(const int &nation, const int &id, const int &percent)
+{
+    int leader_index = nation - 1;
+    int object_slot = id;
+    if (valid_object_o(leader_index, object_slot) != 0 &&
+        percent >= 0 && static_cast<float>(percent) <= 100.0f) {
+        if (GameAccess::objects.lists[leader_index].list[object_slot]->is_unit())
+            object_slot = units.lists[leader_index].list[object_slot]->get_captain();
+        Object *object = GameAccess::objects.lists[leader_index].list[object_slot];
+        int max_hitpoints = object->hits(0);
+        // The x86 push(1) before the no-argument is_unit call supplies first_time_in.
+        object->repair_damage(static_cast<int>((static_cast<float>(percent) / 100.0f) *
+                              static_cast<float>(max_hitpoints)), object->is_unit(), 1);
+        return 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009f5cb0 238
 // SYMBOL: ScenarioFuncSet::heal_object
 // DECORATED: ?heal_object@ScenarioFuncSet@@QAEHABH00@Z
@@ -14404,6 +15346,7 @@ int ScenarioFuncSet::heal_object(const int &nation, const int &id, const int &pe
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f5da0 433
 // SYMBOL: ScenarioFuncSet::set_object_type_max_health
@@ -14544,6 +15487,66 @@ int ScenarioFuncSet::set_object_type_armor(const String &name, const int &armor)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009f6170 433
+// SYMBOL: ScenarioFuncSet::set_object_type_attack
+// DECORATED: ?set_object_type_attack@ScenarioFuncSet@@QAEHABVString@@ABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::set_object_type_attack(const String &type, const int &new_attack)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009f6170.c
+// SOURCE: main/game/scriptfunctions.cpp:7880
+// STATUS: unowned
+
+int ScenarioFuncSet::set_object_type_attack(const String &object_type, const int &value)
+{
+    if (object_type.curr_len != 0) {
+        (void)*reinterpret_cast<StringGuts *const volatile *>(&object_type.data);
+        (void)*(const volatile unsigned long *)&object_type.hash_value;
+        object_type.generate_hashes();
+        int index = 0;
+        do {
+            if (::types.list.list[index]->name == object_type) {
+                if (index < 0)
+                    return -1;
+                if (value < 1)
+                    return -1;
+                if (!::types.list.list[index]->is_unit_type() &&
+                    !::types.list.list[index]->is_build_type())
+                    return -1;
+
+                int unit = ::types.list.list[index]->is_unit_type();
+                unsigned end = unit ? 402 : 543;
+                unsigned i = unit ? 50 : 414;
+                if (i < end) {
+                    do {
+                        if (GameAccess::objecttypes.list[i]->is(index, 0)) {
+                            GameAccess::objecttypes.list[i]->attack = value;
+                            GameAccess::objecttypes.list[i]->modified = 1;
+                        }
+                        ++i;
+                    } while ((int)i < (int)end);
+                }
+
+                unsigned who = 0;
+                Leader *leader = ::leaders.list;
+                do {
+                    if (who < 8 &&
+                        (leader->leader_flags & 1) &&
+                        (leader->leader_flags & 2)) {
+                        leader->calc_wall_stats();
+                        leader->calc_unit_stats();
+                    }
+                    ++leader;
+                    ++who;
+                } while (leader < ::leaders.list + 8);
+
+                return index;
+            }
+            ++index;
+        } while (index < 0x326);
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009f6170 433
 // SYMBOL: ScenarioFuncSet::set_object_type_attack
 // DECORATED: ?set_object_type_attack@ScenarioFuncSet@@QAEHABVString@@ABH@Z
@@ -14602,6 +15605,7 @@ int ScenarioFuncSet::set_object_type_attack(const String &object_type, const int
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009f6330 433
 // SYMBOL: ScenarioFuncSet::set_object_type_max_range
@@ -16502,6 +17506,25 @@ int ScenarioFuncSet::unit_stance_order(const int &who_ref, const int &o_ref, con
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa060 38
+// SYMBOL: ScenarioFuncSet::num_in_group
+// DECORATED: ?num_in_group@ScenarioFuncSet@@QAEHABVString@@@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::num_in_group(const String &group_name)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa060.c
+// SOURCE: main/game/scriptfunctions.cpp:16788
+// STATUS: unowned
+int ScenarioFuncSet::num_in_group(const String &group_name)
+{
+  int group_index;
+
+  group_index = ((NamedObjectArray<ScenarioGroup> *)this)->find(group_name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+  if (group_index < 0) {
+    return 0;
+  }
+  return ScenarioData::scenario_groups.list[group_index].unit_ids.length;
+}
+#else
 // FUNCTION: riseofnations 0x009fa060 38
 // SYMBOL: ScenarioFuncSet::num_in_group
 // DECORATED: ?num_in_group@ScenarioFuncSet@@QAEHABVString@@@Z
@@ -16519,7 +17542,35 @@ int ScenarioFuncSet::num_in_group(const String &group_name)
   }
   return ((int *)ScenarioData::scenario_groups.list)[group_index * 9 + 1];
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa090 139
+// SYMBOL: ScenarioFuncSet::group_id
+// DECORATED: ?group_id@ScenarioFuncSet@@QAEHABVString@@@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_id(const String &group)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa090.c
+// SOURCE: main/game/scriptfunctions.cpp:16717
+// STATUS: unowned
+int ScenarioFuncSet::group_id(const String &name)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i < 0)
+        return -1;
+    ScenarioGroup &g = scenario_groups.list[i];
+    if (g.find_counter < 0)
+        g.find_counter = 0;
+    unsigned int w = scenario_groups.list[i].who;
+    if (w < 8 && (leaders.list[w].leader_flags & 1) && g.unit_ids.length) {
+        if (g.find_counter >= g.unit_ids.length)
+            g.find_counter = 0;
+        int r = g.unit_ids.list[g.find_counter];
+        g.find_counter = g.find_counter + 1;
+        return r;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa090 139
 // SYMBOL: ScenarioFuncSet::group_id
 // DECORATED: ?group_id@ScenarioFuncSet@@QAEHABVString@@@Z
@@ -16545,6 +17596,7 @@ int ScenarioFuncSet::group_id(const String &name)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa120 378
 // SYMBOL: ScenarioFuncSet::add_to_group
@@ -16589,6 +17641,24 @@ int ScenarioFuncSet::add_to_group(const String &name, const int &who, const int 
     return 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa2a0 64
+// SYMBOL: ScenarioFuncSet::remove_from_group
+// DECORATED: ?remove_from_group@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::remove_from_group(const String &group_name, const int &who, const int &object_o)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa2a0.c
+// SOURCE: main/game/scriptfunctions.cpp:16802
+// STATUS: unowned
+int ScenarioFuncSet::remove_from_group(const String &name, const int &a, const int &b)
+{
+    int idx = ((NamedObjectArray<ScenarioGroup> *)this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (idx >= 0 && scenario_groups.list[idx].who == a - 1) {
+        scenario_groups.list[idx].unit_ids.remove(b);
+        return 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa2a0 64
 // SYMBOL: ScenarioFuncSet::remove_from_group
 // DECORATED: ?remove_from_group@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16605,7 +17675,34 @@ int ScenarioFuncSet::remove_from_group(const String &name, const int &a, const i
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa2e0 103
+// SYMBOL: ScenarioFuncSet::is_in_group
+// DECORATED: ?is_in_group@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::is_in_group(const String &group_name, const int &who, const int &object_o)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa2e0.c
+// SOURCE: main/game/scriptfunctions.cpp:16825
+// STATUS: unowned
+int ScenarioFuncSet::is_in_group(const String &name, const int &a, const int &b)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i < 0) {
+        return -1;
+    }
+    ScenarioGroup *g = &scenario_groups.list[i];
+    if (g->who != a - 1) {
+        return -1;
+    }
+    for (int j = 0; j < g->unit_ids.length; j++) {
+        if (g->unit_ids.list[j] == b) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 // FUNCTION: riseofnations 0x009fa2e0 103
 // SYMBOL: ScenarioFuncSet::is_in_group
 // DECORATED: ?is_in_group@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16630,6 +17727,7 @@ int ScenarioFuncSet::is_in_group(const String &name, const int &a, const int &b)
     }
     return 0;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa350 59
 // SYMBOL: ScenarioFuncSet::clear_group
@@ -16648,6 +17746,27 @@ int ScenarioFuncSet::clear_group(const String &group_name)
     return 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa390 95
+// SYMBOL: ScenarioFuncSet::group_move_order
+// DECORATED: ?group_move_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_move_order(const String &group_name, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa390.c
+// SOURCE: main/game/scriptfunctions.cpp:16871
+// STATUS: unowned
+int ScenarioFuncSet::group_move_order(const String &a, const int &b, const int &c)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(a, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i >= 0) {
+        ScenarioGroup *g = &scenario_groups.list[i];
+        unsigned int w = g->who;
+        if (w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2)) {
+            return group_move_order(create_game_group(*g), b, c);
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa390 95
 // SYMBOL: ScenarioFuncSet::group_move_order
 // DECORATED: ?group_move_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16667,7 +17786,29 @@ int ScenarioFuncSet::group_move_order(const String &a, const int &b, const int &
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa3f0 95
+// SYMBOL: ScenarioFuncSet::group_waypoint_order
+// DECORATED: ?group_waypoint_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_waypoint_order(const String &group_name, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa3f0.c
+// SOURCE: main/game/scriptfunctions.cpp:16890
+// STATUS: unowned
+int ScenarioFuncSet::group_waypoint_order(const String &name, const int &a, const int &b)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i >= 0) {
+        ScenarioGroup *g = &ScenarioData::scenario_groups.list[i];
+        unsigned int w = g->who;
+        if (w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2)) {
+            return group_waypoint_order(create_game_group(*g), a, b);
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa3f0 95
 // SYMBOL: ScenarioFuncSet::group_waypoint_order
 // DECORATED: ?group_waypoint_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16687,7 +17828,37 @@ int ScenarioFuncSet::group_waypoint_order(const String &name, const int &a, cons
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa450 95
+// SYMBOL: ScenarioFuncSet::group_explore_order
+// DECORATED: ?group_explore_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_explore_order(const String &group_name, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa450.c
+// SOURCE: main/game/scriptfunctions.cpp:16909
+// STATUS: unowned
+int ScenarioFuncSet::group_explore_order(const String &group_name, const int &x, const int &y)
+{
+    ScenarioGroup *scenario_group;
+    unsigned int leader_index;
+    int group_index;
+    ScenarioFuncSet *unused_receiver;
+
+    group_index = ((NamedObjectArray<ScenarioGroup> *)this)->find(group_name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (group_index >= 0) {
+        scenario_group = ScenarioData::scenario_groups.list + group_index;
+        leader_index = scenario_group->who;
+        if ((leader_index < 8) &&
+            ((*(unsigned int *)&leaders.list[leader_index] & 1) != 0) &&
+            (unused_receiver = ((leaders.list[leader_index].leader_flags & 2) ? this : nullptr),
+             unused_receiver != 0)) {
+            return group_explore_order(unused_receiver->create_game_group(*scenario_group), x, y);
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa450 95
 // SYMBOL: ScenarioFuncSet::group_explore_order
 // DECORATED: ?group_explore_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16715,6 +17886,7 @@ int ScenarioFuncSet::group_explore_order(const String &group_name, const int &x,
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa4b0 95
 // SYMBOL: ScenarioFuncSet::group_attack_order
@@ -16736,6 +17908,27 @@ int ScenarioFuncSet::group_attack_order(const String &a, const int &b, const int
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa510 95
+// SYMBOL: ScenarioFuncSet::group_guard_order
+// DECORATED: ?group_guard_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_guard_order(const String &group_name, const int &guard_who, const int &guard_id)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa510.c
+// SOURCE: main/game/scriptfunctions.cpp:17043
+// STATUS: unowned
+int ScenarioFuncSet::group_guard_order(const String &name, const int &a, const int &b)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i >= 0) {
+        ScenarioGroup &g = scenario_groups.list[i];
+        unsigned int w = g.who;
+        if (w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2)) {
+            return group_guard_order(create_game_group(g), a, b);
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa510 95
 // SYMBOL: ScenarioFuncSet::group_guard_order
 // DECORATED: ?group_guard_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16755,7 +17948,29 @@ int ScenarioFuncSet::group_guard_order(const String &name, const int &a, const i
     }
     return -1;
 }
+#endif
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa570 95
+// SYMBOL: ScenarioFuncSet::group_attack_to_order
+// DECORATED: ?group_attack_to_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_attack_to_order(const String &group_name, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa570.c
+// SOURCE: main/game/scriptfunctions.cpp:16928
+// STATUS: unowned
+int ScenarioFuncSet::group_attack_to_order(const String &a, const int &b, const int &c)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(a, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i >= 0) {
+        ScenarioGroup *g = &scenario_groups.list[i];
+        unsigned int w = g->who;
+        if (w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2)) {
+            return group_attack_to_order(create_game_group(*g), b, c);
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa570 95
 // SYMBOL: ScenarioFuncSet::group_attack_to_order
 // DECORATED: ?group_attack_to_order@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16775,6 +17990,7 @@ int ScenarioFuncSet::group_attack_to_order(const String &a, const int &b, const 
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa5d0 95
 // SYMBOL: ScenarioFuncSet::group_patrol_order
@@ -16796,6 +18012,40 @@ int ScenarioFuncSet::group_patrol_order(const String &name, const int &x, const 
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa630 95
+// SYMBOL: ScenarioFuncSet::group_patrol_order_queue
+// DECORATED: ?group_patrol_order_queue@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_patrol_order_queue(const String &group_name, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa630.c
+// SOURCE: main/game/scriptfunctions.cpp:16966
+// STATUS: unowned
+
+
+int ScenarioFuncSet::group_patrol_order_queue(const String &group_name, const int &x, const int &y)
+{
+    ScenarioGroup *scenario_group;
+    unsigned int leader_index;
+    int group_or_result;
+    Group *game_group;
+    ScenarioFuncSet *unused_receiver;
+
+    group_or_result = ((NamedObjectArray<ScenarioGroup> *)this)->find(group_name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (group_or_result >= 0) {
+        scenario_group = ScenarioData::scenario_groups.list + group_or_result;
+        leader_index = scenario_group->who;
+        if ((leader_index < 8) &&
+            ((*(unsigned int *)&leaders.list[leader_index] & 1) != 0) &&
+            (unused_receiver = ((leaders.list[leader_index].leader_flags & 2) ? this : nullptr),
+             unused_receiver != (ScenarioFuncSet *)0)) {
+            game_group = &create_game_group(*scenario_group);
+            group_or_result = group_patrol_order_queue(*game_group, x, y);
+            return group_or_result;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa630 95
 // SYMBOL: ScenarioFuncSet::group_patrol_order_queue
 // DECORATED: ?group_patrol_order_queue@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -16828,6 +18078,7 @@ int ScenarioFuncSet::group_patrol_order_queue(const String &group_name, const in
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa690 117
 // SYMBOL: ScenarioFuncSet::group_stance_order
@@ -16855,6 +18106,27 @@ int ScenarioFuncSet::group_stance_order(const String &a, const String &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa710 98
+// SYMBOL: ScenarioFuncSet::group_jump_move
+// DECORATED: ?group_jump_move@ScenarioFuncSet@@QAEHABVString@@ABH11@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::group_jump_move(const String &group_name, const int &x, const int &y, const int &angle)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa710.c
+// SOURCE: main/game/scriptfunctions.cpp:16985
+// STATUS: unowned
+int ScenarioFuncSet::group_jump_move(const String &name, const int &a, const int &b, const int &c)
+{
+    int i = ((NamedObjectArray<ScenarioGroup> *)this)->find(name, (int)(intptr_t)this /* unused integer argument; no pointer round trip */);
+    if (i >= 0) {
+        ScenarioGroup &g = scenario_groups.list[i];
+        unsigned int w = g.who;
+        if (w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2)) {
+            return group_jump_move(create_game_group(g), a, b, c);
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa710 98
 // SYMBOL: ScenarioFuncSet::group_jump_move
 // DECORATED: ?group_jump_move@ScenarioFuncSet@@QAEHABVString@@ABH11@Z
@@ -16874,6 +18146,7 @@ int ScenarioFuncSet::group_jump_move(const String &name, const int &a, const int
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa780 105
 // SYMBOL: ScenarioFuncSet::group_garrison_order
@@ -16926,6 +18199,32 @@ int ScenarioFuncSet::add_to_group(ScriptUnitGroup &group, const int &id)
     return arr->values.length - 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa870 80
+// SYMBOL: ScenarioFuncSet::remove_from_group
+// DECORATED: ?remove_from_group@ScenarioFuncSet@@QAEHAAVScriptUnitGroup@@ABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::remove_from_group(ScriptUnitGroup &group, const int &unit_id)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa870.c
+// SOURCE: main/game/scriptfunctions.cpp:17336
+// STATUS: unowned
+int ScenarioFuncSet::remove_from_group(ScriptUnitGroup &g, const int &id)
+{
+    ScriptArray *arr = (ScriptArray *)g.values.list[1];
+    int i = 0;
+    if (0 < arr->values.length) {
+        do {
+            ScriptType *t = arr->values.list[i];
+            if (t != 0 && static_cast<ScriptInt *>(t)->value == id) {
+                if (i < 0)
+                    return -1;
+                return arr->remove(i);
+            }
+            i++;
+        } while (i < arr->values.length);
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fa870 80
 // SYMBOL: ScenarioFuncSet::remove_from_group
 // DECORATED: ?remove_from_group@ScenarioFuncSet@@QAEHAAVScriptUnitGroup@@ABH@Z
@@ -16950,6 +18249,7 @@ int ScenarioFuncSet::remove_from_group(ScriptUnitGroup &g, const int &id)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa8c0 19
 // SYMBOL: ScenarioFuncSet::num_in_group
@@ -16963,6 +18263,20 @@ int ScenarioFuncSet::num_in_group(const ConstScriptUnitGroup &group)
     return ((ScriptObject *)group.values.list[1])->values.length;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fa8e0 33
+// SYMBOL: ScenarioFuncSet::clear_group
+// DECORATED: ?clear_group@ScenarioFuncSet@@QAEXAAVScriptUnitGroup@@@Z
+// SIGNATURE: void __thiscall ScenarioFuncSet::clear_group(ScriptUnitGroup &group)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fa8e0.c
+// SOURCE: main/game/scriptfunctions.cpp:17357
+// STATUS: unowned
+void ScenarioFuncSet::clear_group(ScriptUnitGroup &group)
+{
+    static_cast<ScriptInt *>(group.values.list[0])->value = 0;
+    group.values.list[1]->clear();
+}
+#else
 // FUNCTION: riseofnations 0x009fa8e0 33
 // SYMBOL: ScenarioFuncSet::clear_group
 // DECORATED: ?clear_group@ScenarioFuncSet@@QAEXAAVScriptUnitGroup@@@Z
@@ -16975,6 +18289,7 @@ void ScenarioFuncSet::clear_group(ScriptUnitGroup &group)
     *(int *)&((ScriptObject *)group.values.list[0])->values = 0;
     group.values.list[1]->clear();
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fa910 164
 // SYMBOL: ScenarioFuncSet::select_group
@@ -18077,6 +19392,27 @@ int ScenarioFuncSet::diplomacy_set_wait(const int &p)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fc5b0 61
+// SYMBOL: ScenarioFuncSet::diplomacy_set_accept
+// DECORATED: ?diplomacy_set_accept@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::diplomacy_set_accept(const int &who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fc5b0.c
+// SOURCE: main/game/scriptfunctions.cpp:18286
+// STATUS: unowned
+int ScenarioFuncSet::diplomacy_set_accept(const int &p)
+{
+    unsigned int i = p - 1;
+    if (i < 8) {
+        unsigned int f = leaders.list[i].leader_flags;
+        if ((f & 1) && (f & 2)) {
+            ScenarioData::diplomacy_setting[p - 1] = 2;
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fc5b0 61
 // SYMBOL: ScenarioFuncSet::diplomacy_set_accept
 // DECORATED: ?diplomacy_set_accept@ScenarioFuncSet@@QAEHABH@Z
@@ -18096,6 +19432,7 @@ int ScenarioFuncSet::diplomacy_set_accept(const int &p)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fc5f0 61
 // SYMBOL: ScenarioFuncSet::diplomacy_set_reject
@@ -18185,6 +19522,44 @@ int ScenarioFuncSet::add_visibility(const int &a, const int &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fc7b0 150
+// SYMBOL: ScenarioFuncSet::remove_visibility
+// DECORATED: ?remove_visibility@ScenarioFuncSet@@QAEHABH0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::remove_visibility(const int &who, const int &target_who)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fc7b0.c
+// SOURCE: main/game/scriptfunctions.cpp:11189
+// STATUS: unowned
+int ScenarioFuncSet::remove_visibility(const int &who, const int &target_who)
+{
+  int player;
+  unsigned int leader_flags;
+  unsigned int target_index;
+  GameDaemon *daemon;
+  int leader_offset;
+
+  player = who;
+  target_index = target_who - 1;
+  if ((unsigned int)(player - 1) < 8) {
+    leader_offset = (player - 1) * 0x6eec;
+    if (((((leaders.list[player - 1].leader_flags & 1) != 0) &&
+          ((leaders.list[player - 1].leader_flags & 2) != 0)) && (target_index < 8)) &&
+        ((leader_flags = leaders.list[target_index].leader_flags, (leader_flags & 1) != 0 && ((leader_flags & 2) != 0)))) {
+      ScenarioData::ally_mask[player - 1] =
+          ScenarioData::ally_mask[player - 1] &
+          (unsigned char)~(unsigned char)(1 << (target_index & 0x1f));
+      daemon = &GameAccess::game_daemon;
+      leaders.list[player - 1].ally_mask =
+          leaders.list[player - 1].ally_mask &
+          (unsigned char)~(unsigned char)(1 << (target_index & 0x1f));
+      MiscAccess::scene.fog_changed = 1;
+      daemon->update_all_seen();
+      return 1;
+    }
+  }
+  return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fc7b0 150
 // SYMBOL: ScenarioFuncSet::remove_visibility
 // DECORATED: ?remove_visibility@ScenarioFuncSet@@QAEHABH0@Z
@@ -18221,6 +19596,7 @@ int ScenarioFuncSet::remove_visibility(const int &who, const int &target_who)
   }
   return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fc850 421
 // SYMBOL: ScenarioFuncSet::make_counter_offer
@@ -18293,6 +19669,25 @@ int ScenarioFuncSet::offer_made(const int &a, const int &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fcab0 103
+// SYMBOL: ScenarioFuncSet::offer_accepted
+// DECORATED: ?offer_accepted@ScenarioFuncSet@@QAEHABH0@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::offer_accepted(const int &asker, const int &asked)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fcab0.c
+// SOURCE: main/game/scriptfunctions.cpp:13273
+// STATUS: unowned
+int ScenarioFuncSet::offer_accepted(const int &a, const int &b)
+{
+    unsigned int w = b - 1;
+    if ((unsigned int)(a - 1) < 8) {
+        Leader &l = leaders.list[a - 1];
+        if ((l.leader_flags & 1) && (l.leader_flags & 2) && w < 8 && (leaders.list[w].leader_flags & 1) && (leaders.list[w].leader_flags & 2))
+            return l.dip[w].agree == 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009fcab0 103
 // SYMBOL: ScenarioFuncSet::offer_accepted
 // DECORATED: ?offer_accepted@ScenarioFuncSet@@QAEHABH0@Z
@@ -18310,6 +19705,7 @@ int ScenarioFuncSet::offer_accepted(const int &a, const int &b)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fcb20 103
 // SYMBOL: ScenarioFuncSet::offer_rejected
@@ -18620,6 +20016,37 @@ int ScenarioFuncSet::have_fought(const int &a, const int &b)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fd140 326
+// SYMBOL: ScenarioFuncSet::was_raided
+// DECORATED: ?was_raided@ScenarioFuncSet@@QAEHABH00@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::was_raided(const int &who_defender, const int &who_attacker, const int &time)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fd140.c
+// SOURCE: main/game/scriptfunctions.cpp:10576
+// STATUS: unowned
+int ScenarioFuncSet::was_raided(const int &who_defender, const int &who_attacker, const int &time)
+{
+    unsigned int defender = who_defender - 1U;
+    unsigned int attacker = who_attacker - 1U;
+    if (defender >= 8 || (leaders.list[defender].leader_flags & 3) != 3)
+        return -1;
+    if (attacker < 8 && (leaders.list[attacker].leader_flags & 3) == 3) {
+        int stamp = leaders.list[defender].raid_stamp[attacker];
+        if (stamp == 0) return 0;
+        if (time > 0) return (GameAccess::game.frame - stamp) / 0xf <= time;
+        return 1;
+    }
+    // Iterate the eight leaders instead of comparing against a fixed x86 address.
+    for (attacker = 0; attacker < 8; ++attacker) {
+        if ((leaders.list[attacker].leader_flags & 3) == 3 && defender != attacker) {
+            int stamp = leaders.list[defender].raid_stamp[attacker];
+            if (stamp != 0 && (time == 0 || (GameAccess::game.frame - stamp) / 0xf <= time))
+                return 1;
+        }
+    }
+    return 0;
+}
+#else
 // FUNCTION: riseofnations 0x009fd140 326
 // SYMBOL: ScenarioFuncSet::was_raided
 // DECORATED: ?was_raided@ScenarioFuncSet@@QAEHABH00@Z
@@ -18673,6 +20100,7 @@ int ScenarioFuncSet::was_raided(const int &who_defender, const int &who_attacker
     }
   } while (true);
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fd290 326
 // SYMBOL: ScenarioFuncSet::was_attacked
@@ -19845,6 +21273,27 @@ void ScenarioFuncSet::set_msg_align(const String &)
 {
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009fecd0 81
+// SYMBOL: ScenarioFuncSet::print_game_msg
+// DECORATED: ?print_game_msg@ScenarioFuncSet@@QAEXABVString@@@Z
+// SIGNATURE: void __thiscall ScenarioFuncSet::print_game_msg(const String &str)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009fecd0.c
+// SOURCE: main/game/scriptfunctions.cpp:1218
+// STATUS: unowned
+
+
+void ScenarioFuncSet::print_game_msg(const String &str)
+{
+    MessageWin *message_window = &MiscAccess::message_win;
+    union { int raw1; Coord coord1; } coord_data1 = { -1 };
+    union { int raw2; Coord coord2; } coord_data2 = { -1 };
+    message_window->next_message_color = ScenarioData::game_msg_color;
+    coord_data1.coord1.value = -1;
+    coord_data2.coord2.value = -1;
+    message_window->add_message(str, coord_data1.coord1, coord_data2.coord2, 0, RED, -1, (int)(intptr_t)message_window /* unused add_message argument */, 0, (TextBubble *)0, (int)(intptr_t)message_window /* unused add_message argument */);
+}
+#else
 // FUNCTION: riseofnations 0x009fecd0 81
 // SYMBOL: ScenarioFuncSet::print_game_msg
 // DECORATED: ?print_game_msg@ScenarioFuncSet@@QAEXABVString@@@Z
@@ -19864,6 +21313,7 @@ void ScenarioFuncSet::print_game_msg(const String &str)
     coord_data2.coord2.value = -1;
     message_window->add_message(str, coord_data1.coord1, coord_data2.coord2, 0, RED, -1, (int)message_window, 0, (TextBubble *)0, (int)message_window);
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fed30 11
 // SYMBOL: ScenarioFuncSet::clear_game_msg
@@ -20278,6 +21728,28 @@ int ScenarioFuncSet::bubble_text(const String &text, const int &x, const int &y)
     return 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ff550 105
+// SYMBOL: ScenarioFuncSet::bubble_text_obj
+// DECORATED: ?bubble_text_obj@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::bubble_text_obj(const String &str_text, const int &whom, const int &ox)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ff550.c
+// SOURCE: main/game/scriptfunctions.cpp:19494
+// STATUS: unowned
+int ScenarioFuncSet::bubble_text_obj(const String &str_text, const int &whom, const int &ox)
+{
+    int leader_index = whom - 1;
+    if (valid_object_o(leader_index, ox) != 0) {
+        Object *object = GameAccess::objects.lists[leader_index].list[ox];
+        // Coordinates are integers; the recovered pointer receiver/color were unused.
+        MiscAccess::message_win.add_bubble_message(
+            str_text, Coord(object->x_internal.value ^ 0x63637),
+            Coord(object->y_internal.value ^ 0x63637), MiscAccess::console.who, RED);
+        return 1;
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ff550 105
 // SYMBOL: ScenarioFuncSet::bubble_text_obj
 // DECORATED: ?bubble_text_obj@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -20303,6 +21775,7 @@ int ScenarioFuncSet::bubble_text_obj(const String &str_text, const int &whom, co
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009ff5c0 32
 // SYMBOL: ScenarioFuncSet::is_right_click_action
@@ -20597,6 +22070,28 @@ int ScenarioFuncSet::disable_city_ai(const int &p)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ffc40 61
+// SYMBOL: ScenarioFuncSet::enable_city_defeat
+// DECORATED: ?enable_city_defeat@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::enable_city_defeat(const int &who2)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ffc40.c
+// SOURCE: main/game/scriptfunctions.cpp:19146
+// STATUS: unowned
+
+
+int ScenarioFuncSet::enable_city_defeat(const int &who2)
+{
+    if (who2 - 1U < 8) {
+        Leader &leader = leaders.list[who2 - 1];
+        if ((leader.leader_flags & 3) == 3) {
+            leader.leader_flags2 &= 0xfffffffe;
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x009ffc40 61
 // SYMBOL: ScenarioFuncSet::enable_city_defeat
 // DECORATED: ?enable_city_defeat@ScenarioFuncSet@@QAEHABH@Z
@@ -20623,6 +22118,7 @@ int ScenarioFuncSet::enable_city_defeat(const int &who2)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009ffc80 61
 // SYMBOL: ScenarioFuncSet::disable_city_defeat
@@ -20757,6 +22253,33 @@ int ScenarioFuncSet::add_arrow_point(const int &x, const int &y)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x009ffe90 156
+// SYMBOL: ScenarioFuncSet::draw_arrow_curve
+// DECORATED: ?draw_arrow_curve@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::draw_arrow_curve(const int &duration)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/009ffe90.c
+// SOURCE: main/game/scriptfunctions.cpp:19611
+// STATUS: unowned
+int ScenarioFuncSet::draw_arrow_curve(const int &id)
+{
+    if (curr_arrow_state == 1) {
+        PingSplineGenerator &generator = ping_spline_gen;
+        Color color = ScreenArrowSpline::color;
+        int arrow_id = id;
+        generator.spline.calc_spline();
+        generator.add_arrow(arrow_id, color, 0.0f); // width is unused by add_arrow
+        return 0;
+    }
+    if (curr_arrow_state != 2)
+        return -1;
+    int arrow_id = id;
+    ScreenArrowSpline::spline.depth = 0x80;
+    ScreenArrowSpline::spline.calc_spline();
+    ScreenArrowSpline::add_arrow(arrow_id);
+    return 0;
+}
+#else
 // FUNCTION: riseofnations 0x009ffe90 156
 // SYMBOL: ScenarioFuncSet::draw_arrow_curve
 // DECORATED: ?draw_arrow_curve@ScenarioFuncSet@@QAEHABH@Z
@@ -20783,6 +22306,7 @@ int ScenarioFuncSet::draw_arrow_curve(const int &id)
     ScreenArrowSpline::add_arrow(arrow_id);
     return 0;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009fff30 71
 // SYMBOL: ScenarioFuncSet::set_arrow_color
@@ -21658,6 +23182,21 @@ int ScenarioFuncSet::ctw_set_objective_sound(const String &id, const String &sou
     return 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x00a01aa0 50
+// SYMBOL: ScenarioFuncSet::ctw_set_objective_loc
+// DECORATED: ?ctw_set_objective_loc@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_set_objective_loc(const String &obj_id, const int &x, const int &y)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/00a01aa0.c
+// SOURCE: main/game/scriptfunctions.cpp:4787
+// STATUS: unowned
+int ScenarioFuncSet::ctw_set_objective_loc(const String &param_1, const int &param_2, const int &param_3)
+{
+    MiscAccess::message_win.set_ctw_objective_loc(
+        param_1, Coord(param_2 * 0xc0 + 0x60), Coord(param_3 * 0xc0 + 0x60));
+    return 1;
+}
+#else
 // FUNCTION: riseofnations 0x00a01aa0 50
 // SYMBOL: ScenarioFuncSet::ctw_set_objective_loc
 // DECORATED: ?ctw_set_objective_loc@ScenarioFuncSet@@QAEHABVString@@ABH1@Z
@@ -21681,6 +23220,7 @@ int ScenarioFuncSet::ctw_set_objective_loc(const String &param_1, const int &par
     this_00->set_ctw_objective_loc(param_1, *coord, *coord2);
     return 1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x00a01ae0 20
 // SYMBOL: ScenarioFuncSet::ctw_play_objective_sound
@@ -21848,6 +23388,25 @@ int ScenarioFuncSet::ctw_build_nuke(const String &territory, const int &pay_cost
     return 0;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x00a01f60 50
+// SYMBOL: ScenarioFuncSet::ctw_get_nuke_cost
+// DECORATED: ?ctw_get_nuke_cost@ScenarioFuncSet@@QAEHABVString@@@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_get_nuke_cost(const String &str_tribe)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/00a01f60.c
+// SOURCE: main/game/scriptfunctions.cpp:4949
+// STATUS: unowned
+
+
+int ScenarioFuncSet::ctw_get_nuke_cost(const String &tribe)
+{
+    int i = ::tribes.find(tribe);
+    if (i >= 0) {
+        return GameAccess::conquest_game.conquest_leaders.list[i].get_nuke_cost((int)(intptr_t)&tribe /* unused get_nuke_cost argument */);
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x00a01f60 50
 // SYMBOL: ScenarioFuncSet::ctw_get_nuke_cost
 // DECORATED: ?ctw_get_nuke_cost@ScenarioFuncSet@@QAEHABVString@@@Z
@@ -21865,6 +23424,7 @@ int ScenarioFuncSet::ctw_get_nuke_cost(const String &tribe)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x00a01fa0 60
 // SYMBOL: ScenarioFuncSet::get_num_nukes
@@ -22194,6 +23754,31 @@ int ScenarioFuncSet::ctw_disable_gunpowder(const String &str_tribe)
     return 1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x00a02610 302
+// SYMBOL: ScenarioFuncSet::ctw_clear_bribes
+// DECORATED: ?ctw_clear_bribes@ScenarioFuncSet@@QAEHXZ
+// SIGNATURE: int __thiscall ScenarioFuncSet::ctw_clear_bribes(void)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/00a02610.c
+// SOURCE: main/game/scriptfunctions.cpp:5198
+// STATUS: unowned
+int ScenarioFuncSet::ctw_clear_bribes()
+{
+    ConquestGame &conquest = GameAccess::conquest_game;
+    if (conquest.initialized == 0) return -1;
+    for (int leader = 0; leader < 24; ++leader) {
+        if (conquest.conquest_leaders.list[leader].valid) {
+            for (int target = 0; target < 24; ++target) {
+                if (conquest.conquest_leaders.list[target].valid) {
+                    // The original writes +0x180 (no_attack_time), despite the function name.
+                    conquest.conquest_leaders.list[leader].no_attack_time[target] = 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+#else
 // FUNCTION: riseofnations 0x00a02610 302
 // SYMBOL: ScenarioFuncSet::ctw_clear_bribes
 // DECORATED: ?ctw_clear_bribes@ScenarioFuncSet@@QAEHXZ
@@ -22254,6 +23839,7 @@ int ScenarioFuncSet::ctw_clear_bribes()
   }
   return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x00a02740 306
 // SYMBOL: ScenarioFuncSet::show_notice
@@ -22370,6 +23956,32 @@ int ScenarioFuncSet::disable_give_attrition(const int &p)
     return -1;
 }
 
+#if defined(_WIN64)
+// FUNCTION: riseofnations 0x00a02980 64
+// SYMBOL: ScenarioFuncSet::enable_building_attrition
+// DECORATED: ?enable_building_attrition@ScenarioFuncSet@@QAEHABH@Z
+// SIGNATURE: int __thiscall ScenarioFuncSet::enable_building_attrition(const int &whom)  [public]
+// PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfunctions.obj_73f92f4b/00a02980.c
+// SOURCE: main/game/scriptfunctions.cpp:11079
+// STATUS: unowned
+
+
+int ScenarioFuncSet::enable_building_attrition(const int &whom)
+{
+    unsigned int leader_flags;
+    int leader_offset;
+
+    if (whom - 1U < 8) {
+        leader_offset = (whom - 1U) * 0x6eec;
+        leader_flags = leaders.list[whom - 1].leader_flags;
+        if (((leader_flags & 1) != 0) && ((leader_flags & 2) != 0)) {
+            leaders.list[whom - 1].disable_building_attrition = 0;
+            return 1;
+        }
+    }
+    return -1;
+}
+#else
 // FUNCTION: riseofnations 0x00a02980 64
 // SYMBOL: ScenarioFuncSet::enable_building_attrition
 // DECORATED: ?enable_building_attrition@ScenarioFuncSet@@QAEHABH@Z
@@ -22394,6 +24006,7 @@ int ScenarioFuncSet::enable_building_attrition(const int &whom)
     }
     return -1;
 }
+#endif
 
 // FUNCTION: riseofnations 0x00a029c0 64
 // SYMBOL: ScenarioFuncSet::disable_building_attrition

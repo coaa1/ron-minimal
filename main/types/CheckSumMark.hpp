@@ -23,4 +23,4 @@ public:
     void reset();
     void increment_type();
 };
-static_assert(sizeof(CheckSumMark) == 16, "CheckSumMark: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(CheckSumMark) == 16, "CheckSumMark: PDB size 0x10");

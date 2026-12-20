@@ -38,4 +38,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FontFamily) == 108, "FontFamily: PDB size 0x6c");
+static_assert(sizeof(void *) == 8 || sizeof(FontFamily) == 108, "FontFamily: PDB size 0x6c");

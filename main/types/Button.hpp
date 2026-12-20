@@ -101,7 +101,7 @@ public:
     static int set_def_focus_box_color(const Color &);
     static int set_def_border_color(const Color &);
     static unsigned long set_def_timing(unsigned long);
-    static void timer_callback_daemon(int, int);
+    static void timer_callback_daemon(int, INT_PTR);
     void timer_callback(int);
     void toggle();
     void set(int);
@@ -127,4 +127,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Button) == 808, "Button: PDB size 0x328");
+static_assert(sizeof(void *) == 8 || sizeof(Button) == 808, "Button: PDB size 0x328");

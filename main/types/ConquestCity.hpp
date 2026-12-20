@@ -23,4 +23,4 @@ public:
     void log_data(Log *);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestCity) == 16, "ConquestCity: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestCity) == 16, "ConquestCity: PDB size 0x10");

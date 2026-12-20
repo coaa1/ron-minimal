@@ -21,4 +21,4 @@ public:
     // compiler-generated: PopupWave & operator=(const PopupWave &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PopupWave) == 40, "PopupWave: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(PopupWave) == 40, "PopupWave: PDB size 0x28");

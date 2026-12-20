@@ -113,4 +113,4 @@ public:
     // compiler-generated: TerrainVis & operator=(const TerrainVis &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainVis) == 552, "TerrainVis: PDB size 0x228");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainVis) == 552, "TerrainVis: PDB size 0x228");

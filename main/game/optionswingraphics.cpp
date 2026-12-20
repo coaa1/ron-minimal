@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 26 (game 23, template-instantiation 3)
 #include "optionswingraphics.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/Scene.hpp"
 #include "../types/CheckBox.hpp"
 #include "../types/GraphSys.hpp"
@@ -228,8 +229,7 @@ static __forceinline void queue_camera_update(Camera *camera)
     camera->camera_changed = 1;
     // The original calls the ICF-shared int specialization, not a new template body.
     if (HierObj::update_array.length >= HierObj::update_array.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&HierObj::update_array)
-            ->ArrayBaseSimpleCopy<int>::increase_size(HierObj::update_array.increment);
+        array_grow(HierObj::update_array, HierObj::update_array.increment);
     HierObj::update_array.list[HierObj::update_array.length] = camera;
     ++HierObj::update_array.length;
     camera->up_to_date = 0;
@@ -396,7 +396,7 @@ void OptionsWinGraphics::setup_combos()
         for (int index = 0; index < resolutions.length; ++index) {
             const ScreenResolution &resolution = resolutions.list[index];
             combo->item(resolution.name, resolution.id, COLOR_NONE, COLOR_NONE,
-                        (int)&start_resolution, 0x82d82b);
+                        (int)(intptr_t)&start_resolution, 0x82d82b); // Safe: item ignores dx.
         }
         if (bad_res.bits == combo->entries.length) {
             for (int index = 0; index < combo->entries.length; ++index) {
@@ -670,9 +670,13 @@ void OptionsWinGraphics::change_resolution(OptionsWinGraphics *window, bool chec
             camera->loc_x = (float)(int)x;
             camera->loc_y = (float)(int)y;
             if (HierObj::update_array.size <= HierObj::update_array.length)
+#if defined(_WIN64)
+                array_grow(HierObj::update_array, HierObj::update_array.increment);
+#else
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(
                     HierObj::update_array).ArrayBaseSimpleCopy<int>::increase_size(
                         HierObj::update_array.increment);
+#endif
             HierObj::update_array.list[HierObj::update_array.length] = camera;
             ++HierObj::update_array.length;
             camera->up_to_date = 0;
@@ -684,9 +688,13 @@ void OptionsWinGraphics::change_resolution(OptionsWinGraphics *window, bool chec
         camera->zoom_level = zoom_level;
         camera->camera_changed = 1;
         if (HierObj::update_array.size <= HierObj::update_array.length)
+#if defined(_WIN64)
+            array_grow(HierObj::update_array, HierObj::update_array.increment);
+#else
             reinterpret_cast<ArrayBaseSimpleCopy<int> &>(
                 HierObj::update_array).ArrayBaseSimpleCopy<int>::increase_size(
                     HierObj::update_array.increment);
+#endif
         HierObj::update_array.list[HierObj::update_array.length] = camera;
         ++HierObj::update_array.length;
         camera->up_to_date = 0;
@@ -834,7 +842,7 @@ void OptionsWinGraphics::init(XMLElement *element, Window *parent)
     int enabled;
     {
         const String &key = int_str_array->list[ISTR_ENABLEGRAPHICSTOGGLES];
-        Prefs prefs(prefs2_file, prefs2_key, (int)this);
+        Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)this); // Safe: Prefs ignores format.
         enabled = prefs.get(key, 0, 1, 0);
     }
 
@@ -987,7 +995,7 @@ void OptionsWinGraphics::do_load()
         const String &key = int_str_array->list[ISTR_FULLSCREEN];
         int selected;
         {
-            Prefs prefs(prefs2_file, prefs2_key, (int)int_str_array);
+            Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)int_str_array); // Safe: Prefs ignores format.
             selected = prefs.get(key, 1, 1, 0);
         }
         combo->selected = selected;
@@ -1003,7 +1011,7 @@ void OptionsWinGraphics::do_load()
         const String &key = int_str_array->list[ISTR_VSYNC];
         int value;
         {
-            Prefs prefs(prefs2_file, prefs2_key, (int)int_str_array);
+            Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)int_str_array); // Safe: Prefs ignores format.
             value = prefs.get(key, 0, 1, 0);
         }
         set_checked(check, (value) != 0);
@@ -1014,7 +1022,7 @@ void OptionsWinGraphics::do_load()
         const String &key = int_str_array->list[ISTR_ANTI_ALIASING];
         int value;
         {
-            Prefs prefs(prefs2_file, prefs2_key, (int)int_str_array);
+            Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)int_str_array); // Safe: Prefs ignores format.
             value = prefs.get(key, 1, 1, 0);
         }
         set_checked(check, (value) != 0);
@@ -1712,8 +1720,12 @@ void OptionsWinGraphics::on_redraw()
 // STATUS: unowned
 void OptionsWinGraphics::close()
 {
+#if defined(_WIN64)
+    iface_areas.close();
+#else
     // Preserve the original ICF-shared NamedArray<int>::close implementation.
     reinterpret_cast<NamedArray<int>*>(&iface_areas)->close();
+#endif
     GraphicWinXML::close();
 }
 

@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 75 (game 53, template-instantiation 22)
 #include "renderhelper.hpp"
+#include "../basic/arraygrow.h"
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
@@ -320,11 +321,11 @@ template<class T>
 static __forceinline void append_pass_data(PtrArray<T> &array)
 {
     // These are one-element arrays, including the MSVC array cookie.
-    void *storage = malloc(sizeof(T) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(T) + sizeof(size_t));
     T *item = storage ? new (storage) T[1] : 0;
     if (array.size <= array.length) {
         // Preserve the original's ICF-shared pointer-array growth implementation.
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&array)->ArrayBaseSimpleCopy<int>::increase_size(array.increment);
+        array_grow(array, array.increment);
     }
     array.list[array.length] = item;
     ++array.length;

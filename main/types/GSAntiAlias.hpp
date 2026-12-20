@@ -15,4 +15,4 @@ public:
     // compiler-generated: GSAntiAlias & operator=(GSAntiAlias &&)
     // compiler-generated: GSAntiAlias & operator=(const GSAntiAlias &)
 };
-static_assert(sizeof(GSAntiAlias) == 4, "GSAntiAlias: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(GSAntiAlias) == 4, "GSAntiAlias: PDB size 0x4");

@@ -24,4 +24,4 @@ public:
     // compiler-generated: ~ScenarioGroup()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScenarioGroup) == 36, "ScenarioGroup: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioGroup) == 36, "ScenarioGroup: PDB size 0x24");

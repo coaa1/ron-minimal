@@ -23,4 +23,4 @@ public:
     // compiler-generated: ~RequiredResource()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RequiredResource) == 36, "RequiredResource: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(RequiredResource) == 36, "RequiredResource: PDB size 0x24");

@@ -482,7 +482,7 @@ template void std::vector<Crossplay::Lobby::DTO::LobbyDTO>::_Tidy();
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_basic_lobbymanager.obj_2b4a022f/00500250.c
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/vector:1561
 // KIND: crt-or-library
-template bool std::vector<Crossplay::Lobby::DTO::LobbyDTO>::_Buy(unsigned int);
+template bool std::vector<Crossplay::Lobby::DTO::LobbyDTO>::_Buy(size_t);
 
 // FUNCTION: riseofnations 0x005002c0 136
 // STATUS: residue

@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oi -Ot -Oy- -GL -DQLOC -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DDIGITAL_RELEASE -D_PARAMWIN -D_CRT_SECURE_NO_WARNINGS -DCELL_WIDE_CHARACTER_SUPPORT=1 -DVERIFY_EVENTS -DPRODUCTION -D_VC80_UPGRADE=0x0600 -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -notypeopt -std:c++latest
 // FUNCTIONS: 24 (game 24)
+#include "arraygrow.hpp"
 #include "arith.hpp"
 
 #include <math.h>
@@ -23,8 +24,7 @@ inline int SimpleArray<float>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -375,9 +375,7 @@ float __cdecl fast_half_degree_to_cosine(int half_degree)
         SimpleArray<float>* lookup = &half_degree_cosine_lookup;
         int growth = 360 - lookup->size;
         if (growth > 0) {
-            int increment = lookup->increment < 0 ? lookup->size : lookup->increment;
-            if (growth <= increment)
-                growth = increment;
+            growth = grow_amount(*lookup, growth);
             lookup->increase_size(growth);
         }
         for (int i = 0; i < 360; ++i) {

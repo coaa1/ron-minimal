@@ -11,6 +11,7 @@
 #include "../types/StringTable.hpp"
 #include "../basic/stringtable.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Error.hpp"
 #include "../types/templates/PtrArray/GoodType-34cf3dd4.hpp"
 #include "../types/String.hpp"
@@ -759,8 +760,13 @@ int Cities::init_city(int who, int o, int capture, int capital)
 #include "../globals/basic/error.hpp"
 void Cities::walk_data(DataWalk *datawalk)
 {
+#if defined(_WIN64)
+    // The recovered offset is 0x2814 / the x86 String size (20).
+    datawalk->walk_test(int_str_array->list[513]);
+#else
     datawalk->walk_test(*reinterpret_cast<const String *>(
         reinterpret_cast<char *>(int_str_array->list) + 0x2814));
+#endif
 
     static char ignore_always = 0;
 
@@ -800,8 +806,9 @@ void Cities::walk_data(DataWalk *datawalk)
             if (array->size < length && ignore_always == 0)
             {
                 String message("Array::walk_data_ptr: write len exceeds size");
+                // Error::report ignores this diagnostic argument; no pointer is recovered from it.
                 int result = error.report(
-                    0, message, reinterpret_cast<int>(&array->increment),
+                    0, message, (int)(intptr_t)(&array->increment),
                     message, reinterpret_cast<unsigned char *>(&ignore_always), 1);
 
                 if (result != 0)
@@ -855,7 +862,11 @@ void Cities::walk_data(DataWalk *datawalk)
                 {
                     array->size = size;
                     array->list = static_cast<City **>(
+#if defined(_WIN64)
+                        malloc(static_cast<size_t>(size) * sizeof(*array->list)));
+#else
                         malloc(static_cast<unsigned int>(size * 4)));
+#endif
                 }
             }
 
@@ -915,7 +926,8 @@ void Cities::walk_data(DataWalk *datawalk)
             {
                 unsigned char present = reinterpret_cast<unsigned char *>(&datawalk)[3];
                 datawalk->walk_function(&present, &present + 1);
-                array->list[i] = reinterpret_cast<City *>(static_cast<unsigned int>(present));
+                // A temporary presence marker, tested only for null before replacement below.
+                array->list[i] = reinterpret_cast<City *>(static_cast<uintptr_t>(present));
                 ++i;
             } while (i < length);
         }
@@ -929,7 +941,12 @@ void Cities::walk_data(DataWalk *datawalk)
                 {
                     if (array->list[i] != 0)
                     {
+#if defined(_WIN64)
+                        // MSVC's nontrivial array has a size_t element-count cookie.
+                        void *storage = malloc(sizeof(City) + sizeof(size_t));
+#else
                         void *storage = malloc(0xc4);
+#endif
                         if (storage != 0)
                             array->list[i] = ::new (storage) City[1];
                         else

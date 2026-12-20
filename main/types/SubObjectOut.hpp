@@ -20,4 +20,4 @@ public:
     // compiler-generated: SubObjectOut & operator=(SubObjectOut &&)
     // compiler-generated: SubObjectOut & operator=(const SubObjectOut &)
 };
-static_assert(sizeof(SubObjectOut) == 36, "SubObjectOut: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(SubObjectOut) == 36, "SubObjectOut: PDB size 0x24");

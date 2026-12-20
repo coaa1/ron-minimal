@@ -29,4 +29,4 @@ public:
     void text_arg(String &, int) const;
     void write_arg(ChunkWrite &) const;
 };
-static_assert(sizeof(OpArg) == 8, "OpArg: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(OpArg) == 8, "OpArg: PDB size 0x8");

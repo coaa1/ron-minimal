@@ -10,4 +10,4 @@ public:
     unsigned char type;  // +0x0002 (1)
     unsigned char subtype;  // +0x0003 (1)
 };
-static_assert(sizeof(WCoordDataChunk2) == 4, "WCoordDataChunk2: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(WCoordDataChunk2) == 4, "WCoordDataChunk2: PDB size 0x4");

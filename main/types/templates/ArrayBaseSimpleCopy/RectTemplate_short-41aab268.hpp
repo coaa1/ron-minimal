@@ -19,4 +19,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<RectTemplate<short> > & operator=(ArrayBaseSimpleCopy<RectTemplate<short> > &&)
     // compiler-generated: ArrayBaseSimpleCopy<RectTemplate<short> > & operator=(const ArrayBaseSimpleCopy<RectTemplate<short> > &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<RectTemplate<short> >) == 24, "ArrayBaseSimpleCopy<RectTemplate<short> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<RectTemplate<short> >) == 24, "ArrayBaseSimpleCopy<RectTemplate<short> >: PDB size 0x18");

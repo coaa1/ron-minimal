@@ -481,27 +481,27 @@ void GraphicWinXML::process_element(const String &tag_name, XMLElement &element,
     RectTemplate<short> rect;
 
     if (tag_name == (int_str_array->list[ISTR_WINDOW]))
-        window = new (malloc(sizeof(GraphicWinXML) + 4)) GraphicWinXML[1];
+        window = new (malloc(sizeof(GraphicWinXML) + sizeof(size_t))) GraphicWinXML[1];
     else if (tag_name == (int_str_array->list[ISTR_BUTTON]))
-        window = new (malloc(sizeof(Button) + 4)) Button[1];
+        window = new (malloc(sizeof(Button) + sizeof(size_t))) Button[1];
     else if (tag_name == (int_str_array->list[ISTR_SLIDER]))
-        window = new (malloc(sizeof(Slider) + 4)) Slider[1];
+        window = new (malloc(sizeof(Slider) + sizeof(size_t))) Slider[1];
     else if (tag_name == (int_str_array->list[ISTR_COMBO]) || tag_name == (int_str_array->list[ISTR_COMBOBOX]))
-        window = new (malloc(sizeof(ComboBox) + 4)) ComboBox[1];
+        window = new (malloc(sizeof(ComboBox) + sizeof(size_t))) ComboBox[1];
     else if (tag_name == (int_str_array->list[ISTR_EDIT]) || tag_name == (int_str_array->list[ISTR_EDITBOX]))
-        window = new (malloc(sizeof(EditBox) + 4)) EditBox[1];
+        window = new (malloc(sizeof(EditBox) + sizeof(size_t))) EditBox[1];
     else if (tag_name == (int_str_array->list[ISTR_LIST]) || tag_name == (int_str_array->list[ISTR_LISTBOX]))
-        window = new (malloc(sizeof(ListBox) + 4)) ListBox[1];
+        window = new (malloc(sizeof(ListBox) + sizeof(size_t))) ListBox[1];
     else if (tag_name == (int_str_array->list[ISTR_LISTBOX2]) || tag_name == (int_str_array->list[ISTR_LIST2]))
-        window = new (malloc(sizeof(ListBox2) + 4)) ListBox2[1];
+        window = new (malloc(sizeof(ListBox2) + sizeof(size_t))) ListBox2[1];
     else if (tag_name == (int_str_array->list[ISTR_CHECK]) || tag_name == (int_str_array->list[ISTR_CHECKBOX]))
-        window = new (malloc(sizeof(CheckBox) + 4)) CheckBox[1];
+        window = new (malloc(sizeof(CheckBox) + sizeof(size_t))) CheckBox[1];
     else if (tag_name == (int_str_array->list[ISTR_STRINGBOX]))
-        window = new (malloc(sizeof(StringBox) + 4)) StringBox[1];
+        window = new (malloc(sizeof(StringBox) + sizeof(size_t))) StringBox[1];
     else if (tag_name == (int_str_array->list[ISTR_SCROLL]))
-        window = new (malloc(sizeof(Scroll) + 4)) Scroll[1];
+        window = new (malloc(sizeof(Scroll) + sizeof(size_t))) Scroll[1];
     else if (tag_name == (int_str_array->list[ISTR_DROPBUTTON]) || tag_name == (int_str_array->list[ISTR_DROP]))
-        window = new (malloc(sizeof(DropButton) + 4)) DropButton[1];
+        window = new (malloc(sizeof(DropButton) + sizeof(size_t))) DropButton[1];
     else if (tag_name == (int_str_array->list[ISTR_SPOT])) {
         rect = element.get_attrib_rect_ex(get_width(), get_height());
         String spot_name;

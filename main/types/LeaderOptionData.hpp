@@ -33,4 +33,4 @@ public:
     // compiler-generated: ~LeaderOptionData()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LeaderOptionData) == 32, "LeaderOptionData: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderOptionData) == 32, "LeaderOptionData: PDB size 0x20");

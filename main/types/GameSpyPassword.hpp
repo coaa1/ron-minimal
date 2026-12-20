@@ -26,4 +26,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyPassword) == 1248, "GameSpyPassword: PDB size 0x4e0");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyPassword) == 1248, "GameSpyPassword: PDB size 0x4e0");

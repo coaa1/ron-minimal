@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<XMLElement *> & operator=(ArrayBase<XMLElement *> &&)
     // compiler-generated: ArrayBase<XMLElement *> & operator=(const ArrayBase<XMLElement *> &)
 };
-static_assert(sizeof(ArrayBase<XMLElement *>) == 24, "ArrayBase<XMLElement *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<XMLElement *>) == 24, "ArrayBase<XMLElement *>: PDB size 0x18");

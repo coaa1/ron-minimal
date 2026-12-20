@@ -513,17 +513,29 @@ int BuildTypeData::is_city() const
 #include "../globals/basic/error.hpp"
 
 #include "../globals/game/game.hpp"
+#if defined(_WIN64)
+#include "../globals/basic/text.hpp"
+#endif
 
 
 void BuildType::init_doober_mask()
 {
     String item_str;
+#if defined(_WIN64)
+    // The recovered LTCG receiver is unused; pass the actual parser on x64.
+    Text &text = main_text;
+#else
     Text &text = reinterpret_cast<Text &>(*this);
+#endif
     text.get(0);
     String &first = text.item();
     const wchar_t *chars1 = (first.flags & 1) ? first.const_string : (first.data ? first.data->str + first.offset : nullptr);
     int x = String::convert_int(chars1, first.curr_len, 0);
+#if defined(_WIN64)
+    Text &next_text = main_text;
+#else
     Text &next_text = *reinterpret_cast<Text *>(first.data);
+#endif
     String &second = next_text.item();
     const wchar_t *chars2 = (second.flags & 1) ? second.const_string : (second.data ? second.data->str + second.offset : nullptr);
     int y = String::convert_int(chars2, second.curr_len, 0);
@@ -677,7 +689,9 @@ void BuildType::mask_me(Coord cx, Coord cy, int radius, int add,
 
     if (!m) {
         if (!ignore_always) {
-            if (error.report(0, String("Building does not have a valid mask " + type),
+            // As in the original: TypeIndex is an enum, so this is pointer arithmetic (the text starts `type`
+            // characters in), not a concatenation; ptrdiff_t keeps the built-in + unambiguous on x64.
+            if (error.report(0, String("Building does not have a valid mask " + static_cast<ptrdiff_t>(type)),
                              498, String(L"buildtype.cpp"), &ignore_always, 2))
                 __debugbreak();
         }
@@ -2390,6 +2404,56 @@ int __thiscall BuildTypeData::max_flat_gatherers() const
 // STATUS: unowned
 int BuildTypeData::is_on_screen(Coord center_x, Coord center_y) const
 {
+#if defined(_WIN64)
+    // The visibility buffer moves when pointer-containing terrain members grow.
+    int x = div_3_table[center_x.value >> 6] * 192 + 96;
+    int y = div_3_table[center_y.value >> 6] * 192 + 96;
+    int width = x_size;
+
+    if ((width & 1) == 0) {
+        x -= 96;
+    }
+
+    int height = y_size;
+    if ((height & 1) == 0) {
+        y -= 96;
+    }
+
+    int left = div_3_table[x >> 6] - (width >> 1);
+    int top = div_3_table[y >> 6] - (height >> 1);
+    int right = width + left;
+
+    if (left < right) {
+        int bottom = height + top;
+        do {
+            int row = top;
+            if (top < bottom) {
+                int column = left >> 2;
+                do {
+                    int terrain_row = row >> 2;
+                    if (MiscAccess::terrain.visible != 0 &&
+                        column >= 0 &&
+                        terrain_row >= 0) {
+                        if (column < GameAccessConst::worldc.xs &&
+                            terrain_row < GameAccessConst::worldc.ys) {
+                            int visible =
+                                MiscAccess::terrain.visible[
+                                    GameAccessConst::worldc.xs * terrain_row +
+                                    column] & 1;
+                            if (visible != 0) {
+                                return 1;
+                            }
+                        }
+                    }
+                    ++row;
+                } while (row < bottom);
+            }
+            ++left;
+        } while (left < right);
+    }
+
+    return 0;
+#else
     // Preserve the linked unit's visibility access: the TerrainData header disagrees at +0x47e8.
     int x = div_3_table[center_x.value >> 6] * 192 + 96;
     int y = div_3_table[center_y.value >> 6] * 192 + 96;
@@ -2440,8 +2504,8 @@ int BuildTypeData::is_on_screen(Coord center_x, Coord center_y) const
     }
 
     return 0;
+#endif
 }
-
 // FUNCTION: riseofnations 0x00636700 834
 // SYMBOL: BuildTypeData::is_dock_tile
 // DECORATED: ?is_dock_tile@BuildTypeData@@QBEHVWCoord@@0H@Z
@@ -3234,8 +3298,13 @@ int BuildTypeData::in_enemy_territory(TCoord x, TCoord y, int who) const
                                      GameAccessConst::leadersc.list[who].reg_forts[region])))
                     return 1;
                 FCoord seen_x(tx >> 1), seen_y(ty >> 1);
+#if defined(_WIN64)
+                // owner is a player ID; is_really_seen uses the global world.
+                const WorldData *visibility_query = &GameAccessConst::worldc;
+#else
                 // Keep the existing LTCG receiver/owner argument, including owner == 0.
                 WorldData *visibility_query = reinterpret_cast<WorldData *>(owner);
+#endif
                 if (visibility_query->is_really_seen(seen_x, seen_y, owner))
                     return 1;
             }
@@ -3770,6 +3839,63 @@ int BuildTypeData::get_building_range(int who) const
 
 int BuildTypeData::get_town(TCoord x, TCoord y, int who) const
 {
+#if defined(_WIN64)
+    int tile_y;
+    int right_or_city;
+    int top;
+    int tile_x;
+    Coord center_y = *(Coord *)&y.value;
+    Coord center_x = *(Coord *)&x.value;
+
+    center_y.value = y.value * 0xc0 + 0x60;
+    center_x.value = x.value * 0xc0 + 0x60;
+
+    right_or_city = div_3_table[center_x.value >> 6] * 0xc0 + 0x60;
+    if ((x_size & 1) == 0) {
+        right_or_city = div_3_table[center_x.value >> 6] * 0xc0;
+    }
+
+    top = div_3_table[center_y.value >> 6] * 0xc0 + 0x60;
+    if ((y_size & 1) == 0) {
+        top = div_3_table[center_y.value >> 6] * 0xc0;
+    }
+
+    // Keep tile coordinates as integers and call through the real objects instance.
+    tile_x = (div_3_table[right_or_city >> 6] - (x_size >> 1));
+    top = div_3_table[top >> 6] - (y_size >> 1);
+    right_or_city = tile_x + x_size;
+
+    if (tile_x < right_or_city) {
+        tile_y = top;
+        do {
+            for (; tile_y < y_size + top; tile_y = tile_y + 1) {
+                if ((((-1 < tile_x) && (-1 < tile_y)) &&
+                     (tile_x < GameAccessConst::worldc.tile_xs)) &&
+                    ((tile_y < GameAccessConst::worldc.tile_ys &&
+                      ((GameAccessConst::worldc.tdata[
+                            GameAccessConst::worldc.tile_xs * tile_y + tile_x].mask &
+                        0x100) == 0)))) {
+                    return -1;
+                }
+            }
+            tile_x = (tile_x + 1);
+            tile_y = top;
+        } while (tile_x < right_or_city);
+    }
+
+    if (((build_flags & 0x10U) == 0) && ((build_flags & 0x800U) != 0)) {
+        right_or_city = objects.find_town_at(center_x, center_y, who);
+    }
+    else {
+        right_or_city = objects.find_city_at(center_x, center_y, who, type, 0);
+    }
+
+    if (right_or_city < 0) {
+        return -1;
+    }
+
+    return GameAccessConst::citiesc.lists[who].list[right_or_city]->o;
+#else
     int tile_y;
     int right_or_city;
     int top;
@@ -3825,8 +3951,8 @@ int BuildTypeData::get_town(TCoord x, TCoord y, int who) const
     }
 
     return GameAccessConst::citiesc.lists[who].list[right_or_city]->o;
+#endif
 }
-
 // FUNCTION: riseofnations 0x00639d10 200
 // SYMBOL: BuildTypeData::queue_here
 // DECORATED: ?queue_here@BuildTypeData@@QBEHW4TypeIndex@@H@Z

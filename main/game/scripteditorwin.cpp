@@ -6,6 +6,10 @@
 // FUNCTIONS: 88 (game 76, template-instantiation 12)
 #include "scripteditorwin.hpp"
 #include <stdlib.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 
 #include "game.hpp"
 #include "../types/Lexer.hpp"
@@ -404,7 +408,7 @@ ScriptEditorFile *Recycler<ScriptEditorFile>::pop()
         file = temp_pool.list[--temp_pool.length];
     } else {
         // One array element plus the MSVC array cookie, as in the original.
-        void *memory = malloc(sizeof(ScriptEditorFile) + sizeof(unsigned int));
+        void *memory = malloc(sizeof(ScriptEditorFile) + sizeof(size_t));
         file = memory ? new (memory) ScriptEditorFile[1] : 0;
     }
     // The original also calls init after an unsuccessful allocation.
@@ -531,9 +535,13 @@ int Stack<ScriptEditorFile *>::increase_size(int amount)
 
     unsigned __int64 bytes = static_cast<unsigned __int64>(
         static_cast<unsigned int>(pool.size + amount)) * sizeof(ScriptEditorFile *);
+#if defined(_WIN64)
+    size_t allocation_size = static_cast<size_t>(bytes);
+#else
     unsigned int allocation_size = static_cast<unsigned int>(bytes);
     if (bytes >> 32)
         allocation_size = ~0u;
+#endif
     ScriptEditorFile **entries = static_cast<ScriptEditorFile **>(malloc(allocation_size));
     pool.size += amount;
     if (pool.list) {
@@ -968,8 +976,9 @@ void ScriptEditor::do_find(int is_next)
     int find_next = search_string.curr_len != 0 ? is_next : 0;
     if (!curr_file)
         return;
+    // msg_box_edit never uses its length argument; no address is recovered from this value.
     if (!find_next && !msg_box_edit(search_string, loc_str_array_orig.list[LSTR_FIND_WHAT],
-            search_string, loc_str_array_orig.list[LSTR_FIND], (int)&search_string, 0x10000))
+            search_string, loc_str_array_orig.list[LSTR_FIND], (int)(intptr_t)&search_string, 0x10000))
         return;
     if (search_string.curr_len == 0)
         return;
@@ -1316,6 +1325,37 @@ void ScriptEditor::reposition_watch()
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_scripteditorwin.obj_653401f3/00a0a4e0.c
 // SOURCE: main/game/scripteditorwin.cpp:2168
 // STATUS: unowned
+#if defined(_WIN64)
+// The x86 build folded this member into Array<int>::remove in setupwin.cpp.
+// Keep pointer comparisons and element moves pointer-sized in the x64 build.
+int Array<ScriptWatchWin *>::remove(ScriptWatchWin *value)
+{
+    int index = 0;
+    int count = length;
+    if (0 < count) {
+        ScriptWatchWin **item = list;
+        do {
+            if (value == *item)
+                break;
+            ++index;
+            ++item;
+        } while (index < count);
+    }
+    if (index != count) {
+        ++index;
+        if (index < count) {
+            do {
+                ScriptWatchWin **item = list + index;
+                ++index;
+                item[-1] = *item;
+            } while (index < length);
+        }
+        count = --length;
+    }
+    return count;
+}
+#endif
+
 __declspec(noinline) void ScriptEditor::do_watch(int index, int state)
 {
     if (state < 0)
@@ -1334,8 +1374,12 @@ __declspec(noinline) void ScriptEditor::do_watch(int index, int state)
         if (state == 0) {
             watch_win.list[index]->hide();
             watch_state = watch_state & ~(unsigned char)(1 << (index & 0x1fU));
-            // These array methods use the original ICF-shared int specialization.
+            // These array methods use the original ICF-shared int specialization on x86.
+#if defined(_WIN64)
+            watch_visible.remove(watch_win.list[index]);
+#else
             ((Array<int> *)&watch_visible)->remove((int)watch_win.list[index]);
+#endif
             reposition_watch();
             return;
         }
@@ -1350,7 +1394,11 @@ __declspec(noinline) void ScriptEditor::do_watch(int index, int state)
             do_watch(watch_visible.list[0]->watch->type, 0);
         ScriptWatchWin *win = watch_win.list[index];
         if (watch_visible.size <= watch_visible.length)
+#if defined(_WIN64)
+            array_grow(watch_visible, watch_visible.increment);
+#else
             ((ArrayBaseSimpleCopy<int> *)&watch_visible)->ArrayBaseSimpleCopy<int>::increase_size(watch_visible.increment);
+#endif
         watch_visible.list[watch_visible.length] = win;
         ++watch_visible.length;
         reposition_watch();
@@ -3328,7 +3376,11 @@ int ScriptEditor::do_new(const String &filename, int is_new)
         file->contents = new_script_text;
     }
     if (editor_files.length >= editor_files.size)
+#if defined(_WIN64)
+        array_grow(editor_files, editor_files.increment);
+#else
         ((ArrayBaseSimpleCopy<int> *)&editor_files)->ArrayBaseSimpleCopy<int>::increase_size(editor_files.increment);
+#endif
     editor_files.list[editor_files.length++] = file;
     select_file(file);
     return 0;

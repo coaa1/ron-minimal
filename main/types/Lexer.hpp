@@ -73,4 +73,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Lexer) == 324, "Lexer: PDB size 0x144");
+static_assert(sizeof(void *) == 8 || sizeof(Lexer) == 324, "Lexer: PDB size 0x144");

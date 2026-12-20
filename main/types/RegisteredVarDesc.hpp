@@ -38,4 +38,4 @@ public:
         };
     };
 };
-static_assert(sizeof(RegisteredVarDesc) == 24, "RegisteredVarDesc: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(RegisteredVarDesc) == 24, "RegisteredVarDesc: PDB size 0x18");

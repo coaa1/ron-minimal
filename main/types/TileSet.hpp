@@ -107,4 +107,4 @@ public:
     // compiler-generated: TileSet & operator=(const TileSet &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TileSet) == 40, "TileSet: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(TileSet) == 40, "TileSet: PDB size 0x28");

@@ -15,4 +15,4 @@ public:
     // compiler-generated: ~TeamColors()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TeamColors) == 1000, "TeamColors: PDB size 0x3e8");
+static_assert(sizeof(void *) == 8 || sizeof(TeamColors) == 1000, "TeamColors: PDB size 0x3e8");

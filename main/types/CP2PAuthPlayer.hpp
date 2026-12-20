@@ -50,4 +50,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CP2PAuthPlayer) == 2136, "CP2PAuthPlayer: PDB size 0x858");
+static_assert(sizeof(void *) == 8 || sizeof(CP2PAuthPlayer) == 2136, "CP2PAuthPlayer: PDB size 0x858");

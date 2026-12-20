@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 13 (game 13)
 #include "mpstatwin.hpp"
+#include <stdint.h>
 #include <wchar.h>
 #include "../basic/str.hpp"
 #include "../types/MPStatPacket.hpp"
@@ -400,7 +401,7 @@ int MPStatWin::init(int num_sample_points)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_mpstatwin.obj_19b32178/00954630.c
 // SOURCE: main/game/mpstatwin.cpp:386
 // STATUS: unowned
-void MPStatWin::on_button_clicked(int)
+void MPStatWin::on_button_clicked(intptr_t)
 {
 }
 
@@ -434,8 +435,9 @@ void MPStatWin::on_redraw()
 
     for (int stat = 0; stat < NUM_MPSTATS; ++stat) {
         // draw_stats ignores its fourth argument; retain the original argument value.
+        // Narrowing is safe: draw_stats never reads this legacy argument.
         unsigned long observed = draw_stats(captions[stat], data[stat], stat,
-                                            (unsigned long)this, max_data[stat]);
+                                            (unsigned long)(uintptr_t)this, max_data[stat]);
         max_data[stat] = calc_new_max(observed, max_data[stat], min_allowed_max[stat]);
     }
 

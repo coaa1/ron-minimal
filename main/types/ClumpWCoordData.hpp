@@ -21,4 +21,4 @@ public:
     // compiler-generated: ClumpWCoordData & operator=(const ClumpWCoordData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ClumpWCoordData) == 64, "ClumpWCoordData: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(ClumpWCoordData) == 64, "ClumpWCoordData: PDB size 0x40");

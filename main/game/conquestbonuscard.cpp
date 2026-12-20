@@ -517,7 +517,12 @@ void ConquestBonusCard::write_card_text(GraphicWin *win, const RectTemplate<shor
     if (Font::use_ea_line_breaking) {
         String name = get_name(1);
         width = static_cast<short>(bounds.right - bounds.left);
+#if defined(_WIN64)
+        // Buffer::wrap ignores prefix; pass a valid String instead of an integer address.
+        y = win->wrap(name, EMPTY_STRING, bounds.left, bounds.top, width);
+#else
         y = win->wrap(name, *reinterpret_cast<const String *>(static_cast<unsigned int>(static_cast<unsigned short>(width))), bounds.left, bounds.top, width);
+#endif
     } else {
         String name = get_name(1);
         width = static_cast<short>(bounds.right - bounds.left);
@@ -534,7 +539,12 @@ void ConquestBonusCard::write_card_text(GraphicWin *win, const RectTemplate<shor
         int height = win->font[0]->gs_font ? win->font[0]->gs_font->get_height() : 0; // slot 0x20
         bounds.top = static_cast<short>(height + y);
         if (Font::use_ea_line_breaking)
+#if defined(_WIN64)
+            // Keep the unused prefix reference valid on x64 as above.
+            win->wrap(msg, EMPTY_STRING, bounds.left, bounds.top, width);
+#else
             win->wrap(msg, *reinterpret_cast<const String *>(y), bounds.left, bounds.top, width);
+#endif
         else
             win->wrap_cent(msg, EMPTY_STRING, bounds.left, bounds.top, width);
     } else {

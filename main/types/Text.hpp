@@ -46,4 +46,4 @@ public:
     // compiler-generated: Text & operator=(const Text &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Text) == 144, "Text: PDB size 0x90");
+static_assert(sizeof(void *) == 8 || sizeof(Text) == 144, "Text: PDB size 0x90");

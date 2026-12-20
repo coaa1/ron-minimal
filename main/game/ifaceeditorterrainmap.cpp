@@ -31,6 +31,10 @@
 
 #include "../globals/bighuge/fontfamily.hpp"
 
+#if defined(_WIN64)
+#include "../globals/game/game.hpp"
+#endif
+
 // Zero-based STRING entries in Data/internal_strings.xml.
 enum InternalStringIndex {
     ISTR_INTERFACE_XML = 18,
@@ -198,6 +202,15 @@ void IFaceEditorTerrainMap::on_redraw()
 {
     IFaceTex *background = find_tex(int_str_array->list[ISTR_BACK], nullptr);
     unsigned long color = WHITE.rgb;
+#if defined(_WIN64)
+    // The recovered fake this pointer carries a pixel width, not an address.
+    int width = gs_buffer ? gs_buffer->get_width() : 0;
+    if (background) {
+        iface_render_manager.tile_horiz(background, 0, width, 0,
+            static_cast<short>(background->rect.bottom - background->rect.top),
+            color, IFACERENDERTYPE_NORMAL);
+    }
+#else
     // Original 0x00990aab-0x00990ace uses the buffer width for both ECX and
     // the horizontal extent. tile_horiz's recovered entry ignores its this pointer.
     IFaceRenderManager *renderer = gs_buffer
@@ -207,6 +220,7 @@ void IFaceEditorTerrainMap::on_redraw()
             static_cast<short>(background->rect.bottom - background->rect.top),
             color, IFACERENDERTYPE_NORMAL);
     }
+#endif
 }
 
 // FUNCTION: riseofnations 0x00990ae0 720

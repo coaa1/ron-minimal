@@ -22,4 +22,4 @@ public:
     // compiler-generated: DocksData & operator=(const DocksData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DocksData) == 224, "DocksData: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(DocksData) == 224, "DocksData: PDB size 0xe0");

@@ -41,10 +41,10 @@ public:
     void setup_rects();
     void setup_sizes();
     void setup_selected();
-    virtual void on_button_move(int);
+    virtual void on_button_move(intptr_t);
     virtual void on_button_up(int);
     virtual void on_button_down(int);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual int on_check_clicked(int);
     virtual int on_combobox_select(int, int);
     virtual void on_redraw();
@@ -52,4 +52,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceEditorDiplo) == 1284, "IFaceEditorDiplo: PDB size 0x504");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceEditorDiplo) == 1284, "IFaceEditorDiplo: PDB size 0x504");

@@ -28,7 +28,7 @@ inline Tree<PathNode *,int> * Recycler<Tree<PathNode *,int> >::pop()
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(Tree<PathNode *,int>) + (__has_trivial_destructor(Tree<PathNode *,int>) ? 0 : sizeof(unsigned int)))) Tree<PathNode *,int>[1];
+        node = new (malloc(sizeof(Tree<PathNode *,int>) + (__has_trivial_destructor(Tree<PathNode *,int>) ? 0 : sizeof(size_t)))) Tree<PathNode *,int>[1];
     node->head_node = 0;
     node->current_node = 0;
     node->length = 0;

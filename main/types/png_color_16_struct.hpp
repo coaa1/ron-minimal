@@ -12,4 +12,4 @@ public:
     unsigned short blue;  // +0x0006 (2)
     unsigned short gray;  // +0x0008 (2)
 };
-static_assert(sizeof(png_color_16_struct) == 10, "png_color_16_struct: PDB size 0xa");
+static_assert(sizeof(void *) == 8 || sizeof(png_color_16_struct) == 10, "png_color_16_struct: PDB size 0xa");

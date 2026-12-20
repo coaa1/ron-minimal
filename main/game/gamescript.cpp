@@ -248,7 +248,7 @@ void ScriptGameInterface::init()
 
     // Keep the original malloc + placement array-new ownership convention.
     // A one-element array reserves one unsigned count before the object.
-    const size_t kArrayCookieBytes = sizeof(unsigned int);
+    const size_t kArrayCookieBytes = sizeof(size_t);
     ScriptFuncSet* math_funcs = new (malloc(sizeof(MathUtilFuncSet) + kArrayCookieBytes)) MathUtilFuncSet[1];
     math_funcs->init_set(loc_str_array_orig.list[LSTR_MATH_FUNCTIONS]);
     ScriptFuncSet* trigger_funcs = new (malloc(sizeof(TriggerUtilFuncSet) + kArrayCookieBytes)) TriggerUtilFuncSet[1];

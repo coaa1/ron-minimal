@@ -342,11 +342,18 @@ void ConquestWonderWin::on_redraw()
         panel_rect.left += 7;
         panel_rect.top += height * 2;
         panel_rect.right = clip.left - 10;
+#if defined(_WIN64)
+        // wrap ignores the prefix; pass a valid String instead of an x-derived address.
+        wrap(
+            loc_str_array_orig.list[LSTR_NO_WONDERS], EMPTY_STRING,
+            panel_rect.left, panel_rect.top, (short)(panel_rect.right - panel_rect.left));
+#else
         // Preserve the original LTCG call's x-derived separator reference.
         wrap(
             loc_str_array_orig.list[LSTR_NO_WONDERS],
             *(const String *)(int)panel_rect.left,
             panel_rect.left, panel_rect.top, (short)(panel_rect.right - panel_rect.left));
+#endif
     } else if (-1 < t) {
         auto point = find_point(int_str_array->list[ISTR_SELECT_TEXT], -1, 0);
         if (loc_str_array_orig.list[LSTR_SELECTED].curr_len)

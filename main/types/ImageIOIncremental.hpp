@@ -45,4 +45,4 @@ public:
     // compiler-generated: ImageIOIncremental & operator=(const ImageIOIncremental &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ImageIOIncremental) == 1188, "ImageIOIncremental: PDB size 0x4a4");
+static_assert(sizeof(void *) == 8 || sizeof(ImageIOIncremental) == 1188, "ImageIOIncremental: PDB size 0x4a4");

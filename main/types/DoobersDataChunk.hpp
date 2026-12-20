@@ -10,4 +10,4 @@ public:
     int cy;  // +0x0004 (4)
     unsigned char type;  // +0x0008 (1)
 };
-static_assert(sizeof(DoobersDataChunk) == 12, "DoobersDataChunk: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(DoobersDataChunk) == 12, "DoobersDataChunk: PDB size 0xc");

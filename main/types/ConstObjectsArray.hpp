@@ -18,4 +18,4 @@ public:
     // compiler-generated: ConstObjectsArray & operator=(ConstObjectsArray &&)
     // compiler-generated: ConstObjectsArray & operator=(const ConstObjectsArray &)
 };
-static_assert(sizeof(ConstObjectsArray) == 24, "ConstObjectsArray: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ConstObjectsArray) == 24, "ConstObjectsArray: PDB size 0x18");

@@ -60,4 +60,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BaseCamera) == 648, "BaseCamera: PDB size 0x288");
+static_assert(sizeof(void *) == 8 || sizeof(BaseCamera) == 648, "BaseCamera: PDB size 0x288");

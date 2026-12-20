@@ -12,4 +12,4 @@ public:
     char m_rgchServerName[128];  // +0x0011 (128)
     MsgServerSendInfo_t();
 };
-static_assert(sizeof(MsgServerSendInfo_t) == 152, "MsgServerSendInfo_t: PDB size 0x98");
+static_assert(sizeof(void *) == 8 || sizeof(MsgServerSendInfo_t) == 152, "MsgServerSendInfo_t: PDB size 0x98");

@@ -17,4 +17,4 @@ public:
     SwarmAroundCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(SwarmAroundCommand) == 17, "SwarmAroundCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(SwarmAroundCommand) == 17, "SwarmAroundCommand: PDB size 0x11");

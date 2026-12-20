@@ -121,4 +121,4 @@ public:
     // compiler-generated: SyncLogger & operator=(const SyncLogger &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncLogger) == 192, "SyncLogger: PDB size 0xc0");
+static_assert(sizeof(void *) == 8 || sizeof(SyncLogger) == 192, "SyncLogger: PDB size 0xc0");

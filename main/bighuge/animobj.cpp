@@ -134,6 +134,7 @@ void AnimObj::load_hier(ChunkRead *chunk, int mode)
         return;
     }
 
+    // The chunk format stores a 32-bit node count, not a pointer.
     unsigned int count = *(unsigned int *)data;
     if (count > 100000) {
         static unsigned char ignore_always;
@@ -348,7 +349,8 @@ void AnimObj::load_hier(ChunkRead *chunk, int mode)
         chunk->header = (ChunkHeader *)chunk->current_data;
         chunk->current_data += sizeof(ChunkHeader);
 
-        void *storage = malloc(sizeof(AnimObj) + sizeof(unsigned int));
+        // MSVC array-new stores a size_t cookie before the first element.
+        void *storage = malloc(sizeof(AnimObj) + sizeof(size_t));
         AnimObj *node = storage ? new (storage) AnimObj[1] : 0;
         node->load_hier(chunk, 1);
         if (node) {

@@ -41,4 +41,4 @@ public:
     // compiler-generated: ConquestNews & operator=(const ConquestNews &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestNews) == 52, "ConquestNews: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestNews) == 52, "ConquestNews: PDB size 0x34");

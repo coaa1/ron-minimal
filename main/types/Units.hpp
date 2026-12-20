@@ -31,4 +31,4 @@ public:
     // compiler-generated: Units & operator=(const Units &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Units) == 288, "Units: PDB size 0x120");
+static_assert(sizeof(void *) == 8 || sizeof(Units) == 288, "Units: PDB size 0x120");

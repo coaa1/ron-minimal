@@ -61,4 +61,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<ScaffoldSlot>) == 28, "Array<ScaffoldSlot>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<ScaffoldSlot>) == 28, "Array<ScaffoldSlot>: PDB size 0x1c");

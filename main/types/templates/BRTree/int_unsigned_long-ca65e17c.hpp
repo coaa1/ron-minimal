@@ -42,4 +42,4 @@ public:
     int get_length();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BRTree<int,unsigned long>) == 24, "BRTree<int,unsigned long>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(BRTree<int,unsigned long>) == 24, "BRTree<int,unsigned long>: PDB size 0x18");

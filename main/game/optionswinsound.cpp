@@ -238,7 +238,7 @@ int OptionsWinSound::on_check_clicked(const String &id, int value)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_optionswinsound.obj_7ba00ec3/00833da0.c
 // SOURCE: main/game/optionswinsound.cpp:183
 // STATUS: unowned
-void OptionsWinSound::on_button_clicked(int id)
+void OptionsWinSound::on_button_clicked(intptr_t id)
 {
     parent->on_button_clicked(id);
 }

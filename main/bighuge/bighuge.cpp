@@ -386,7 +386,7 @@ int NamedArray<__int64>::increase_size(int amount)
         void *allocation = malloc(
             allocation_size > 0xfffffffbU
                 ? 0xffffffffU
-                : allocation_size + 4);
+                : allocation_size + sizeof(size_t));
         String *new_namelist =
             allocation ? new (allocation) String[amount] : 0;
 

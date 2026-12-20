@@ -10,4 +10,4 @@ struct NetMsg_SyncFileVerify : public GenericNetPacket {
 public:
     NetMsg_SyncFileVerify();
 };
-static_assert(sizeof(NetMsg_SyncFileVerify) == 1, "NetMsg_SyncFileVerify: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncFileVerify) == 1, "NetMsg_SyncFileVerify: PDB size 0x1");

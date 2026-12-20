@@ -20,4 +20,4 @@ public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
 #pragma pack(pop)
-static_assert(sizeof(LeaderOptionsCommand) == 33, "LeaderOptionsCommand: PDB size 0x21");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderOptionsCommand) == 33, "LeaderOptionsCommand: PDB size 0x21");

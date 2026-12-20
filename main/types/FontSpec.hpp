@@ -22,4 +22,4 @@ public:
     // compiler-generated: FontSpec & operator=(const FontSpec &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FontSpec) == 52, "FontSpec: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(FontSpec) == 52, "FontSpec: PDB size 0x34");

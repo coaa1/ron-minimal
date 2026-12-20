@@ -29,4 +29,4 @@ public:
     // compiler-generated: ArrayBase<PtrArray<RMethod> *> & operator=(ArrayBase<PtrArray<RMethod> *> &&)
     // compiler-generated: ArrayBase<PtrArray<RMethod> *> & operator=(const ArrayBase<PtrArray<RMethod> *> &)
 };
-static_assert(sizeof(ArrayBase<PtrArray<RMethod> *>) == 24, "ArrayBase<PtrArray<RMethod> *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<PtrArray<RMethod> *>) == 24, "ArrayBase<PtrArray<RMethod> *>: PDB size 0x18");

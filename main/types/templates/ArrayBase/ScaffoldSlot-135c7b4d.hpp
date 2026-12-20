@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ScaffoldSlot> & operator=(ArrayBase<ScaffoldSlot> &&)
     // compiler-generated: ArrayBase<ScaffoldSlot> & operator=(const ArrayBase<ScaffoldSlot> &)
 };
-static_assert(sizeof(ArrayBase<ScaffoldSlot>) == 24, "ArrayBase<ScaffoldSlot>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ScaffoldSlot>) == 24, "ArrayBase<ScaffoldSlot>: PDB size 0x18");

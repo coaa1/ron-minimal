@@ -100,7 +100,7 @@ static __forceinline bool text_before(const String &a, const String &b)
 static __forceinline void append_entry(PtrArray<ListBoxEntry> &array, ListBoxEntry *entry)
 {
     if (array.length >= array.size)
-        ((ArrayBaseSimpleCopy<int> *)&array)->ArrayBaseSimpleCopy<int>::increase_size(array.increment);
+        ((ArrayBaseSimpleCopy<intptr_t> *)&array)->ArrayBaseSimpleCopy<intptr_t>::increase_size(array.increment);
     array.list[array.length++] = entry;
 }
 

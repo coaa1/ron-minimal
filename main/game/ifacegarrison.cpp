@@ -90,7 +90,7 @@ static __forceinline IFaceButton *make_garrison_button(
     button->o = object_index;
     button->who = owner;
     button->t = type;
-    button->Window::set_id((int)button);
+    button->Window::set_id((intptr_t)button);
     button->number = count;
     return button;
 }
@@ -172,7 +172,7 @@ void IFaceGarrison::on_redraw()
         int buffer;
         if (gs_buffer) {
             gs_buffer->get_rect(&scroll_rect);
-            buffer = (int)gs_buffer;
+            buffer = (int)(intptr_t)gs_buffer; // draw_scroll ignores its second argument; no pointer is recovered.
         } else {
             scroll_rect.left = scroll_rect.right = 0;
             scroll_rect.top = scroll_rect.bottom = 0;
@@ -236,7 +236,7 @@ int IFaceGarrison::on_button_redraw(Button *button, const String &id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifacegarrison.obj_309970f3/00805e50.c
 // SOURCE: main/game/ifacegarrison.cpp:336
 // STATUS: unowned
-void IFaceGarrison::on_button_right_clicked(int id)
+void IFaceGarrison::on_button_right_clicked(intptr_t id)
 {
     IFaceButton *button = reinterpret_cast<IFaceButton *>(id);
     // Only a combined type button ejects every matching unit on right click.
@@ -269,7 +269,7 @@ void IFaceGarrison::on_button_right_clicked(int id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifacegarrison.obj_309970f3/00805f30.c
 // SOURCE: main/game/ifacegarrison.cpp:373
 // STATUS: unowned
-void IFaceGarrison::on_button_clicked(int id)
+void IFaceGarrison::on_button_clicked(intptr_t id)
 {
     if (!(turn_control.semaphore.ptr[0] & 1) &&
         (GameAccessConst::leadersc.list[MiscAccess::console.who].leader_flags & LEADER_ACTIVE)) {
@@ -329,7 +329,7 @@ void IFaceGarrison::on_button_clicked(int id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_ifacegarrison.obj_309970f3/008060f0.c
 // SOURCE: main/game/ifacegarrison.cpp:323
 // STATUS: unowned
-void IFaceGarrison::on_button_move(int id)
+void IFaceGarrison::on_button_move(intptr_t id)
 {
     MouseOver *hover = &MiscAccess::mouseover;
     int owner = reinterpret_cast<IFaceButton *>(id)->who;

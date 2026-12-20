@@ -50,4 +50,4 @@ public:
     // compiler-generated: LinkListBase<EditorGroup,int,LLNode<EditorGroup,int> > & operator=(LinkListBase<EditorGroup,int,LLNode<EditorGroup,int> > &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkListBase<EditorGroup,int,LLNode<EditorGroup,int> >) == 84, "LinkListBase<EditorGroup,int,LLNode<EditorGroup,int> >: PDB size 0x54");
+static_assert(sizeof(void *) == 8 || sizeof(LinkListBase<EditorGroup,int,LLNode<EditorGroup,int> >) == 84, "LinkListBase<EditorGroup,int,LLNode<EditorGroup,int> >: PDB size 0x54");

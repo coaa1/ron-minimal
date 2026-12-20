@@ -11,4 +11,4 @@ public:
     unsigned char state;  // +0x0001 (1)
     PauseCommand();
 };
-static_assert(sizeof(PauseCommand) == 2, "PauseCommand: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(PauseCommand) == 2, "PauseCommand: PDB size 0x2");

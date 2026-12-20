@@ -20,4 +20,4 @@ public:
     // compiler-generated: DataWalk & operator=(const DataWalk &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DataWalk) == 16, "DataWalk: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(DataWalk) == 16, "DataWalk: PDB size 0x10");

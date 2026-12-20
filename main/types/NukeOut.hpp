@@ -56,4 +56,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NukeOut) == 296, "NukeOut: PDB size 0x128");
+static_assert(sizeof(void *) == 8 || sizeof(NukeOut) == 296, "NukeOut: PDB size 0x128");

@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<Wonder *> & operator=(ArrayBaseSimpleCopy<Wonder *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<Wonder *> & operator=(const ArrayBaseSimpleCopy<Wonder *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<Wonder *>) == 24, "ArrayBaseSimpleCopy<Wonder *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<Wonder *>) == 24, "ArrayBaseSimpleCopy<Wonder *>: PDB size 0x18");

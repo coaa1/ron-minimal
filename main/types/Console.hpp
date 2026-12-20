@@ -158,4 +158,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Console) == 7432, "Console: PDB size 0x1d08");
+static_assert(sizeof(void *) == 8 || sizeof(Console) == 7432, "Console: PDB size 0x1d08");

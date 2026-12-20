@@ -33,4 +33,4 @@ public:
     // compiler-generated: SelectGroups & operator=(const SelectGroups &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SelectGroups) == 60, "SelectGroups: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(SelectGroups) == 60, "SelectGroups: PDB size 0x3c");

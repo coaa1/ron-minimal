@@ -191,8 +191,9 @@ XMLElement::XMLElement(IXMLDOMElement *e)
 // FUNCLET: 0x00aafa7a 11 __unwindfunclet$?get_parent@XMLNode@@QBE?AV1@XZ$2
 XMLNode XMLNode::get_parent() const
 {
-    // LTCG specialized this call to the global scenario parent tag, not this->node.
-    IXMLDOMNode *source = ScenarioData::xml_parent_tag.node;
+    // 26 Nov 2026: the exe's code reads ScenarioData::xml_parent_tag.node, not this->node (LTCG: its callers pass
+    // that object or a copy of it); the source reads this node, and d3dgl.dll's copy of this file has no ScenarioData.
+    IXMLDOMNode *source = node;
     if (!source) {
         if (XML::break_on_error)
             __debugbreak();
@@ -241,8 +242,8 @@ XMLNode::XMLNode(IXMLDOMNode *n)
 #pragma inline_depth(0)
 XMLElement XMLElement::get_parent_element()
 {
-    // Preserve the same global-object specialization as get_parent().
-    if (!ScenarioData::xml_parent_tag.element) {
+    // As get_parent(): this element (the exe's code reads ScenarioData::xml_parent_tag.element).
+    if (!element) {
         if (XML::break_on_error)
             __debugbreak();
         return XMLElement();
@@ -687,7 +688,8 @@ int XMLElement::set_text_num(const String &tag, int num)
     str = set_text(tag, str);
     // the original passes the text in ECX, its length in EDX and the text pointer once more on the stack
     const wchar_t *text = str.str();
-    return String::convert_int(text, str.curr_len, (int)text);
+    // Safe to narrow: convert_int ignores argument 3; argument 1 retains the full text pointer.
+    return String::convert_int(text, str.curr_len, (int)(INT_PTR)text);
 }
 
 // FUNCTION: riseofnations 0x00a25ba0 4542

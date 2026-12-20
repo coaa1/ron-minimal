@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<EventGroup> & operator=(const PtrArray<EventGroup> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<EventGroup>) == 28, "PtrArray<EventGroup>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<EventGroup>) == 28, "PtrArray<EventGroup>: PDB size 0x1c");

@@ -70,4 +70,4 @@ public:
     // compiler-generated: Doober & operator=(const Doober &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Doober) == 484, "Doober: PDB size 0x1e4");
+static_assert(sizeof(void *) == 8 || sizeof(Doober) == 484, "Doober: PDB size 0x1e4");

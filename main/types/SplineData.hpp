@@ -59,4 +59,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SplineData) == 268, "SplineData: PDB size 0x10c");
+static_assert(sizeof(void *) == 8 || sizeof(SplineData) == 268, "SplineData: PDB size 0x10c");

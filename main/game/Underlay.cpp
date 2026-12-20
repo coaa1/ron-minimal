@@ -1089,7 +1089,7 @@ Liberr Underlays::init_class()
 
             ObjectArray<UnderlayStruct> *array = new ObjectArray<UnderlayStruct>[1];
             if (underlays.size <= underlays.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> &>(underlays).ArrayBaseSimpleCopy<int>::increase_size(underlays.increment);
+                reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(underlays).ArrayBaseSimpleCopy<intptr_t>::increase_size(underlays.increment);
             underlays.list[underlays.length] = array;
             ++underlays.length;
             ++source;

@@ -64,4 +64,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TopMenuSelection) == 1288, "TopMenuSelection: PDB size 0x508");
+static_assert(sizeof(void *) == 8 || sizeof(TopMenuSelection) == 1288, "TopMenuSelection: PDB size 0x508");

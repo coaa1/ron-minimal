@@ -30,4 +30,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MOTMethod) == 12, "MOTMethod: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(MOTMethod) == 12, "MOTMethod: PDB size 0xc");

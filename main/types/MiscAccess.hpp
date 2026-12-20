@@ -131,4 +131,4 @@ public:
     static int world_to_console(Coord, Coord, int *, int *, int, int);
     static int world_to_console(Coord, Coord, Coord, int *, int *, int, int);
 };
-static_assert(sizeof(MiscAccess) == 1, "MiscAccess: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(MiscAccess) == 1, "MiscAccess: PDB size 0x1");

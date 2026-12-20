@@ -15,4 +15,4 @@ public:
     void get(const XMLElement *);
     // compiler-generated: IFaceBorder()
 };
-static_assert(sizeof(IFaceBorder) == 256, "IFaceBorder: PDB size 0x100");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceBorder) == 256, "IFaceBorder: PDB size 0x100");

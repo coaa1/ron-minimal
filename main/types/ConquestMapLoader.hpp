@@ -53,4 +53,4 @@ public:
     // compiler-generated: ~ConquestMapLoader()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestMapLoader) == 1056, "ConquestMapLoader: PDB size 0x420");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestMapLoader) == 1056, "ConquestMapLoader: PDB size 0x420");

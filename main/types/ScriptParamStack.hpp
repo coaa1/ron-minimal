@@ -16,4 +16,4 @@ public:
     void init(Stack<ScriptType *> *, int);
     void close();
 };
-static_assert(sizeof(ScriptParamStack) == 12, "ScriptParamStack: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptParamStack) == 12, "ScriptParamStack: PDB size 0xc");

@@ -4,7 +4,9 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 84 (game 79, template-instantiation 5)
+#include "../basic/arraygrow.hpp"
 #include "worldmap.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/Color.hpp"
 #include "../types/GSGraphicCard.hpp"
 #include "../types/World.hpp"
@@ -2090,8 +2092,13 @@ __declspec(noinline) void WorldMap::close()
     if ((Window::semaphore.ptr[0] & 2) == 0) {
         // LTCG WorldMapFog::close always closes the global fog.
         ::fog.close();
+#if defined(_WIN64)
+        // Use the texture specialization rather than the x86 ICF alias.
+        tex_ping_textures.clean();
+#else
         // ICF-shared pointer-array clean routine used by the original.
         reinterpret_cast<PtrArray<IFaceButton> *>(&tex_ping_textures)->clean();
+#endif
         tex_ping_textures.length = 0;
         for (int i = 0; i < tex_pings.length; ++i) {
             TexPing *ping = tex_pings.list[i];
@@ -2204,9 +2211,7 @@ void WorldMap::compute_fog_destination_verts()
     if (verts.size < 4) {
         int amount = 4 - verts.size;
         if (amount > 0) {
-            int increment = verts.increment < 0 ? verts.size : verts.increment;
-            if (amount <= increment)
-                amount = increment;
+            amount = grow_amount(verts, amount);
             verts.increase_size(amount);
         }
     }
@@ -2214,9 +2219,7 @@ void WorldMap::compute_fog_destination_verts()
     if (mouse_check_verts.size < 4) {
         int amount = 4 - mouse_check_verts.size;
         if (amount > 0) {
-            int increment = mouse_check_verts.increment < 0 ? mouse_check_verts.size : mouse_check_verts.increment;
-            if (amount <= increment)
-                amount = increment;
+            amount = grow_amount(mouse_check_verts, amount);
             mouse_check_verts.increase_size(amount);
         }
     }
@@ -4393,7 +4396,8 @@ void WorldMap::init(const RectTemplate<short> *rect, Window *window, int xs, int
     if (xml.element || xml.tinyElement) {
         msg = xml.get_attrib(int_str_array->list[ISTR_TEXTURE], EMPTY_STRING);
         Texture *texture = &map->blip_texture;
-        texture->init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)texture);
+        // Texture::init ignores flags; these address bits are never used as a pointer.
+        texture->init(msg, PF_32, MEM_HARDWARE, 0, 1, (int)(intptr_t)texture);
         ObjectArray<XMLElement> elements;
         xml.get_elements(int_str_array->list[ISTR_SIZE], &elements, 0);
         XMLElement *element = elements.list;
@@ -4484,14 +4488,14 @@ void WorldMap::full_update()
     Camera *cam = &MiscAccess::camera;
     cam->camera_changed = 1;
     if (HierObj::update_array.length >= HierObj::update_array.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&HierObj::update_array)->ArrayBaseSimpleCopy<int>::increase_size((short)HierObj::update_array.increment);
+        array_grow(HierObj::update_array, (short)HierObj::update_array.increment);
     HierObj::update_array.list[HierObj::update_array.length] = cam;
     ++HierObj::update_array.length;
     cam->up_to_date = 0;
     cam = &map->cam;
     cam->camera_changed = 1;
     if (HierObj::update_array.length >= HierObj::update_array.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&HierObj::update_array)->ArrayBaseSimpleCopy<int>::increase_size((short)HierObj::update_array.increment);
+        array_grow(HierObj::update_array, (short)HierObj::update_array.increment);
     HierObj::update_array.list[HierObj::update_array.length] = cam;
     ++HierObj::update_array.length;
     cam->up_to_date = 0;

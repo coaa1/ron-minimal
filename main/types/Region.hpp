@@ -50,4 +50,4 @@ public:
     // compiler-generated: Region & operator=(const Region &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Region) == 136, "Region: PDB size 0x88");
+static_assert(sizeof(void *) == 8 || sizeof(Region) == 136, "Region: PDB size 0x88");

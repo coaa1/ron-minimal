@@ -50,4 +50,4 @@ public:
     unsigned char checksum_failure_threshold;  // +0x002d (1)
 };
 #pragma pack(pop)
-static_assert(sizeof(GameConnectionData) == 46, "GameConnectionData: PDB size 0x2e");
+static_assert(sizeof(void *) == 8 || sizeof(GameConnectionData) == 46, "GameConnectionData: PDB size 0x2e");

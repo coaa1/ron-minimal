@@ -12,6 +12,7 @@
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include "../globals/basic/error.hpp"
 #include "../globals/basic/stringtable.hpp"
+#include <stdint.h>
 
 static const int kAnimationCount = 38;
 // Data/internal_strings.xml: "Invalid Event Animation - Non Artists can Ignore".
@@ -76,7 +77,8 @@ Liberr EventPacket::add(GraphicEvent *new_event)
         int result;
         {
             String source_file(L"GameRenderPackets.cpp");
-            result = error.report((int)this, int_str_array->list[ISTR_INVALID_EVENT_ANIMATION],
+            // Error::report ignores its first argument; narrowing loses no used pointer.
+            result = error.report((int)(intptr_t)this, int_str_array->list[ISTR_INVALID_EVENT_ANIMATION],
                                   line, *file, &ignore_always, 1);
         }
         if (result)

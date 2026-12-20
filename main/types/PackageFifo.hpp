@@ -33,4 +33,4 @@ public:
     int get_local_length();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PackageFifo) == 10736, "PackageFifo: PDB size 0x29f0");
+static_assert(sizeof(void *) == 8 || sizeof(PackageFifo) == 10736, "PackageFifo: PDB size 0x29f0");

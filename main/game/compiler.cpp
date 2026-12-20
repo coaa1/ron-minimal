@@ -16,6 +16,10 @@
 #include "../types/Prefs.hpp"
 #include "../types/SyntaxNode.hpp"
 #include <stdlib.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include <string.h>
+#endif
 #include "../types/templates/PtrArray/ScriptFile-ec54c7cc.hpp"
 #include "../types/ScriptFile.hpp"
 #include "../types/Script.hpp"
@@ -46,7 +50,11 @@
 
 #include "../globals/basic/str.hpp"
 
+#if defined(_WIN64)
+static void (__stdcall *const kernel32_OutputDebugStringW_Ptr)(const wchar_t *) = &OutputDebugStringW;  // no unicows
+#else
 extern "C" void (__stdcall *kernel32_OutputDebugStringW_Ptr)(const wchar_t *);
+#endif
 #include "../globals/game/BigHugeScript.hpp"
 
 // Positions in the game's internal and translated string tables.
@@ -97,6 +105,25 @@ static __forceinline void append_stack(Stack<T> &stack, T value)
     stack.list[stack.length] = value;
     ++stack.length;
 }
+
+#if defined(_WIN64)
+// This specialization has no recovered definition; the x86 call used Stack<int>.
+// Match the other pointer Stack specializations in ordmemmgr.cpp.
+int Stack<SymType *>::increase_size(int amount)
+{
+    if (amount < 0)
+        amount = size ? size : 1;
+    SymType **new_list = new SymType *[size + amount];
+    size += amount;
+    if (list) {
+        memcpy(new_list, list, length * sizeof(SymType *));
+        if (list)
+            free(list);
+    }
+    list = new_list;
+    return 0;
+}
+#endif
 
 // OpArg's recovered constructors are out of line; markers need plain zeroed storage.
 static __forceinline OpArg empty_op_arg()
@@ -150,7 +177,7 @@ static ProfileInit profile_init;
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/xtree:1459
 // STATUS: unowned
 // KIND: crt-or-library
-template unsigned int std::_Tree<class std::_Tmap_traits<class String,class PtrArray<class ScriptType> *,struct std::less<class String>,class std::allocator<struct std::pair<class String const ,class PtrArray<class ScriptType> *> >,0> >::erase(class String const &);
+template size_t std::_Tree<class std::_Tmap_traits<class String,class PtrArray<class ScriptType> *,struct std::less<class String>,class std::allocator<struct std::pair<class String const ,class PtrArray<class ScriptType> *> >,0> >::erase(class String const &);
 
 // FUNCTION: riseofnations 0x004ca870 93
 // SYMBOL: std::_Tree<std::_Tmap_traits<String,PtrArray<ScriptType> *,std::less<String>,std::allocator<std::pair<String const ,PtrArray<ScriptType> *> >,0> >::~_Tree<std::_Tmap_traits<String,PtrArray<ScriptType> *,std::less<String>,std::allocator<std::pair<String const ,PtrArray<ScriptType> *> >,0> >
@@ -361,8 +388,13 @@ void PtrArray<OpCode>::recycler_clean(void)
         OpCode* opcode = this->list[index];
         if (opcode != 0) {
             if (Recycler<OpCode>::temp_pool.size <= Recycler<OpCode>::temp_pool.length) {
+#if defined(_WIN64)
+                Recycler<OpCode>::temp_pool.increase_size(
+                    (int)Recycler<OpCode>::temp_pool.increment);
+#else
                 reinterpret_cast<Stack<int> *>(&Recycler<OpCode>::temp_pool)->increase_size(
                     (int)Recycler<OpCode>::temp_pool.increment);
+#endif
             }
             Recycler<OpCode>::temp_pool.list[Recycler<OpCode>::temp_pool.length] = opcode;
             Recycler<OpCode>::temp_pool.length = Recycler<OpCode>::temp_pool.length + 1;
@@ -390,7 +422,8 @@ VirtualMachine *Recycler<VirtualMachine>::pop()
         --temp_pool.length;
         return temp_pool.list[temp_pool.length];
     }
-    return new (malloc(sizeof(VirtualMachine) + sizeof(int))) VirtualMachine[1];
+    // The compiler's array-new cookie is size_t-sized (eight bytes on x64).
+    return new (malloc(sizeof(VirtualMachine) + sizeof(size_t))) VirtualMachine[1];
 }
 
 // FUNCTION: riseofnations 0x004cb060 92
@@ -705,7 +738,8 @@ void Compiler::init()
     script_compiler.op_count = 0;
     script_compiler.curr_table = 0;
     // Preserve the recovered third Prefs argument and explicit String closes.
-    Prefs preferences(prefs_file, prefs_key, (int)this);
+    // Prefs ignores this recovered format argument; it is never used as an address.
+    Prefs preferences(prefs_file, prefs_key, (int)(intptr_t)this);
     int log_enabled = preferences.get(int_str_array->list[ISTR_USE_BYTECODE_DUMP], 0, 0, 0);
     preferences.prefs_name.close();
     preferences.prefs_file.close();
@@ -754,7 +788,8 @@ SyntaxNode* __cdecl Compiler::init_new_node(int type, SymType* data, int num, ..
 
     if (node_trash_list.length == 0)
     {
-        void* allocation = malloc(sizeof(SyntaxNode) + sizeof(int));
+        // Reserve the compiler's size_t-sized array-new cookie.
+        void* allocation = malloc(sizeof(SyntaxNode) + sizeof(size_t));
         if (allocation == nullptr)
             node = nullptr;
         else
@@ -788,12 +823,20 @@ void Compiler::set_switch_ops(SymType *type)
     OpCode *marker = OpCode::get_new(OP_MARKER, empty_op_arg(), empty_op_arg());
     // ICF shares these pointer-stack growth calls with Stack<int>::increase_size.
     if (break_ops.size <= break_ops.length)
+#if defined(_WIN64)
+        break_ops.increase_size(break_ops.increment);
+#else
         reinterpret_cast<Stack<int> *>(&break_ops)->increase_size(break_ops.increment);
+#endif
     break_ops.list[break_ops.length++] = marker;
     append_stack(switch_num_stack, 0);
     SymType *data_type = type->get_data_type(); // slot 0x20
     if (switch_type_stack.size <= switch_type_stack.length)
+#if defined(_WIN64)
+        switch_type_stack.increase_size(switch_type_stack.increment);
+#else
         reinterpret_cast<Stack<int> *>(&switch_type_stack)->increase_size(switch_type_stack.increment);
+#endif
     switch_type_stack.list[switch_type_stack.length++] = data_type;
 }
 

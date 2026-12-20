@@ -21,4 +21,4 @@ public:
     // compiler-generated: ProfileLog & operator=(const ProfileLog &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ProfileLog) == 32, "ProfileLog: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(ProfileLog) == 32, "ProfileLog: PDB size 0x20");

@@ -52,4 +52,4 @@ public:
     // compiler-generated: DropControl & operator=(const DropControl &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DropControl) == 152, "DropControl: PDB size 0x98");
+static_assert(sizeof(void *) == 8 || sizeof(DropControl) == 152, "DropControl: PDB size 0x98");

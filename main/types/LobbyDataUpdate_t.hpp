@@ -10,4 +10,4 @@ public:
     unsigned __int64 m_ulSteamIDMember;  // +0x0008 (8)
     unsigned char m_bSuccess;  // +0x0010 (1)
 };
-static_assert(sizeof(LobbyDataUpdate_t) == 24, "LobbyDataUpdate_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LobbyDataUpdate_t) == 24, "LobbyDataUpdate_t: PDB size 0x18");

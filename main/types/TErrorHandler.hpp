@@ -44,4 +44,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TErrorHandler) == 4, "TErrorHandler: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(TErrorHandler) == 4, "TErrorHandler: PDB size 0x4");

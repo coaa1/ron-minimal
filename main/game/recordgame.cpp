@@ -14,6 +14,9 @@
 #include "../types/SaveGame.hpp"
 #include "../types/Liberr.hpp"
 #include <type_traits>
+#if defined(_WIN64)
+#include <new>
+#endif
 #include "../types/LoadGame.hpp"
 #include "../types/gz_stream.hpp"
 #include "../types/ConquestGame.hpp"
@@ -180,6 +183,10 @@ void RecordGame::finalize(int /*temp_file_only*/)
     map->size = 0;
 
     alignas(File) unsigned char file_storage[sizeof(File)];
+#if defined(_WIN64)
+    // File contains two pointers before its name; use its native layout.
+    File *temp = new (file_storage) File;
+#else
     int *file_words = reinterpret_cast<int *>(file_storage);
     file_words[0] = 0;
     file_words[1] = 0;
@@ -194,6 +201,7 @@ void RecordGame::finalize(int /*temp_file_only*/)
     String *temp_file_name = reinterpret_cast<String *>(file_storage + 8);
     temp_file_name->module_id = module;
     *temp_file_name = EMPTY_STRING;
+#endif
 
     {
         String temp_name;
@@ -239,7 +247,11 @@ void RecordGame::finalize(int /*temp_file_only*/)
     }
 
     temp->close();
+#if defined(_WIN64)
+    temp->~File(); // Also destroys the private name String.
+#else
     temp_file_name->close();
+#endif
     map->close();
     map->buffer_string.close();
     return;

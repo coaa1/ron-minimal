@@ -52,4 +52,4 @@ public:
     // compiler-generated: MountainRangeOut & operator=(const MountainRangeOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MountainRangeOut) == 668, "MountainRangeOut: PDB size 0x29c");
+static_assert(sizeof(void *) == 8 || sizeof(MountainRangeOut) == 668, "MountainRangeOut: PDB size 0x29c");

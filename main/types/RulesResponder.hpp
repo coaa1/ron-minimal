@@ -28,4 +28,4 @@ public:
     // compiler-generated: RulesResponder & operator=(const RulesResponder &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RulesResponder) == 60, "RulesResponder: PDB size 0x3c");
+static_assert(sizeof(void *) == 8 || sizeof(RulesResponder) == 60, "RulesResponder: PDB size 0x3c");

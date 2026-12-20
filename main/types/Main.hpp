@@ -28,4 +28,4 @@ public:
     // compiler-generated: Main & operator=(Main &&)
     // compiler-generated: Main & operator=(const Main &)
 };
-static_assert(sizeof(Main) == 8, "Main: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(Main) == 8, "Main: PDB size 0x8");

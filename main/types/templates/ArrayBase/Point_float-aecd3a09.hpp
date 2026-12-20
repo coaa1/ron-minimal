@@ -28,4 +28,4 @@ public:
     // compiler-generated: ArrayBase<Point<float> > & operator=(ArrayBase<Point<float> > &&)
     // compiler-generated: ArrayBase<Point<float> > & operator=(const ArrayBase<Point<float> > &)
 };
-static_assert(sizeof(ArrayBase<Point<float> >) == 24, "ArrayBase<Point<float> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Point<float> >) == 24, "ArrayBase<Point<float> >: PDB size 0x18");

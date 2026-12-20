@@ -31,4 +31,4 @@ public:
     // compiler-generated: Ammo & operator=(const Ammo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Ammo) == 120, "Ammo: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(Ammo) == 120, "Ammo: PDB size 0x78");

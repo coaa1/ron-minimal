@@ -33,4 +33,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncDisplay) == 1204, "SyncDisplay: PDB size 0x4b4");
+static_assert(sizeof(void *) == 8 || sizeof(SyncDisplay) == 1204, "SyncDisplay: PDB size 0x4b4");

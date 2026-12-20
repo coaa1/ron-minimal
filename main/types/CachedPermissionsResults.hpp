@@ -10,4 +10,4 @@ public:
     bool canViewPresence;  // +0x0001 (1)
     bool canViewContent;  // +0x0002 (1)
 };
-static_assert(sizeof(CachedPermissionsResults) == 3, "CachedPermissionsResults: PDB size 0x3");
+static_assert(sizeof(void *) == 8 || sizeof(CachedPermissionsResults) == 3, "CachedPermissionsResults: PDB size 0x3");

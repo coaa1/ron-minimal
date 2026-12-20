@@ -329,7 +329,8 @@ void ScenarioSplashScreen::close()
 // STATIC-LOCAL: ignore_always
 Liberr ScenarioSplashScreen::init()
 {
-    init_data((int)this);
+    // Only an unused numeric diagnostic argument reaches Error::report; truncation is harmless.
+    init_data((int)(intptr_t)this);
     XML data;
     if (!data.init(int_str_array->list[ISTR_INTERFACE_XML], EMPTY_STRING)) {
         {

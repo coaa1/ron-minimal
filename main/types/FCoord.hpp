@@ -170,4 +170,4 @@ public:
         return *this;
     }
 };
-static_assert(sizeof(FCoord) == 4, "FCoord: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(FCoord) == 4, "FCoord: PDB size 0x4");

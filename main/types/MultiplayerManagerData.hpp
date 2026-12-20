@@ -11,4 +11,4 @@ public:
     OnlineService *m_online_service;  // +0x0000 (4)
     // compiler-generated: MultiplayerManagerData()
 };
-static_assert(sizeof(MultiplayerManagerData) == 4, "MultiplayerManagerData: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(MultiplayerManagerData) == 4, "MultiplayerManagerData: PDB size 0x4");

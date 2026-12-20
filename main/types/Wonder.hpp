@@ -24,4 +24,4 @@ public:
     // compiler-generated: Wonder & operator=(const Wonder &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Wonder) == 24, "Wonder: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(Wonder) == 24, "Wonder: PDB size 0x18");

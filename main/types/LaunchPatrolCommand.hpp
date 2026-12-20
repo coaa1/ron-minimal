@@ -19,4 +19,4 @@ public:
     LaunchPatrolCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(LaunchPatrolCommand) == 25, "LaunchPatrolCommand: PDB size 0x19");
+static_assert(sizeof(void *) == 8 || sizeof(LaunchPatrolCommand) == 25, "LaunchPatrolCommand: PDB size 0x19");

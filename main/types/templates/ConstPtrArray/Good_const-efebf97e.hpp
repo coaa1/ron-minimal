@@ -23,4 +23,4 @@ public:
     // compiler-generated: ConstPtrArray<Good const > & operator=(ConstPtrArray<Good const > &&)
     // compiler-generated: ConstPtrArray<Good const > & operator=(const ConstPtrArray<Good const > &)
 };
-static_assert(sizeof(ConstPtrArray<Good const >) == 24, "ConstPtrArray<Good const >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ConstPtrArray<Good const >) == 24, "ConstPtrArray<Good const >: PDB size 0x18");

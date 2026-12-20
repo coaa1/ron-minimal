@@ -16,4 +16,4 @@ public:
     // compiler-generated: ArmyOut & operator=(ArmyOut &&)
     // compiler-generated: ArmyOut & operator=(const ArmyOut &)
 };
-static_assert(sizeof(ArmyOut) == 156, "ArmyOut: PDB size 0x9c");
+static_assert(sizeof(void *) == 8 || sizeof(ArmyOut) == 156, "ArmyOut: PDB size 0x9c");

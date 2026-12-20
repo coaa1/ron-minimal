@@ -26,4 +26,4 @@ public:
     // compiler-generated: RoadElement & operator=(const RoadElement &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RoadElement) == 136, "RoadElement: PDB size 0x88");
+static_assert(sizeof(void *) == 8 || sizeof(RoadElement) == 136, "RoadElement: PDB size 0x88");

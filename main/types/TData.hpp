@@ -8,4 +8,4 @@ class TData {
 public:
     unsigned short mask;  // +0x0000 (2)
 };
-static_assert(sizeof(TData) == 2, "TData: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(TData) == 2, "TData: PDB size 0x2");

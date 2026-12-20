@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 146 (game 87, template-instantiation 59)
+#include "../basic/arraygrow.hpp"
 #include "scenariodata.hpp"
 #include "../types/AnimMgr.hpp"
 #include "../types/Game.hpp"
@@ -204,6 +205,9 @@ int ScenarioData::camera_init_x[8];
 #include <type_traits>
 #include "../types/Terrain.hpp"
 #include "../types/RData.hpp"
+#if defined(_WIN64)
+#include "../types/AnimationPacket.hpp"
+#endif
 #include "../types/templates/Array/int-a1058afe.hpp"
 #include "../types/templates/LLNode/ScenarioMessage_int-dd2a58c8.hpp"
 #include "../types/templates/LLNode/String_int-ae885b7f.hpp"
@@ -272,14 +276,6 @@ static __forceinline void advance_cursor(const List& list)
 }
 
 #include <stddef.h>
-#include "../types/templates/LinkListBase/ScenarioMessage_int_LLNode_ScenarioMessage_int-1891ac21.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/LinkListBase/ScenarioObjective_int_LLNode_ScenarioObjective_i-212ba759.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/LinkListBase/String_int_LLNode_String_int-d6f1bcc5.scenariodata.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/NamedObjectArray/ScenarioGroup-daa9a03f.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/ScenarioComponent-ec2ee799.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/ScenarioRevealPoint-f21a4fa4.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_ScenarioMessage_int-888857f4.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_String_int-f017db12.bodies.hpp"  // elem_bodies.py
 
 static __forceinline void walk_scenario_color(DataWalk* walk, Color& color)
 {
@@ -1915,6 +1911,13 @@ int Stack<LLNode<ScenarioMessage, int>*>::increase_size(int amount)
             amount = Recycler<LLNode<ScenarioMessage, int> >::temp_pool.size;
     }
 
+#if defined(_WIN64)
+    // Allocate a native-sized array of pointers without the x86 byte-count clamp.
+    LLNode<ScenarioMessage, int>** new_list =
+        static_cast<LLNode<ScenarioMessage, int>**>(malloc(
+            static_cast<size_t>(static_cast<unsigned int>(
+                Recycler<LLNode<ScenarioMessage, int> >::temp_pool.size + amount)) * sizeof(*new_list)));
+#else
     unsigned __int64 bytes =
         (unsigned __int64)(unsigned int)(
             Recycler<LLNode<ScenarioMessage, int> >::temp_pool.size + amount) *
@@ -1924,6 +1927,7 @@ int Stack<LLNode<ScenarioMessage, int>*>::increase_size(int amount)
         (LLNode<ScenarioMessage, int>**)malloc(
             -(unsigned int)((unsigned int)(bytes >> 32) != 0) |
             (unsigned int)bytes);
+#endif
 
     Recycler<LLNode<ScenarioMessage, int> >::temp_pool.size += amount;
 
@@ -1931,7 +1935,11 @@ int Stack<LLNode<ScenarioMessage, int>*>::increase_size(int amount)
     {
         memcpy(new_list,
                Recycler<LLNode<ScenarioMessage, int> >::temp_pool.list,
+#if defined(_WIN64)
+               static_cast<size_t>(Recycler<LLNode<ScenarioMessage, int> >::temp_pool.length) * sizeof(*new_list));
+#else
                Recycler<LLNode<ScenarioMessage, int> >::temp_pool.length << 2);
+#endif
 
         if (Recycler<LLNode<ScenarioMessage, int> >::temp_pool.list != 0)
             free(Recycler<LLNode<ScenarioMessage, int> >::temp_pool.list);
@@ -1957,6 +1965,13 @@ int Stack<LLNode<String, int>*>::increase_size(int amount)
             amount = Recycler<LLNode<String, int> >::temp_pool.size;
     }
 
+#if defined(_WIN64)
+    // Allocate a native-sized array of pointers without the x86 byte-count clamp.
+    LLNode<String, int>** new_list =
+        static_cast<LLNode<String, int>**>(malloc(
+            static_cast<size_t>(static_cast<unsigned int>(
+                Recycler<LLNode<String, int> >::temp_pool.size + amount)) * sizeof(*new_list)));
+#else
     unsigned __int64 bytes =
         (unsigned __int64)(unsigned int)
         (Recycler<LLNode<String, int> >::temp_pool.size + amount) *
@@ -1966,13 +1981,18 @@ int Stack<LLNode<String, int>*>::increase_size(int amount)
         (LLNode<String, int>**)malloc(
             -(unsigned int)((unsigned int)(bytes >> 32) != 0) |
             (unsigned int)bytes);
+#endif
 
     Recycler<LLNode<String, int> >::temp_pool.size += amount;
 
     if (Recycler<LLNode<String, int> >::temp_pool.list != 0) {
         memcpy(new_list,
                Recycler<LLNode<String, int> >::temp_pool.list,
+#if defined(_WIN64)
+               static_cast<size_t>(Recycler<LLNode<String, int> >::temp_pool.length) * sizeof(*new_list));
+#else
                Recycler<LLNode<String, int> >::temp_pool.length << 2);
+#endif
 
         if (Recycler<LLNode<String, int> >::temp_pool.list != 0)
             free(Recycler<LLNode<String, int> >::temp_pool.list);
@@ -2007,7 +2027,11 @@ int Stack<LLNode<ScenarioObjective*, int>*>::increase_size(int amount)
     if (Recycler<LLNode<ScenarioObjective*, int> >::temp_pool.list != 0) {
         memcpy(new_list,
                Recycler<LLNode<ScenarioObjective*, int> >::temp_pool.list,
+#if defined(_WIN64)
+               static_cast<size_t>(Recycler<LLNode<ScenarioObjective*, int> >::temp_pool.length) * sizeof(*new_list));
+#else
                Recycler<LLNode<ScenarioObjective*, int> >::temp_pool.length << 2);
+#endif
 
         if (Recycler<LLNode<ScenarioObjective*, int> >::temp_pool.list != 0)
             free(Recycler<LLNode<ScenarioObjective*, int> >::temp_pool.list);
@@ -2611,21 +2635,39 @@ void ScenarioData::draw_components()
         flag.loc.v[2] = static_cast<float>(component.z.value);
 
         RData* graphics = MiscAccess::graphic_pieces.data_pieces.list[flag.gpiece];
+#if defined(_WIN64)
+        // Packet 19 is AnimationPacket; its layout grows with pointer size.
+        // Requires the ScenarioData friend declaration listed in headers.md.
+        const AnimationPacket* animation = graphics ? static_cast<const AnimationPacket*>(graphics->packets[19]) : 0;
+#else
         // RData packet 19 is AnimationPacket. Its action_ids member is private
         // in the recovered header; retain this documented access to that array.
         const char* animation = graphics ? reinterpret_cast<const char*>(graphics->packets[19]) : 0;
+#endif
         if (animation) {
             const int phase_x = component.x.value * 13;
             const int phase_y = component.y.value;
             int frame_count = 3;
+#if defined(_WIN64)
+            const int action_count = animation->action_ids.length;
+#else
             const int action_count = *reinterpret_cast<const int*>(animation + 0x14);
+#endif
             if (action_count >= 1) {
+#if defined(_WIN64)
+                const int* actions = animation->action_ids.list;
+#else
                 const int* actions = *reinterpret_cast<const int* const*>(animation + 0x20);
+#endif
                 const int action = actions[0];
                 if (action >= 0 && action < animmgr.times.length) {
                     animmgr.force_load(action, component.z.value, 0);
                     // force_load may replace the action storage.
+#if defined(_WIN64)
+                    actions = animation->action_ids.list;
+#else
                     actions = *reinterpret_cast<const int* const*>(animation + 0x20);
+#endif
                     frame_count = animmgr.frames.list[actions[0]];
                 }
             }
@@ -3169,6 +3211,14 @@ inline NamedObjectArray<ScenarioGroup>::~NamedObjectArray()
 LinkList<ScenarioMessage,int> ScenarioData::messages;
 
 #include "../globals/basic/basecolors.hpp"
+#include "../types/templates/LinkListBase/ScenarioMessage_int_LLNode_ScenarioMessage_int-1891ac21.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/LinkListBase/ScenarioObjective_int_LLNode_ScenarioObjective_i-212ba759.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/LinkListBase/String_int_LLNode_String_int-d6f1bcc5.scenariodata.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/NamedObjectArray/ScenarioGroup-daa9a03f.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/ScenarioComponent-ec2ee799.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/ScenarioRevealPoint-f21a4fa4.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_ScenarioMessage_int-888857f4.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_String_int-f017db12.bodies.hpp"  // elem_bodies.py
 inline ScenarioMessage::ScenarioMessage() : color(WHITE) {}
 
 // ALIAS: ?make_valid@?$ObjectArray@VScenarioRevealPoint@@@@QAEHH@Z
@@ -3181,9 +3231,7 @@ int ObjectArray<ScenarioRevealPoint>::make_valid(int index)
     if (size < index) {
         int amount = index - size;
         if (amount >= 1) {
-            int step = increment < 0 ? size : increment;
-            if (amount <= step)
-                amount = step;
+            amount = grow_amount(*this, amount);
             ObjectArray<ScenarioRevealPoint>::increase_size(amount);
         }
     }

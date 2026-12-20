@@ -16,4 +16,4 @@ public:
     // compiler-generated: HerdOut & operator=(HerdOut &&)
     // compiler-generated: HerdOut & operator=(const HerdOut &)
 };
-static_assert(sizeof(HerdOut) == 32, "HerdOut: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(HerdOut) == 32, "HerdOut: PDB size 0x20");

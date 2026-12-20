@@ -21,7 +21,7 @@ public:
     // compiler-generated: ~LobbyMemberDTO()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LobbyMemberDTO) == 96, "Crossplay::Lobby::DTO::LobbyMemberDTO: PDB size 0x60");
+static_assert(sizeof(void *) == 8 || sizeof(LobbyMemberDTO) == 96, "Crossplay::Lobby::DTO::LobbyMemberDTO: PDB size 0x60");
 }  // namespace DTO
 }  // namespace Lobby
 }  // namespace Crossplay

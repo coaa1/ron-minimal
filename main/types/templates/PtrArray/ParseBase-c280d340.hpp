@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<ParseBase> & operator=(const PtrArray<ParseBase> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<ParseBase>) == 28, "PtrArray<ParseBase>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<ParseBase>) == 28, "PtrArray<ParseBase>: PDB size 0x1c");

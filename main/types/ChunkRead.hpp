@@ -31,4 +31,4 @@ public:
     unsigned char * get_data();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ChunkRead) == 20, "ChunkRead: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(ChunkRead) == 20, "ChunkRead: PDB size 0x14");

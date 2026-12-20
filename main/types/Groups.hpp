@@ -34,4 +34,4 @@ public:
     // compiler-generated: Groups & operator=(const Groups &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Groups) == 76, "Groups: PDB size 0x4c");
+static_assert(sizeof(void *) == 8 || sizeof(Groups) == 76, "Groups: PDB size 0x4c");

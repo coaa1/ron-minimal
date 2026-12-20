@@ -21,4 +21,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SpellTypeOut) == 512, "SpellTypeOut: PDB size 0x200");
+static_assert(sizeof(void *) == 8 || sizeof(SpellTypeOut) == 512, "SpellTypeOut: PDB size 0x200");

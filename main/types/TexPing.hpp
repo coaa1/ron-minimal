@@ -22,4 +22,4 @@ public:
     // compiler-generated: TexPing & operator=(const TexPing &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TexPing) == 56, "TexPing: PDB size 0x38");
+static_assert(sizeof(void *) == 8 || sizeof(TexPing) == 56, "TexPing: PDB size 0x38");

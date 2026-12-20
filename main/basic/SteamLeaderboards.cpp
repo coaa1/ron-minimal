@@ -547,8 +547,33 @@ bool SteamLeaderboards::UploadScore(int score, ELeaderboardUploadScoreMethod upl
 // 2336_00a362f0, whose stand-in GetCallbackSizeBytes returned 1 for all three results.
 inline CCallbackBase::CCallbackBase() : m_nCallbackFlags(0), m_iCallback(0) {}
 
+#if defined(_WIN64)
+// Use the compiler's layout for the handle, object pointer, and member pointer.
+// The x64 constructor declarations are listed in headers.md.
+CCallResult<SteamLeaderboards,LeaderboardFindResult_t>::CCallResult()
+    : m_hAPICall(0), m_pObj(0), m_Func(0)
+{
+    m_iCallback = 0x450;
+}
+
+CCallResult<SteamLeaderboards,LeaderboardScoreUploaded_t>::CCallResult()
+    : m_hAPICall(0), m_pObj(0), m_Func(0)
+{
+    m_iCallback = 0x452;
+}
+
+CCallResult<SteamLeaderboards,LeaderboardScoresDownloaded_t>::CCallResult()
+    : m_hAPICall(0), m_pObj(0), m_Func(0)
+{
+    m_iCallback = 0x451;
+}
+#endif
+
 SteamLeaderboards::SteamLeaderboards()
 {
+#if defined(_WIN64)
+    // The call-result constructors initialize their members before clear().
+#else
     int *findleaderboard = reinterpret_cast<int *>(&m_callResultFindLeaderboard);
     findleaderboard[4] = 0; findleaderboard[5] = 0; findleaderboard[6] = 0; findleaderboard[7] = 0;
     findleaderboard[2] = 0x450; // k_iCallback (orig 00a36250)
@@ -558,6 +583,7 @@ SteamLeaderboards::SteamLeaderboards()
     int *downloadscores = reinterpret_cast<int *>(&m_callResultDownloadScores);
     downloadscores[4] = 0; downloadscores[5] = 0; downloadscores[6] = 0; downloadscores[7] = 0;
     downloadscores[2] = 0x451; // k_iCallback (orig 00a362b7)
+#endif
     clear();
 }
 

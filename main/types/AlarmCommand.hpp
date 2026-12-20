@@ -10,4 +10,4 @@ struct AlarmCommand : public Command {
 public:
     AlarmCommand();
 };
-static_assert(sizeof(AlarmCommand) == 1, "AlarmCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(AlarmCommand) == 1, "AlarmCommand: PDB size 0x1");

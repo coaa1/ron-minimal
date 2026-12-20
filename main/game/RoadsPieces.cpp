@@ -327,7 +327,7 @@ int Array<RoadElementCandidate>::init(int requested_size, int /*increment*/)
     // Preserve existing length/flags and the old pointer when requested_size <= 0.
     size = requested_size;
     if (requested_size > 0) {
-        unsigned long long bytes = (unsigned long long)(unsigned int)requested_size * sizeof(RoadElementCandidate) + sizeof(unsigned int);
+        unsigned long long bytes = (unsigned long long)(unsigned int)requested_size * sizeof(RoadElementCandidate) + sizeof(size_t);
         void *storage = malloc(bytes > 0xffffffffULL ? 0xffffffffU : (unsigned int)bytes);
         list = storage ? new (storage) RoadElementCandidate[requested_size] : 0;
     }
@@ -478,7 +478,7 @@ void RoadsPieces::parse_element(XMLElement *element, Array<RoadElement *> *road_
     road->tv_width = (float)road->height * kRoadTextureStep;
     // Preserve the original ICF-shared int-array growth call for pointer storage.
     if (road_list->size <= road_list->length)
-        ((ArrayBaseSimpleCopy<int> *)road_list)->ArrayBaseSimpleCopy<int>::increase_size(road_list->increment);
+        ((ArrayBaseSimpleCopy<intptr_t> *)road_list)->ArrayBaseSimpleCopy<intptr_t>::increase_size(road_list->increment);
     road_list->list[road_list->length] = road;
     ++road_list->length;
 }

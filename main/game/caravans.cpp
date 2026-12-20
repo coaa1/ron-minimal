@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 15 (game 11, template-instantiation 4)
+#include "../basic/arraygrow.hpp"
 #include "caravans.hpp"
 #include "../types/Caravan.hpp"
 #include "../types/Leaders.hpp"
@@ -23,6 +24,17 @@ inline void *operator new[](size_t size)
 }
 
 #include "../globals/game/gameaccess.hpp"
+
+#if defined(_WIN64)
+// Form a base member pointer legally through a derived scope; no layout offsets
+// or downcast of the actual Caravan are needed to access this protected member.
+struct CaravanFrameAccess : CaravanOut {
+    static int CaravanOut::*frame_member()
+    {
+        return &CaravanFrameAccess::last_draw_frame;
+    }
+};
+#endif
 
 
 inline void Array<Caravan *>::close()
@@ -262,12 +274,16 @@ int Caravans::init_caravan(int who, int o)
             caravanIndex = caravanMark;
         } else {
             // A one-element array has a count cookie before the Caravan.
-            void *allocation = malloc(sizeof(Caravan) + sizeof(int));
+            void *allocation = malloc(sizeof(Caravan) + sizeof(size_t));
             Caravan *caravan = allocation ? new (allocation) Caravan[1] : 0;
             if (entries.size <= entries.length) {
+#if defined(_WIN64)
+                entries.increase_size(entries.increment);
+#else
                 // Original virtual call: slot 0x0. Keep it indirect.
                 ((void (__thiscall *)(PtrArray<Caravan> *, int))
                     **(void ***)&entries)(&entries, entries.increment);
+#endif
             }
             entries.list[entries.length] = caravan;
             ++entries.length;
@@ -286,8 +302,12 @@ int Caravans::init_caravan(int who, int o)
     caravan->cara = (short)caravanIndex;
     caravan->who = (char)who;
     caravan->caravan_flags = kCaravanInUse;
+#if defined(_WIN64)
+    caravan->*CaravanFrameAccess::frame_member() = -1;
+#else
     // last_draw_frame at +0x48 is protected in CaravanOut; the header blocks named access.
     *(&caravan->road.length + 12) = -1;
+#endif
     caravan->clear_temp_road();
     caravan->road.length = 0;
     return caravanIndex;
@@ -324,8 +344,12 @@ int Caravans::close_caravan(int who, int cara)
 void Caravans::walk_data(DataWalk *walk)
 {
     DataWalk *walker = walk;
+#if defined(_WIN64)
+    unsigned char present;
+#else
     // The original reuses the high byte of its saved parameter for pointer presence.
     unsigned char &present = reinterpret_cast<unsigned char *>(&walk)[3];
+#endif
     static unsigned char ignore_always;
     walker->walk_test( /* slot 0x4 */ int_str_array->list[kCaravansWalkString]);
     for (int player = 0; player < kPlayerCount; ++player) {
@@ -389,9 +413,7 @@ void Caravans::walk_data(DataWalk *walk)
                 if (entries.size < length) {
                     int amount = length - entries.size;
                     if (amount > 0) {
-                        int increment = entries.increment < 0 ? entries.size : entries.increment;
-                        if (amount <= increment)
-                            amount = increment;
+                        amount = grow_amount(entries, amount);
                         entries.increase_size(amount); // slot 0x0
                     }
                 }
@@ -402,7 +424,8 @@ void Caravans::walk_data(DataWalk *walk)
             for (int i = 0; i < length; ++i) {
                 walker->walk_function( /* slot 0x0 */ &present, &present + 1);
                 // The wire format stores a presence byte, expanded to a pointer sentinel.
-                entries.list[i] = (Caravan *)(unsigned int)present;
+                // This is only a null/non-null sentinel, never an address to dereference.
+                entries.list[i] = (Caravan *)(size_t)present;
             }
         } else {
             for (int i = 0; i < length; ++i) {
@@ -413,7 +436,7 @@ void Caravans::walk_data(DataWalk *walk)
         if (walker->input) {
             for (int i = 0; i < entries.length; ++i) {
                 if (entries.list[i])
-                    entries.list[i] = new (malloc(sizeof(Caravan) + sizeof(int))) Caravan[1];
+                    entries.list[i] = new (malloc(sizeof(Caravan) + sizeof(size_t))) Caravan[1];
             }
         }
         walker->walk_function( /* slot 0x0 */ &entries.size, &entries.increment + 1);

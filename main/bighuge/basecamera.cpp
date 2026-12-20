@@ -98,8 +98,8 @@ void BaseCamera::set_view_ratio(const Window* window)
 
     if (update_array.length >= update_array.size) {
         // The original calls the ICF-shared integer-array implementation directly.
-        reinterpret_cast<ArrayBaseSimpleCopy<int>&>(update_array).
-            ArrayBaseSimpleCopy<int>::increase_size(int(update_array.increment));
+        reinterpret_cast<ArrayBaseSimpleCopy<intptr_t>&>(update_array).
+            ArrayBaseSimpleCopy<intptr_t>::increase_size(int(update_array.increment));
     }
     update_array.list[update_array.length] = this;
     ++update_array.length;

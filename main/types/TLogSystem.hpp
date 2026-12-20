@@ -31,7 +31,7 @@ public:
         // compiler-generated: TLogSystem::OpenLogInfo & operator=(const TLogSystem::OpenLogInfo &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(OpenLogInfo) == 56, "TLogSystem::OpenLogInfo: PDB size 0x38");
+    static_assert(sizeof(void *) == 8 || sizeof(OpenLogInfo) == 56, "TLogSystem::OpenLogInfo: PDB size 0x38");
 private:
     TArray<OpenLogInfo,136532> m_OpenLogs;  // +0x0000 (16)
     unsigned int m_NextLogHandleNo;  // +0x0010 (4)
@@ -99,4 +99,4 @@ public:
     // compiler-generated: TLogSystem & operator=(const TLogSystem &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TLogSystem) == 36, "TLogSystem: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(TLogSystem) == 36, "TLogSystem: PDB size 0x24");

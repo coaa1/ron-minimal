@@ -56,7 +56,7 @@ int ObjectArray<Array<unsigned char>>::init(int new_size, int /*increment*/)
     if (new_size > 0) {
         unsigned int bytes = (unsigned int)new_size > 0xffffffffu / sizeof(Array<unsigned char>)
             ? 0xffffffffu : (unsigned int)new_size * sizeof(Array<unsigned char>);
-        bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + 4;
+        bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + sizeof(size_t);
         void* memory = malloc(bytes);
         list = memory ? new (memory) Array<unsigned char>[new_size] : 0;
     }

@@ -31,4 +31,4 @@ public:
     // compiler-generated: BoundingVolume & operator=(const BoundingVolume &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BoundingVolume) == 16, "BoundingVolume: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(BoundingVolume) == 16, "BoundingVolume: PDB size 0x10");

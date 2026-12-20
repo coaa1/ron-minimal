@@ -160,9 +160,14 @@ void TimeSync::clear_ping_times(unsigned long value)
         *ping = value;
         ping[64] = value;
         ++ping;
+#if defined(_WIN64)
+        // Compare full-width pointers within the ping history array on x64.
+    } while (ping < time_sync.ping_times + 64);
+#else
         // Retain the original signed address comparison (00954d90).
     } while (reinterpret_cast<int>(ping) <
              reinterpret_cast<int>(time_sync.ping_times + 64));
+#endif
     time_sync.ping_last_accepted = value;
 }
 

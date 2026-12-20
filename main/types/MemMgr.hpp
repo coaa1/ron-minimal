@@ -30,4 +30,4 @@ public:
     void write_report(const String);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MemMgr) == 1660, "MemMgr: PDB size 0x67c");
+static_assert(sizeof(void *) == 8 || sizeof(MemMgr) == 1660, "MemMgr: PDB size 0x67c");

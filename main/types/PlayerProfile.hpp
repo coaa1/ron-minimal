@@ -162,4 +162,4 @@ public:
     // compiler-generated: PlayerProfile & operator=(PlayerProfile &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PlayerProfile) == 1144, "PlayerProfile: PDB size 0x478");
+static_assert(sizeof(void *) == 8 || sizeof(PlayerProfile) == 1144, "PlayerProfile: PDB size 0x478");

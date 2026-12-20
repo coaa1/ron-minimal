@@ -22,6 +22,7 @@
 #include "../types/StringTable.hpp"
 #include "../types/templates/Stack/ScriptType-ef199c41.hpp"
 #include "../types/error.hpp"
+#include <stdint.h>
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *profile_init$initializer$)(void);  // DATA: riseofnations 0x00ac6408 4
@@ -219,7 +220,7 @@ void VirtualMachine::call_func(int num_params, int index)
             String source_file(L"script\\VirtualMachine.cpp");
 
             int report_result = error.report(
-                reinterpret_cast<int>(&source_file),
+                (int)(intptr_t)&source_file, // Safe narrowing: Error::report ignores its first argument.
                 *message,
                 num_params,
                 source_file,
@@ -298,7 +299,7 @@ void VirtualMachine::call_func(int num_params, int index)
             String runtime_message(*message);
 
             int report_result = error.report(
-                reinterpret_cast<int>(&runtime_message),
+                (int)(intptr_t)&runtime_message, // Safe narrowing: Error::report ignores its first argument.
                 runtime_message,
                 num_params,
                 source_file,
@@ -701,7 +702,8 @@ void VirtualMachine::execute_next(OpCodeTypes cur_op)
             return;
 
         case OP_BREAK:
-            index = script_run_time.breakpoint.break_at(script_file, bip - 1, (int)this);
+            // Safe narrowing: break_at ignores its force_break argument; no pointer is recovered.
+            index = script_run_time.breakpoint.break_at(script_file, bip - 1, (int)(intptr_t)this);
             if (index < 0) {
                 if (index == -1) {
                     --bip;
@@ -805,7 +807,12 @@ void VirtualMachine::execute_next(OpCodeTypes cur_op)
             index = bip;
             bit = bytecode_uint(code + index);
             if ((int)(bit & ~kStaticIndexFlag) < the_script->static_vars.length &&
+#if defined(_WIN64)
+                // x86's bit * 4 drops the flag bit by wrapping at 2^32; x64 does not wrap.
+                the_script->static_vars.list[bit & ~kStaticIndexFlag]) {
+#else
                 the_script->static_vars.list[bit]) {
+#endif
                 bip = index + 4;
                 bip = bytecode_int(code + index + 4);
                 return;

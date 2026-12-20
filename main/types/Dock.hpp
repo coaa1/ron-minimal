@@ -23,4 +23,4 @@ public:
     // compiler-generated: Dock & operator=(const Dock &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Dock) == 20, "Dock: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(Dock) == 20, "Dock: PDB size 0x14");

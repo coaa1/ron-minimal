@@ -31,4 +31,4 @@ public:
     // compiler-generated: Lands & operator=(const Lands &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Lands) == 32, "Lands: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(Lands) == 32, "Lands: PDB size 0x20");

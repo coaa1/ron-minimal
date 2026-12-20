@@ -36,4 +36,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AirPatrolOrder) == 104, "AirPatrolOrder: PDB size 0x68");
+static_assert(sizeof(void *) == 8 || sizeof(AirPatrolOrder) == 104, "AirPatrolOrder: PDB size 0x68");

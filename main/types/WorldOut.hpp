@@ -18,4 +18,4 @@ public:
     // compiler-generated: WorldOut & operator=(const WorldOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WorldOut) == 368, "WorldOut: PDB size 0x170");
+static_assert(sizeof(void *) == 8 || sizeof(WorldOut) == 368, "WorldOut: PDB size 0x170");

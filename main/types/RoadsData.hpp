@@ -52,4 +52,4 @@ public:
     // compiler-generated: RoadsData & operator=(const RoadsData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RoadsData) == 1624, "RoadsData: PDB size 0x658");
+static_assert(sizeof(void *) == 8 || sizeof(RoadsData) == 1624, "RoadsData: PDB size 0x658");

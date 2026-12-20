@@ -27,4 +27,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AttackToOrder) == 92, "AttackToOrder: PDB size 0x5c");
+static_assert(sizeof(void *) == 8 || sizeof(AttackToOrder) == 92, "AttackToOrder: PDB size 0x5c");

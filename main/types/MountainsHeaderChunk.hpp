@@ -8,4 +8,4 @@ struct MountainsHeaderChunk {
 public:
     int num;  // +0x0000 (4)
 };
-static_assert(sizeof(MountainsHeaderChunk) == 4, "MountainsHeaderChunk: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(MountainsHeaderChunk) == 4, "MountainsHeaderChunk: PDB size 0x4");

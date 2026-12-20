@@ -8,6 +8,7 @@
 #include "../../Error.hpp"
 #include "../../String.hpp"
 #include <stdlib.h>
+#include "../../../basic/arraygrow.hpp"
 #include <new>
 
 int ObjectArray<unsigned short>::increase_size(int amount)
@@ -22,7 +23,7 @@ int ObjectArray<unsigned short>::increase_size(int amount)
     unsigned __int64 bytes = (unsigned __int64)count * sizeof(unsigned short);
     unsigned int allocation = bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes;
     if (!__has_trivial_destructor(unsigned short))
-        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + 4;
+        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + sizeof(size_t);
     void *storage = malloc(allocation);
     unsigned short *replacement = storage ? new (storage) unsigned short[count] : 0;
     size += amount;

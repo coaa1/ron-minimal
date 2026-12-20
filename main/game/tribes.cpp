@@ -103,8 +103,8 @@ int ObjectArray<Tribe>::init(int requested_size, int /*inc*/)
     size = requested_size;
     if (requested_size > 0)
     {
-        void* storage = malloc((unsigned long long)(unsigned int)requested_size * sizeof(Tribe) + 4 > 0xffffffffULL
-            ? 0xffffffffU : (unsigned int)requested_size * sizeof(Tribe) + 4);
+        void* storage = malloc((unsigned long long)(unsigned int)requested_size * sizeof(Tribe) + sizeof(size_t) > 0xffffffffULL
+            ? 0xffffffffU : (unsigned int)requested_size * sizeof(Tribe) + sizeof(size_t));
         list = storage ? new (storage) Tribe[requested_size] : 0;
     }
     return 0;

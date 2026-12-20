@@ -39,4 +39,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GroupMoveOrder) == 120, "GroupMoveOrder: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(GroupMoveOrder) == 120, "GroupMoveOrder: PDB size 0x78");

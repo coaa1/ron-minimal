@@ -20,8 +20,8 @@
 #include "../types/StringTable.hpp"
 #include "../basic/stringtable.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Error.hpp"
-
 inline void *operator new[](size_t size)
 {
     return malloc(size);
@@ -219,7 +219,7 @@ int Forts::init_fort(int who, int o)
 void Forts::walk_data(DataWalk *dw)
 {
     dw->walk_test(int_str_array->list[2697]);
-    unsigned char exists = (unsigned int)dw >> 24;
+    unsigned char exists = (unsigned int)(uintptr_t)dw >> 24; // Seed only; overwritten before use, never a pointer identity.
     PtrArray<Fort> *a = forts.lists;
     do {
         int new_length = a->length;
@@ -319,7 +319,7 @@ void Forts::walk_data(DataWalk *dw)
             } else if (0 < new_length) {
                 do {
                     dw->walk_function(&exists, &exists + 1);
-                    a->list[i] = (Fort *)(unsigned int)exists;
+                    a->list[i] = (Fort *)(uintptr_t)exists; // Presence sentinel only; replaced by an allocation before dereference.
                     ++i;
                 } while (i < new_length);
             }
@@ -339,7 +339,7 @@ void Forts::walk_data(DataWalk *dw)
                 do {
                     Fort *f = a->list[i];
                     if (f != 0)
-                        dw->walk_function(f, (char *)f + 8);
+                        dw->walk_function(&f->fort, &f->who + 1); // FortData bytes only; exclude virtual-base pointers.
                     ++i;
                 } while (i < new_length);
             }

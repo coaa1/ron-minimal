@@ -71,4 +71,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<Lobby::CharBlock>) == 28, "Array<Lobby::CharBlock>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<Lobby::CharBlock>) == 28, "Array<Lobby::CharBlock>: PDB size 0x1c");

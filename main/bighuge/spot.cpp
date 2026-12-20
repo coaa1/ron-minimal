@@ -361,7 +361,7 @@ int ObjectArray<HotSpot>::init(int new_size, int)
         unsigned long long bytes = static_cast<unsigned long long>(static_cast<unsigned int>(new_size)) * sizeof(HotSpot);
         if (bytes > 0xffffffffu)
             bytes = 0xffffffffu;
-        bytes += sizeof(unsigned int);
+        bytes += sizeof(size_t);
         if (bytes > 0xffffffffu)
             bytes = 0xffffffffu;
         void *storage = malloc(static_cast<unsigned int>(bytes));

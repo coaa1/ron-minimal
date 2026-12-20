@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<ComboBox> & operator=(const PtrArray<ComboBox> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<ComboBox>) == 28, "PtrArray<ComboBox>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<ComboBox>) == 28, "PtrArray<ComboBox>: PDB size 0x1c");

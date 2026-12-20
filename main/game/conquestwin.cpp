@@ -1229,7 +1229,7 @@ void ConquestWin::check_help_pointers()
             ConquestPiece *piece = conquest_game.conquest_pieces.lists[conquest_game.player_tribe].list[0];
             x.value = (int)piece->loc.x;
             y.value = (int)piece->loc.y;
-            show_help_pointer(0, x, y, (RectTemplate<short> *)y.value, 0);
+            show_help_pointer(0, x, y, (RectTemplate<short> *)(intptr_t)y.value, 0); // Integer placeholder; this overload ignores the parameter.
         }
     }
 
@@ -1249,7 +1249,7 @@ void ConquestWin::check_help_pointers()
             rect.right += dx;
             rect.top += dy;
             rect.bottom += dy;
-            show_help_pointer(21, rect.right, rect.top, &rect, (Window *)dy);
+            show_help_pointer(21, rect.right, rect.top, &rect, (Window *)(intptr_t)dy); // Integer placeholder; this overload ignores the parameter.
             shown = true;
         }
     }
@@ -1397,7 +1397,7 @@ void ConquestWin::check_help_pointers()
             rect.right += dx;
             rect.top += dy;
             rect.bottom += dy;
-            show_help_pointer(4, rect.left, rect.top, &rect, (Window *)dx);
+            show_help_pointer(4, rect.left, rect.top, &rect, (Window *)(intptr_t)dx); // Integer placeholder; this overload ignores the parameter.
         }
     }
 
@@ -1415,7 +1415,7 @@ void ConquestWin::check_help_pointers()
         rect.right += dx;
         rect.top += dy;
         rect.bottom += dy;
-        show_help_pointer(5, rect.left, rect.top, &rect, (Window *)dx);
+        show_help_pointer(5, rect.left, rect.top, &rect, (Window *)(intptr_t)dx); // Integer placeholder; this overload ignores the parameter.
     }
 
     if (turn == elements.list[6].get_attrib_num(int_str_array->list[ISTR_ROUND], -1) &&
@@ -1459,7 +1459,7 @@ void ConquestWin::check_help_pointers()
         rect.right += dx;
         rect.top += dy;
         rect.bottom += dy;
-        show_help_pointer(7, rect.left, rect.top, &rect, (Window *)dx);
+        show_help_pointer(7, rect.left, rect.top, &rect, (Window *)(intptr_t)dx); // Integer placeholder; this overload ignores the parameter.
     }
 
 }
@@ -3454,7 +3454,7 @@ void ConquestWin::draw_links()
                                          game->conquest_countries.starting_coords_ws.list[node].u) * 0.5);
                         y.value = (int)((game->conquest_countries.starting_coords_ws.list[node].v +
                                          game->conquest_countries.starting_coords_ws.list[move].v) * 0.5);
-                        game->conquest_win->show_help_pointer(13, x, y, (RectTemplate<short> *)node, 0);
+                        game->conquest_win->show_help_pointer(13, x, y, (RectTemplate<short> *)(intptr_t)node, 0); // Integer placeholder; this overload ignores the parameter.
                         game = &GameAccess::conquest_game;
                     }
                 }
@@ -3564,7 +3564,7 @@ void ConquestWin::draw_links()
                                                              game->conquest_countries.starting_coords_ws.list[node].u) * 0.5);
                                             y.value = (int)((game->conquest_countries.starting_coords_ws.list[from].v +
                                                              game->conquest_countries.starting_coords_ws.list[node].v) * 0.5);
-                                            game->conquest_win->show_help_pointer(12, x, y, (RectTemplate<short> *)node, 0);
+                                            game->conquest_win->show_help_pointer(12, x, y, (RectTemplate<short> *)(intptr_t)node, 0); // Integer placeholder; this overload ignores the parameter.
                                             game = &GameAccess::conquest_game;
                                         }
                                     }
@@ -3637,7 +3637,7 @@ void ConquestWin::draw_links()
 // STATUS: unowned
 void ConquestWin::draw_map(void)
 {
-    GameAccess::conquest_game.conquest_countries.draw_countries(mouseover_node, (int)this);
+    GameAccess::conquest_game.conquest_countries.draw_countries(mouseover_node, (int)(intptr_t)this); // Second argument is unused by draw_countries.
     draw_map_text();
 }
 
@@ -4503,7 +4503,11 @@ void ConquestWin::init_team_colors()
     Buffer buffer;
     if (buffer.load(int_str_array->list[ISTR_ART_CONQUEST_TEAM_COLORS_TGA], PF_32, MEM_HARDWARE, 0, 1, 0, 0) > LIBERR_OK) {
         buffer.close();
+#if defined(_WIN64)
+        buffer.gs_buffer = graphsys->get_buffer_data(&buffer, MEM_HARDWARE);
+#else
         buffer.gs_buffer = ((GSBuffer *(__thiscall *)(GraphSys *, BufferBase *, MemType))(*(void ***)graphsys)[0x98 / 4])(graphsys, &buffer, MEM_HARDWARE);
+#endif
         if (buffer.gs_buffer->init(180, 60, PF_32, MEM_HARDWARE, 0, 0) > LIBERR_OK) {
             buffer.close();
         } else if (!ImageIO::resizing && Font::def_font) {
@@ -4515,7 +4519,11 @@ void ConquestWin::init_team_colors()
         int width = buffer.gs_buffer ? buffer.gs_buffer->get_width() : 0;
         if (buffer.gs_buffer)
             buffer.gs_buffer->get_height();
+#if defined(_WIN64)
+        unsigned long *pixels = buffer.gs_buffer ? buffer.gs_buffer->get_data_32() : 0;
+#else
         unsigned long *pixels = buffer.gs_buffer ? (unsigned long *)((void *(__thiscall *)(GSBuffer *))(*(void ***)buffer.gs_buffer)[0x44 / 4])(buffer.gs_buffer) : 0;
+#endif
         for (unsigned int x = 0; (int)x < width; ++x)
             for (unsigned int y = 0; y < 40; ++y)
                 pixels[y * width + x] = ::conquest_team_colors.list[x / 20 + y / 20 * 9].rgb;
@@ -4533,7 +4541,11 @@ void ConquestWin::init_team_colors()
         int width = buffer.gs_buffer ? buffer.gs_buffer->get_width() : 0;
         if (buffer.gs_buffer)
             buffer.gs_buffer->get_height();
+#if defined(_WIN64)
+        unsigned long *pixels = buffer.gs_buffer ? buffer.gs_buffer->get_data_32() : 0;
+#else
         unsigned long *pixels = buffer.gs_buffer ? (unsigned long *)((void *(__thiscall *)(GSBuffer *))(*(void ***)buffer.gs_buffer)[0x44 / 4])(buffer.gs_buffer) : 0;
+#endif
         if (pixels) {
             for (unsigned int i = 0; i < 24; ++i)
                 ::conquest_team_colors.list[i].rgb = pixels[20 * ((width - 9) * (i / 9) + i)];
@@ -5345,7 +5357,7 @@ void ConquestWin::on_left_double_click(int, int) {}
 int ConquestWin::on_key_down(int key) {
     if (key == 0x6005a) {
         if (!script_editor) {
-            script_editor = new (malloc(sizeof(ScriptEditor) + sizeof(unsigned int))) ScriptEditor[1];
+            script_editor = new (malloc(sizeof(ScriptEditor) + sizeof(size_t))) ScriptEditor[1];
             script_editor->init();
         }
         script_editor->exec(0);
@@ -5798,7 +5810,7 @@ void ConquestWin::on_left_click(int x, int y)
             r.top += (short)dy;
             r.right += (short)dx;
             r.bottom += (short)dy;
-            show_help_pointer(1, r.left, r.top, &r, (Window *)dx);
+            show_help_pointer(1, r.left, r.top, &r, (Window *)(intptr_t)dx); // Integer placeholder; this overload ignores the parameter.
             return;
         }
         if ((conquest_game.help_pointers_shown.ptr[1] & 4) != 0)
@@ -5819,7 +5831,7 @@ void ConquestWin::on_left_click(int x, int y)
         r.top += (short)dy;
         r.right += (short)dx;
         r.bottom += (short)dy;
-        show_help_pointer(10, r.left, r.top, &r, (Window *)dx);
+        show_help_pointer(10, r.left, r.top, &r, (Window *)(intptr_t)dx); // Integer placeholder; this overload ignores the parameter.
         return;
     }
     const String *error;
@@ -5883,7 +5895,7 @@ void ConquestWin::on_left_click(int x, int y)
             node.has_army() == 0) {
             sound_global.play(S_CTW_DROP_PIECE);
             conquest_game.conquest_pieces.add_army(country, overrun == 0);
-            conquest_game.find_available_links(conquest_game.player_tribe, reinterpret_cast<int>(&conquest_game.conquest_pieces));
+            conquest_game.find_available_links(conquest_game.player_tribe, (int)(intptr_t)&conquest_game.conquest_pieces); // include_peace is unused by find_available_links.
             if (conquest_game.conquest_leaders.list[tribe].need_new_armies() != 0)
                 return;
             picking_node = -1;
@@ -6029,7 +6041,7 @@ void ConquestWin::on_left_click(int x, int y)
             conquest_game.conquest_pieces.remove_army(country);
             picking_node = -1;
             if (conquest_game.step_ai == 0) {
-                conquest_game.find_available_links(conquest_game.player_tribe, reinterpret_cast<int>(&conquest_game));
+                conquest_game.find_available_links(conquest_game.player_tribe, (int)(intptr_t)&conquest_game); // include_peace is unused by find_available_links.
                 return;
             }
             conquest_game.next_tribe = 1;
@@ -6247,11 +6259,15 @@ void ConquestWin::on_redraw()
             GSToneMapper *tonemapper = graphsys->get_tonemapper();
             // GSToneMapper's dirty flag and update/run virtuals are private/protected.
             // Keep the verified raw access until its generated header exposes an inline run().
+#if defined(_WIN64)
+            tonemapper->run(bloom); // Named members follow the x64 object layout.
+#else
             if (*reinterpret_cast<bool *>(reinterpret_cast<char *>(tonemapper) + 4)) {
                 (*reinterpret_cast<void (__thiscall **)(GSToneMapper *)>(*reinterpret_cast<void ***>(tonemapper) + 2))(tonemapper); // slot 0x08
                 *reinterpret_cast<bool *>(reinterpret_cast<char *>(tonemapper) + 4) = false;
             }
             (*reinterpret_cast<void (__thiscall **)(GSToneMapper *, bool)>(*reinterpret_cast<void ***>(tonemapper) + 1))(tonemapper, bloom); // slot 0x04
+#endif
         }
         if (graphsys->get_anti_alias())
             graphsys->get_anti_alias()->run();
@@ -6734,11 +6750,11 @@ int ConquestWin::exec(int returning, int show_window)
             if (tribe < 0)
                 tribe = conquest_game.player_tribe;
 
-            conquest_game.find_available_links(tribe, (int)&conquest_game);
+            conquest_game.find_available_links(tribe, (int)(intptr_t)&conquest_game); // include_peace is unused by find_available_links.
             game_state = &conquest_game;
         } else {
             conquest_game.find_available_links(
-                conquest_game.attacking_tribe, (int)&conquest_game);
+                conquest_game.attacking_tribe, (int)(intptr_t)&conquest_game); // include_peace is unused by find_available_links.
             game_state = &conquest_game;
             conquest_game.conquest_win->cur_country =
                 conquest_game.available_links.list[conquest_game.link]->from;
@@ -6912,3 +6928,15 @@ ConquestWin::ConquestWin()
     game_init_backup = 0;
     clear(0);
 }
+
+#if defined(_WIN64)
+// Same member implementation as scene.cpp; mDirty follows an eight-byte vfptr.
+inline void GSToneMapper::run(bool bloom)
+{
+    if (mDirty) {
+        update_params();
+        mDirty = false;
+    }
+    do_run(bloom);
+}
+#endif

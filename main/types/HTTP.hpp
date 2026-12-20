@@ -28,4 +28,4 @@ public:
     // compiler-generated: HTTP & operator=(const HTTP &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HTTP) == 6556, "HTTP: PDB size 0x199c");
+static_assert(sizeof(void *) == 8 || sizeof(HTTP) == 6556, "HTTP: PDB size 0x199c");

@@ -50,4 +50,4 @@ public:
     // compiler-generated: LinkListBase<ScenarioMessage,int,LLNode<ScenarioMessage,int> > & operator=(LinkListBase<ScenarioMessage,int,LLNode<ScenarioMessage,int> > &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkListBase<ScenarioMessage,int,LLNode<ScenarioMessage,int> >) == 56, "LinkListBase<ScenarioMessage,int,LLNode<ScenarioMessage,int> >: PDB size 0x38");
+static_assert(sizeof(void *) == 8 || sizeof(LinkListBase<ScenarioMessage,int,LLNode<ScenarioMessage,int> >) == 56, "LinkListBase<ScenarioMessage,int,LLNode<ScenarioMessage,int> >: PDB size 0x38");

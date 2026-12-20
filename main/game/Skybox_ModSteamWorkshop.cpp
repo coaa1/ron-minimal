@@ -632,7 +632,7 @@ CCallResult<ModSteamWorkshop,SteamUGCQueryCompleted_t>::~CCallResult()
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/vector:1561
 // STATUS: unowned
 // KIND: crt-or-library
-template bool std::vector<int,class std::allocator<int> >::_Buy(unsigned int);
+template bool std::vector<int,class std::allocator<int> >::_Buy(size_t);
 
 // FUNCTION: riseofnations 0x0042aa00 159
 // SYMBOL: std::vector<enum SteamWorkshopTags,std::allocator<enum SteamWorkshopTags> >::vector<enum SteamWorkshopTags,std::allocator<enum SteamWorkshopTags> >
@@ -1061,6 +1061,22 @@ __forceinline void CCallResult<ModSteamWorkshop, SubmitItemUpdateResult_t>::Set(
         SteamAPI_RegisterCallResult(this, call);
 }
 
+#if defined(_WIN64)
+// x64: PublishMod's x86 field offsets do not hold (m_Func is at +0x20), so it uses a Set body like the two above
+__forceinline void CCallResult<ModSteamWorkshop, CreateItemResult_t>::Set(
+    unsigned __int64 call, ModSteamWorkshop *object,
+    void (ModSteamWorkshop::*function)(CreateItemResult_t *, bool))
+{
+    if (m_hAPICall)
+        SteamAPI_UnregisterCallResult(this, m_hAPICall);
+    m_hAPICall = call;
+    m_pObj = object;
+    m_Func = function;
+    if (call)
+        SteamAPI_RegisterCallResult(this, call);
+}
+#endif
+
 
 
 
@@ -1205,6 +1221,9 @@ void ModSteamWorkshop::PublishMod(ModPackage *mod, const SkyString &desc, ERemot
     unsigned __int64 call = ugc->CreateItem(utils->GetAppID(), (EWorkshopFileType)0);
     // Set is declared but has no real-header body for this specialization.
     // Retain the existing registration layout rather than add a template member.
+#if defined(_WIN64)
+    w->m_CallbackCreateItemResult.Set(call, w, &ModSteamWorkshop::OnCreateItem);
+#else
     char *cr = (char *)&w->m_CallbackCreateItemResult;
     unsigned __int64 &hAPICall = *(unsigned __int64 *)(cr + 0x10);
     void (ModSteamWorkshop::*func)(CreateItemResult_t *, bool) = &ModSteamWorkshop::OnCreateItem;
@@ -1215,6 +1234,7 @@ void ModSteamWorkshop::PublishMod(ModPackage *mod, const SkyString &desc, ERemot
     *(void (ModSteamWorkshop::**)(CreateItemResult_t *, bool))(cr + 0x1c) = func;
     if (call)
         SteamAPI_RegisterCallResult((CCallbackBase *)cr, call);
+#endif
     sMod = mod;
     sDescription = desc;
     sVisibility = vis;

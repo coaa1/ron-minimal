@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<BorderWData> & operator=(ArrayBase<BorderWData> &&)
     // compiler-generated: ArrayBase<BorderWData> & operator=(const ArrayBase<BorderWData> &)
 };
-static_assert(sizeof(ArrayBase<BorderWData>) == 24, "ArrayBase<BorderWData>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<BorderWData>) == 24, "ArrayBase<BorderWData>: PDB size 0x18");

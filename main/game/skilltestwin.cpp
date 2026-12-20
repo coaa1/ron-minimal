@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 22 (game 17, template-instantiation 5)
+#include "../basic/arraygrow.hpp"
 #include "skilltestwin.hpp"
 #include "../types/Button.hpp"
 #include "../types/IFaceButton.hpp"
@@ -30,11 +31,68 @@
 #include "../types/ScenarioFuncSet.hpp"
 #include <new>
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/SoundGlobalCat.hpp"
 #include "../types/StringGuts.hpp"
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include "../types/StatsAndAchievements/Achievement.hpp"
+#if defined(_WIN64)
+// The generated bodies reserve a four-byte new[] cookie. Keep their x86
+// implementation below, and use the x64 MSVC size_t cookie in this TU.
+#include "../types/templates/ObjectArray/NamedArray_int-257068de.hpp"
+#include "../types/templates/NamedArray/int-f716ea07.hpp"
+static_assert(alignof(NamedArray<int>) <= sizeof(size_t), "array cookie alignment");
+
+ObjectArray<NamedArray<int> >::~ObjectArray()
+{
+    if (list)
+        delete[] list;
+    list = 0;
+    size = 0;
+    length = 0;
+    flags = 0;
+}
+
+void ObjectArray<NamedArray<int> >::close()
+{
+    if (list)
+        delete[] list;
+    list = 0;
+    size = 0;
+    length = 0;
+    flags = 0;
+}
+
+int ObjectArray<NamedArray<int> >::increase_size(int amount)
+{
+    if (amount == 0) {
+        if (size == 0)
+            return 0;
+    } else if (amount < 0)
+        amount = size ? size : 4;
+    unsigned int count = size + amount;
+    // Reserve the native cookie, and saturate at the native allocation limit.
+    size_t allocation = static_cast<size_t>(count) >
+        (static_cast<size_t>(-1) - sizeof(size_t)) / sizeof(NamedArray<int>)
+        ? static_cast<size_t>(-1)
+        : sizeof(NamedArray<int>) * static_cast<size_t>(count) + sizeof(size_t);
+    void *storage = malloc(allocation);
+    NamedArray<int> *replacement = storage ? new (storage) NamedArray<int>[count] : 0;
+    size += amount;
+    if (flags & 0x80)
+        length = size;
+    if (list) {
+        // Deliberately use the updated length, as in the original.
+        for (int i = 0; i < length; ++i)
+            replacement[i] = list[i];
+        delete[] list;
+    }
+    list = replacement;
+    return 0;
+}
+#else
 #include "../types/templates/ObjectArray/NamedArray_int-257068de.emit.bodies.hpp"  // elem_bodies.py
+#endif
 
 // String ordinals verified against ron-origin/Data/{internal,translated}_strings.xml.
 enum SkillTestStringIndex {
@@ -173,7 +231,17 @@ int ObjectArray<NamedArray<int>>::init(int param_1, int param_2)
     delete[] list;
     size = param_1;
     if (0 < param_1) {
-        list = new (malloc(static_cast<unsigned int>(param_1) > (static_cast<unsigned int>(-1) - 4) / sizeof(NamedArray<int>) ? static_cast<unsigned int>(-1) : sizeof(NamedArray<int>) * param_1 + 4)) NamedArray<int>[param_1];
+#if defined(_WIN64)
+        // MSVC stores a size_t cookie before nontrivially destructible arrays.
+        size_t count = static_cast<size_t>(param_1);
+        size_t allocation = count >
+            (static_cast<size_t>(-1) - sizeof(size_t)) / sizeof(NamedArray<int>)
+            ? static_cast<size_t>(-1)
+            : sizeof(NamedArray<int>) * count + sizeof(size_t);
+        list = new (malloc(allocation)) NamedArray<int>[param_1];
+#else
+        list = new (malloc(static_cast<unsigned int>(param_1) > (static_cast<unsigned int>(-1) - 4) / sizeof(NamedArray<int>) ? static_cast<unsigned int>(-1) : sizeof(NamedArray<int>) * param_1 + sizeof(size_t))) NamedArray<int>[param_1];
+#endif
     }
     return 0;
 }
@@ -210,8 +278,8 @@ void NamedArray<int>::operator=(const NamedArray<int> &a)
         int n = a.size - size;
         if (n > 0)
         {
-            int inc = increment < 0 ? size : increment;
-            increase_size(n > inc ? n : (increment < 0 ? size : increment));
+            int inc = grow_step(*this);
+            increase_size(n > inc ? n : grow_step(*this));
         }
     }
     length = a.length;
@@ -388,9 +456,9 @@ void SkillTestWin::draw_rankings_area()
 
             int score = high_score_list.list[cur_scenario].list[i];
             String text;
-            // LTCG leaves this unused argument in the recovered signature.
+            // The callee ignores this recovered argument; truncation cannot affect behavior.
             text = scenario_data.list[cur_scenario].get_element_text(
-                int_str_array->list[ISTR_SCORE_NAME], (int)&scenario_data.list[cur_scenario]);
+                int_str_array->list[ISTR_SCORE_NAME], (int)(intptr_t)&scenario_data.list[cur_scenario]);
             if (scenario_data.list[cur_scenario].get_attrib_num(int_str_array->list[ISTR_SCORE_TYPE], 0) == 0) {
                 String formatted;
                 formatted.printf(text.str(), score / 60, score % 60);
@@ -554,7 +622,7 @@ int SkillTestWin::on_button_redraw(Button *button, const String &)
         button->set_text_color(WHITE, COLOR_NONE, 1, 1);
         select_font(*button, fonts.get(14, -1));
         String number;
-        number += top_item + button->id + 1;
+        number += top_item + (int)button->id + 1;  // Window::id is pointer-sized (intptr_t); a list index here
         if ((button->state & 1) || (selection[id].state & 1))
         {
             rect.left += 2;

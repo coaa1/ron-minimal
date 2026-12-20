@@ -90,7 +90,7 @@ int ObjectArray<Cursor>::init_len(int, int)
         if (cursors.list)
             delete[] cursors.list;
         cursors.size = CURSOR_COUNT;
-        void *memory = malloc(sizeof(Cursor) * CURSOR_COUNT + 4);
+        void *memory = malloc(sizeof(Cursor) * CURSOR_COUNT + sizeof(size_t));
         cursors.list = memory ? new (memory) Cursor[CURSOR_COUNT] : 0;
         // Keep these checks after construction, which can call external code.
         if (cursors.size < CURSOR_COUNT)
@@ -122,7 +122,7 @@ int ObjectArray<Cursor>::init(int count, int)
         // Saturate both the element bytes and the array-cookie addition.
         unsigned int bytes = (unsigned int)count > 0xffffffffu / sizeof(Cursor)
             ? 0xffffffffu : (unsigned int)count * sizeof(Cursor);
-        bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + 4;
+        bytes = bytes > 0xfffffffbu ? 0xffffffffu : bytes + sizeof(size_t);
         void *memory = malloc(bytes);
         cursors.list = memory ? new (memory) Cursor[count] : 0;
     }

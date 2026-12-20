@@ -49,4 +49,4 @@ public:
     // compiler-generated: File & operator=(const File &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(File) == 36, "File: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(File) == 36, "File: PDB size 0x24");

@@ -23,4 +23,4 @@ public:
     // compiler-generated: AmbienceStruct & operator=(AmbienceStruct &&)
     // compiler-generated: AmbienceStruct & operator=(const AmbienceStruct &)
 };
-static_assert(sizeof(AmbienceStruct) == 24, "AmbienceStruct: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(AmbienceStruct) == 24, "AmbienceStruct: PDB size 0x18");

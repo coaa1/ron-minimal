@@ -32,4 +32,4 @@ public:
     virtual void OnDownloadScores(SteamLeaderboards *, LeaderboardScoresDownloaded_t *, bool);
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamELOHelper) == 136, "SteamELOHelper: PDB size 0x88");
+static_assert(sizeof(void *) == 8 || sizeof(SteamELOHelper) == 136, "SteamELOHelper: PDB size 0x88");

@@ -32,4 +32,4 @@ public:
     // compiler-generated: Fractal & operator=(const Fractal &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Fractal) == 120, "Fractal: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(Fractal) == 120, "Fractal: PDB size 0x78");

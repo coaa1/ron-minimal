@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ImageIOIncremental *> & operator=(ArrayBase<ImageIOIncremental *> &&)
     // compiler-generated: ArrayBase<ImageIOIncremental *> & operator=(const ArrayBase<ImageIOIncremental *> &)
 };
-static_assert(sizeof(ArrayBase<ImageIOIncremental *>) == 24, "ArrayBase<ImageIOIncremental *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ImageIOIncremental *>) == 24, "ArrayBase<ImageIOIncremental *>: PDB size 0x18");

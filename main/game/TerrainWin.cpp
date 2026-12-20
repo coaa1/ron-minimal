@@ -322,8 +322,9 @@ void TerrainWin::reinit_world()
     {
         __int64 rules_profile_storage[4];
         ProfileLog &rules_profile = begin_terrain_profile(rules_profile_storage, int_str_array->list[ISTR_PROFILE_RULES_AND_TEAMS]);
-        // Preserve the original unused register-derived second argument.
-        game.init_rules_and_teams(0, reinterpret_cast<int>(&rules_profile.name));
+        // Preserve the original register-derived value; truncation is safe because
+        // Game::init_rules_and_teams never uses its second argument (make_scenario).
+        game.init_rules_and_teams(0, static_cast<int>(reinterpret_cast<INT_PTR>(&rules_profile.name)));
         rules_profile.~ProfileLog();
     }
     {
@@ -445,9 +446,10 @@ void TerrainWin::fill_verts()
     float sqrt_two = sqrtf(2.0f);
     float tile_step = (800.0f / preview_side) * (1.0f / sqrt_two) * 0.85f;
     // Retain malloc-backed array-new and the original strictly-greater split.
+    // MSVC's array cookie stores a size_t, including for placement new[].
     helpers.clean();
     helpers.close();
-    helpers.add(new (std::malloc(sizeof(RenderHelper) + sizeof(unsigned int))) RenderHelper[1]);
+    helpers.add(new (std::malloc(sizeof(RenderHelper) + sizeof(size_t))) RenderHelper[1]);
     int helper_index = 0;
     for (int y = 0; y < preview_side; ++y) {
         for (int x = 0; x < preview_side; ++x) {
@@ -502,7 +504,7 @@ void TerrainWin::fill_verts()
             helpers.list[helper_index]->add_faces(base_vertex + 2, base_vertex + 1, base_vertex + 3);
             if (base_vertex > kMaxHelperBaseVertex) {
                 ++helper_index;
-                helpers.add(new (std::malloc(sizeof(RenderHelper) + sizeof(unsigned int))) RenderHelper[1]);
+                helpers.add(new (std::malloc(sizeof(RenderHelper) + sizeof(size_t))) RenderHelper[1]);
             }
         }
     }
@@ -560,8 +562,9 @@ void TerrainWin::check_and_fill_world_data()
     if (recalc != 0) {
         // The original allocates a square preview using world width for both axes.
         int preview_width = GameAccess::world.xs * kPreviewTilesPerWorldCell;
+        // Reserve the pointer-sized MSVC array cookie before the Color elements.
         if (world_data == 0)
-            world_data = new (malloc(sizeof(Color) * (preview_width * preview_width) + 4)) Color[preview_width * preview_width];
+            world_data = new (malloc(sizeof(Color) * (preview_width * preview_width) + sizeof(size_t))) Color[preview_width * preview_width];
         World *terrain_world = &GameAccess::world;
         int y = 0;
         if (0 < terrain_world->ys) {

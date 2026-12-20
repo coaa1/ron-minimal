@@ -18,4 +18,4 @@ public:
     // compiler-generated: GroupsOut & operator=(const GroupsOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GroupsOut) == 72, "GroupsOut: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(GroupsOut) == 72, "GroupsOut: PDB size 0x48");

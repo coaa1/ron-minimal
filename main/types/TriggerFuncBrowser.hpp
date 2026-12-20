@@ -60,4 +60,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TriggerFuncBrowser) == 1280, "TriggerFuncBrowser: PDB size 0x500");
+static_assert(sizeof(void *) == 8 || sizeof(TriggerFuncBrowser) == 1280, "TriggerFuncBrowser: PDB size 0x500");

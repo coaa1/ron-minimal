@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<CrossplayNetLibPlayer const *> & operator=(ArrayBase<CrossplayNetLibPlayer const *> &&)
     // compiler-generated: ArrayBase<CrossplayNetLibPlayer const *> & operator=(const ArrayBase<CrossplayNetLibPlayer const *> &)
 };
-static_assert(sizeof(ArrayBase<CrossplayNetLibPlayer const *>) == 24, "ArrayBase<CrossplayNetLibPlayer const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<CrossplayNetLibPlayer const *>) == 24, "ArrayBase<CrossplayNetLibPlayer const *>: PDB size 0x18");

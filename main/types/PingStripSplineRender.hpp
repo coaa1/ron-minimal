@@ -44,4 +44,4 @@ public:
     // compiler-generated: PingStripSplineRender & operator=(const PingStripSplineRender &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PingStripSplineRender) == 456, "PingStripSplineRender: PDB size 0x1c8");
+static_assert(sizeof(void *) == 8 || sizeof(PingStripSplineRender) == 456, "PingStripSplineRender: PDB size 0x1c8");

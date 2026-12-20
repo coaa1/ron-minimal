@@ -41,10 +41,10 @@ public:
     unsigned long draw_stats(const String &, unsigned long * *, int, unsigned long, unsigned long);
     virtual void on_resize(int, int);
     virtual void on_redraw();
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     int calc_new_max(int, int, int);
     // compiler-generated: MPStatWin & operator=(const MPStatWin &)
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MPStatWin) == 1264, "MPStatWin: PDB size 0x4f0");
+static_assert(sizeof(void *) == 8 || sizeof(MPStatWin) == 1264, "MPStatWin: PDB size 0x4f0");

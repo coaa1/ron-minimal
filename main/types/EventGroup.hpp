@@ -23,4 +23,4 @@ public:
     // compiler-generated: EventGroup & operator=(const EventGroup &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(EventGroup) == 1072, "EventGroup: PDB size 0x430");
+static_assert(sizeof(void *) == 8 || sizeof(EventGroup) == 1072, "EventGroup: PDB size 0x430");

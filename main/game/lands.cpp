@@ -81,6 +81,22 @@ void nomodel_emit_00478550(LandsData *p) { delete[] p; }
 
 __declspec(noinline) int ObjectArray<Land>::init(int count, int)
 {
+#if defined(_WIN64)
+    // The recovered x86 adapter put the count in this (an LTCG convention).
+    // Recompiled x64 callers pass count normally; retain the global target.
+    ObjectArray<Land> *array = &lands.list;
+    delete[] array->list;
+    array->size = count;
+    if (count > 0)
+    {
+        // MSVC's array-new cookie is size_t; a positive int count fits here.
+        size_t bytes = (size_t)count * sizeof(Land) + sizeof(size_t);
+        void *storage = malloc(bytes);
+        array->list = storage ? new (storage) Land[count] : 0;
+    }
+    return 0;
+#else
+#line 84
     ObjectArray<Land> *array = this;
     if (this != &lands.list)
     {
@@ -92,11 +108,13 @@ __declspec(noinline) int ObjectArray<Land>::init(int count, int)
     if (count > 0)
     {
         unsigned int bytes = (unsigned int)count > (0xffffffffu - 4) / sizeof(Land)
-            ? 0xffffffffu : (unsigned int)count * sizeof(Land) + 4;
+            ? 0xffffffffu : (unsigned int)count * sizeof(Land) + sizeof(size_t);
         void *storage = malloc(bytes);
         array->list = storage ? new (storage) Land[count] : 0;
     }
     return 0;
+#endif
+#line 100
 }
 
 // FUNCTION: riseofnations 0x00478690 96

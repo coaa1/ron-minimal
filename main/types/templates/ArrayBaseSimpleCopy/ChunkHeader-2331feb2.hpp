@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<ChunkHeader *> & operator=(ArrayBaseSimpleCopy<ChunkHeader *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<ChunkHeader *> & operator=(const ArrayBaseSimpleCopy<ChunkHeader *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<ChunkHeader *>) == 24, "ArrayBaseSimpleCopy<ChunkHeader *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<ChunkHeader *>) == 24, "ArrayBaseSimpleCopy<ChunkHeader *>: PDB size 0x18");

@@ -99,7 +99,7 @@ void __cdecl set_rect_s(RectTemplate<short> *rect, int x, int y, int xs, int ys)
 // void __thiscall SkyString::SkyString(void)  // FUNCTION: riseofnations 0x0041bca0 30
 // void __thiscall NamedArray<RectTemplate<short> >::~NamedArray<RectTemplate<short> >(void)  // FUNCTION: riseofnations 0x0041bcc0 14
 // void __thiscall ArrayBaseMaster::ArrayBaseMaster(void)  // FUNCTION: riseofnations 0x0041bcd0 23
-void * __cdecl operator new[](unsigned int amount, int num_elements);  // FUNCTION: riseofnations 0x0041bcf0 11
+void * __cdecl operator new[](size_t amount, int num_elements);  // FUNCTION: riseofnations 0x0041bcf0 11
 void __cdecl operator delete[](void * ptr, int num_elements);  // FUNCTION: riseofnations 0x0041bd00 52
 // int __thiscall NamedArray<RectTemplate<short> >::increase_size(int amount)  // FUNCTION: riseofnations 0x0041bd40 398
 void __cdecl operator delete[](void * ptr);  // FUNCTION: riseofnations 0x0041bed0 55

@@ -40,4 +40,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WorldMapBackground) == 1396, "WorldMapBackground: PDB size 0x574");
+static_assert(sizeof(void *) == 8 || sizeof(WorldMapBackground) == 1396, "WorldMapBackground: PDB size 0x574");

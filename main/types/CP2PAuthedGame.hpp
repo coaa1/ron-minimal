@@ -30,4 +30,4 @@ public:
     // compiler-generated: CP2PAuthedGame & operator=(CP2PAuthedGame &&)
     // compiler-generated: CP2PAuthedGame & operator=(const CP2PAuthedGame &)
 };
-static_assert(sizeof(CP2PAuthedGame) == 72, "CP2PAuthedGame: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(CP2PAuthedGame) == 72, "CP2PAuthedGame: PDB size 0x48");

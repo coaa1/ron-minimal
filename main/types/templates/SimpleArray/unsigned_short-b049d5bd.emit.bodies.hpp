@@ -6,6 +6,7 @@
 #include "../../templates/SimpleArray/unsigned_short-b049d5bd.hpp"
 #include <stdlib.h>
 #include <string.h>
+#include "../../../basic/arraygrow.hpp"
 
 int SimpleArray<unsigned short>::init_len(int n, int len_eq_size)
 {
@@ -25,9 +26,7 @@ int SimpleArray<unsigned short>::init_len(int n, int len_eq_size)
     if (allocated < n) {
         int amount = n - allocated;
         if (amount >= 1) {
-            int minimum = increment < 0 ? allocated : increment;
-            if (amount <= minimum)
-                amount = increment < 0 ? allocated : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount);
         }
     }

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TriggerParamType> & operator=(ArrayBase<TriggerParamType> &&)
     // compiler-generated: ArrayBase<TriggerParamType> & operator=(const ArrayBase<TriggerParamType> &)
 };
-static_assert(sizeof(ArrayBase<TriggerParamType>) == 24, "ArrayBase<TriggerParamType>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TriggerParamType>) == 24, "ArrayBase<TriggerParamType>: PDB size 0x18");

@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 17 (game 10, template-instantiation 7)
 #include "caster.hpp"
+#include <stdint.h>
 #include "../types/Log.hpp"
 #include "../types/Coord.hpp"
 #include "../types/SoundGlobalCat.hpp"
@@ -342,8 +343,8 @@ Caster::Caster()
 // STATUS: unowned
 void Caster::walk_data(DataWalk *walk)
 {
-    // Preserve the original's unused second argument to Array::walk_data.
-    active_spells.walk_data(walk, (int)this);
+    // Truncation is safe: Array::walk_data ignores its second argument.
+    active_spells.walk_data(walk, (int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x00739ad0 481

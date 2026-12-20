@@ -81,4 +81,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceMainBase) == 6596, "IFaceMainBase: PDB size 0x19c4");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceMainBase) == 6596, "IFaceMainBase: PDB size 0x19c4");

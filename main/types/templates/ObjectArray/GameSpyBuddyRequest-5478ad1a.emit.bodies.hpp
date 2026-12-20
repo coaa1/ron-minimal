@@ -9,6 +9,7 @@
 #include "../../Error.hpp"
 #include "../../String.hpp"
 #include <stdlib.h>
+#include "../../../basic/arraygrow.hpp"
 #include <new>
 
 ObjectArray<GameSpyBuddyRequest>::~ObjectArray()
@@ -43,7 +44,7 @@ int ObjectArray<GameSpyBuddyRequest>::increase_size(int amount)
     unsigned __int64 bytes = (unsigned __int64)count * sizeof(GameSpyBuddyRequest);
     unsigned int allocation = bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes;
     if (!__has_trivial_destructor(GameSpyBuddyRequest))
-        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + 4;
+        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + sizeof(size_t);
     void *storage = malloc(allocation);
     GameSpyBuddyRequest *replacement = storage ? new (storage) GameSpyBuddyRequest[count] : 0;
     size += amount;

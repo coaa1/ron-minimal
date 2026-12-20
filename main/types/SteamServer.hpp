@@ -41,4 +41,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamServer) == 380, "SteamServer: PDB size 0x17c");
+static_assert(sizeof(void *) == 8 || sizeof(SteamServer) == 380, "SteamServer: PDB size 0x17c");

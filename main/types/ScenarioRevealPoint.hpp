@@ -22,4 +22,4 @@ public:
     // compiler-generated: ScenarioRevealPoint & operator=(ScenarioRevealPoint &&)
     // compiler-generated: ScenarioRevealPoint & operator=(const ScenarioRevealPoint &)
 };
-static_assert(sizeof(ScenarioRevealPoint) == 16, "ScenarioRevealPoint: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioRevealPoint) == 16, "ScenarioRevealPoint: PDB size 0x10");

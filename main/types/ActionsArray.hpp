@@ -20,4 +20,4 @@ public:
     // compiler-generated: ActionsArray & operator=(const ActionsArray &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ActionsArray) == 28, "ActionsArray: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(ActionsArray) == 28, "ActionsArray: PDB size 0x1c");

@@ -11,4 +11,4 @@ public:
     unsigned long raw_freq;  // +0x0008 (4)
     unsigned long norm_freq;  // +0x000c (4)
 };
-static_assert(sizeof(FREQ_INFO) == 16, "FREQ_INFO: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(FREQ_INFO) == 16, "FREQ_INFO: PDB size 0x10");

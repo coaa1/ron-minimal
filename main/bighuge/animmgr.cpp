@@ -232,7 +232,8 @@ static inline void pop_load_queue(SimpleArray<int> &queue)
 
 int AnimFileLoader::post_load(const unsigned char *, int)
 {
-    animmgr.force_load(index, (int)this, 1);
+    // Safe truncation: flags is ignored by Filemap::open_read and AnimObj::load_hier.
+    animmgr.force_load(index, (int)(INT_PTR)this, 1);
     if (is_pending())
         pendings.remove(this);      // IncrementalLoad::pendings (00c8d3c0), as Array<IncrementalLoad *>::remove 00502a90
     pop_load_queue(animmgr.load_queue);

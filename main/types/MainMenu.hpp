@@ -24,4 +24,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MainMenu) == 1416, "MainMenu: PDB size 0x588");
+static_assert(sizeof(void *) == 8 || sizeof(MainMenu) == 1416, "MainMenu: PDB size 0x588");

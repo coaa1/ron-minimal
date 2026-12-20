@@ -674,7 +674,8 @@ void ConquestNegotiateWin::draw_text()
     RectTemplate<short> text_rect = *find_rect(int_str_array->list[ISTR_PLAYER_NAME_RECT], -1, 0);
     {
         Tribe *nation = &conquest_game.ctw_tribes.list.list[tribe];
-        String name = nation->get_name((int)nation);
+        // get_name ignores this recovered argument; truncation loses no used value.
+        String name = nation->get_name((int)(intptr_t)nation);
         if (name.curr_len) write_cent_l(name, &text_rect, name.curr_len);
     }
     text_color[0] = WHITE;
@@ -708,7 +709,8 @@ void ConquestNegotiateWin::draw_text()
     text_rect = *find_rect(int_str_array->list[ISTR_OPP_NAME_RECT], -1, 0);
     {
         Tribe *nation = &conquest_game.ctw_tribes.list.list[tribe2];
-        String name = nation->get_name((int)nation);
+        // get_name ignores this recovered argument; truncation loses no used value.
+        String name = nation->get_name((int)(intptr_t)nation);
         if (name.curr_len) write_cent_l(name, &text_rect, name.curr_len);
     }
     selected_font = fonts.get(18, -1);
@@ -1537,7 +1539,8 @@ int ConquestNegotiateWin::on_help_set(const String &key, int index, const RectTe
                 help_box.start_time = 0;
                 return 1;
             }
-            card_tribe = (int)rect;
+            // Unclear recovered fallback (card_row is still -1); preserved, see report.md.
+            card_tribe = (int)(intptr_t)rect;
         }
     }
 
@@ -1990,7 +1993,8 @@ void ConquestNegotiateWin::on_button_clicked(const String &button)
         }
         sound_global.play(SoundGlobalCat::S_CTW_OFFER_ACCEPT);
         reset_controls(0, 0);
-        conquest_game.find_available_links(conquest_game.player_tribe, reinterpret_cast<int>(window));
+        // find_available_links ignores its second argument; no pointer is reconstructed.
+        conquest_game.find_available_links(conquest_game.player_tribe, (int)(intptr_t)window);
         player_offer = true;
     }
     if (player_offer || button == int_str_array->list[ISTR_ACCEPT]) {

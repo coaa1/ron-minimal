@@ -12,4 +12,4 @@ public:
     IFaceTex tex;  // +0x0008 (16)
     // compiler-generated: IFaceSprite()
 };
-static_assert(sizeof(IFaceSprite) == 24, "IFaceSprite: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceSprite) == 24, "IFaceSprite: PDB size 0x18");

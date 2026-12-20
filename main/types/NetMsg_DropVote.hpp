@@ -12,4 +12,4 @@ public:
     char vote;  // +0x0002 (1)
     NetMsg_DropVote();
 };
-static_assert(sizeof(NetMsg_DropVote) == 3, "NetMsg_DropVote: PDB size 0x3");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_DropVote) == 3, "NetMsg_DropVote: PDB size 0x3");

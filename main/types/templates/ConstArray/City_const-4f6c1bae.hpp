@@ -24,4 +24,4 @@ public:
     // compiler-generated: ConstArray<City const *> & operator=(ConstArray<City const *> &&)
     // compiler-generated: ConstArray<City const *> & operator=(const ConstArray<City const *> &)
 };
-static_assert(sizeof(ConstArray<City const *>) == 24, "ConstArray<City const *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ConstArray<City const *>) == 24, "ConstArray<City const *>: PDB size 0x18");

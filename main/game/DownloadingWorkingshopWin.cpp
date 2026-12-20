@@ -893,7 +893,7 @@ inline XML::XML()
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_DownloadingWorkingshopWin.obj_2d5621b0/0041bcf0.c
 // SOURCE: main/basic/mem.h:66
 // STATUS: equivalent
-void* __cdecl operator new[](unsigned int amount, int)
+void* __cdecl operator new[](size_t amount, int)
 {
     return malloc(amount);
 }
@@ -3026,7 +3026,7 @@ void __thiscall Window::on_button_move(const String& id_string)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_DownloadingWorkingshopWin.obj_2d5621b0/0041d370.c
 // SOURCE: main/bighuge/window.h:1460
 // STATUS: unowned
-void Window::on_button_move(int id)
+void Window::on_button_move(intptr_t id)
 {
     if (parent != 0 && (style & kForwardSpotEvents) != 0) {
         parent->on_button_move(id);
@@ -3196,7 +3196,7 @@ void Window::on_button_clicked(const String& id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_DownloadingWorkingshopWin.obj_2d5621b0/0041d580.c
 // SOURCE: main/bighuge/window.h:1488
 // STATUS: unowned
-void Window::on_button_clicked(int id)
+void Window::on_button_clicked(intptr_t id)
 {
     if (parent != 0 && (style & kForwardSpotEvents) != 0) {
         parent->on_button_clicked(id);
@@ -3384,7 +3384,7 @@ void Window::on_button_right_clicked(const String& id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_DownloadingWorkingshopWin.obj_2d5621b0/0041d7c0.c
 // SOURCE: main/bighuge/window.h:1516
 // STATUS: unowned
-void Window::on_button_right_clicked(int id)
+void Window::on_button_right_clicked(intptr_t id)
 {
     if (parent != 0 && (style & kForwardSpotEvents) != 0) {
         parent->on_button_right_clicked(id);
@@ -4945,8 +4945,13 @@ ScenarioObjective * PtrLinkListAbstract<ScenarioObjective,int>::get_new_data(int
 Liberr Buffer::init_buffer(int width, int height, PixFormat pix_format, MemType memory_type)
 {
     Liberr result;
+#if defined(_WIN64)
+    // The six-argument Buffer::init ignores mip_levels; no address is needed.
+    result = init(width, height, pix_format, memory_type, 0, 0);
+#else
     result = init(width, height, pix_format, memory_type, 0,
                   (int)this + 44);
+#endif
     return result;
 }
 

@@ -24,7 +24,7 @@ public:
         unsigned short m_PadFracZeros;  // +0x000c (2)
         unsigned short m_FirstNonZeroIntPos;  // +0x000e (2)
     };
-    static_assert(sizeof(FloatDigitInfo) == 16, "CParamInfo::FloatDigitInfo: PDB size 0x10");
+    static_assert(sizeof(void *) == 8 || sizeof(FloatDigitInfo) == 16, "CParamInfo::FloatDigitInfo: PDB size 0x10");
     typedef unsigned int FlagsType;
     typedef unsigned short LengthType;
     unsigned char m_Command;  // +0x0000 (1)
@@ -71,4 +71,4 @@ public:
     unsigned int GetFloatSpecialChars() const;
     unsigned int GetFloatLeadingZeros() const;
 };
-static_assert(sizeof(CParamInfo) == 32, "CParamInfo: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(CParamInfo) == 32, "CParamInfo: PDB size 0x20");

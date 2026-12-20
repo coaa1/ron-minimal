@@ -218,4 +218,4 @@ public:
     // compiler-generated: GameLog & operator=(const GameLog &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameLog) == 372, "GameLog: PDB size 0x174");
+static_assert(sizeof(void *) == 8 || sizeof(GameLog) == 372, "GameLog: PDB size 0x174");

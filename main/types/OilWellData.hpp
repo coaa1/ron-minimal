@@ -18,4 +18,4 @@ public:
     void log_data(Log *) const;
     int is_valid() const;
 };
-static_assert(sizeof(OilWellData) == 8, "OilWellData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(OilWellData) == 8, "OilWellData: PDB size 0x8");

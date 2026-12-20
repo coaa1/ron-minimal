@@ -46,4 +46,4 @@ public:
     // compiler-generated: FormData & operator=(const FormData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FormData) == 3728, "FormData: PDB size 0xe90");
+static_assert(sizeof(void *) == 8 || sizeof(FormData) == 3728, "FormData: PDB size 0xe90");

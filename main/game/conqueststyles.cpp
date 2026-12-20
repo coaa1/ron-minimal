@@ -40,6 +40,7 @@
 #include "../globals/game/gameaccess.hpp"
 
 #include "../globals/basic/stringtable.hpp"
+#include <stdint.h>
 
 
 // Ordinals in Data/internal_strings.xml; keep access through the live string table.
@@ -241,8 +242,13 @@ void PtrArray<StringListEntry>::walk_data(DataWalk* walk, int param)
             flags = 0;
             if (0 < saved_size) {
                 size = saved_size;
+#if defined(_WIN64)
+                // This allocation is an in-memory pointer table, not serialized bytes.
+                list = (StringListEntry**)malloc((size_t)saved_size * sizeof(*list));
+#else
                 list = (StringListEntry**)malloc((unsigned int)saved_size > 0x3fffffffU
                                                 ? 0xffffffffU : (unsigned int)saved_size * 4U);
+#endif
             }
         }
         flags = saved_flags;
@@ -253,7 +259,8 @@ void PtrArray<StringListEntry>::walk_data(DataWalk* walk, int param)
     }
 
     int i = 0;
-    unsigned char present = (unsigned char)((unsigned int)walk >> 24);
+    // Only a byte seed: each output value is assigned, and input overwrites it.
+    unsigned char present = (unsigned char)((uintptr_t)walk >> 24);
     if (!walk->input) {
         if (0 < saved_length) {
             do {
@@ -265,7 +272,8 @@ void PtrArray<StringListEntry>::walk_data(DataWalk* walk, int param)
     } else if (0 < saved_length) {
         do {
             walk->walk_function(&present, &present + 1);
-            list[i] = (StringListEntry*)(unsigned int)present;
+            // Temporary null/non-null marker; never dereferenced before allocation.
+            list[i] = (StringListEntry*)(uintptr_t)present;
             ++i;
         } while (i < saved_length);
     }
@@ -274,7 +282,12 @@ void PtrArray<StringListEntry>::walk_data(DataWalk* walk, int param)
         if (0 < length) {
             do {
                 if (list[i])
-                    list[i] = new (malloc(sizeof(StringListEntry) + sizeof(unsigned int))) StringListEntry[1];
+#if defined(_WIN64)
+                    // MSVC's array cookie is size_t, matching the later delete[].
+                    list[i] = new (malloc(sizeof(StringListEntry) + sizeof(size_t))) StringListEntry[1];
+#else
+                    list[i] = new (malloc(sizeof(StringListEntry) + sizeof(size_t))) StringListEntry[1];
+#endif
                 ++i;
             } while (i < length);
         }
@@ -605,8 +618,8 @@ void ConquestStyle::walk_data(DataWalk *walk)
     defeat_text.walk_data(walk);
     custom_map.walk_data(walk);
     walk->walk_function(&info_text.change_count, &info_text.change_count + 1);
-    // The recovered serializer passes walk again as its unused length argument.
-    info_text.PtrArray<StringListEntry>::walk_data(walk, (int)walk);
+    // Unused length argument: truncation is harmless, no pointer is recovered from it.
+    info_text.PtrArray<StringListEntry>::walk_data(walk, (int)(intptr_t)walk);
 }
 
 // FUNCTION: riseofnations 0x007a9240 498
@@ -672,7 +685,7 @@ void ConquestStyle::set_game_rules()
 {
     Game *current_game = &game;
 
-    // Retain both find_data arguments from the recovered ABI; the header exposes both.
+    // find_data ignores its first argument (categories.cpp); explicit truncation is safe.
     if (-1 < victory) {
         unsigned char victory_type = (unsigned char)victory;
         current_game->info.victory = victory_type;
@@ -683,8 +696,8 @@ void ConquestStyle::set_game_rules()
 
             switch (victory_type) {
             case VICTORY_SCORE:
-                minimum = ::scores.find_data((int)current_game, minimum);
-                maximum = ::scores.find_data((int)&::scores, max_victory);
+                minimum = ::scores.find_data((int)(intptr_t)current_game, minimum);
+                maximum = ::scores.find_data((int)(intptr_t)&::scores, max_victory);
                 minimum = conquest_game.random.get(minimum, maximum + 1);
                 current_game = &game;
                 current_game->info.score_goal = (unsigned char)minimum;
@@ -698,16 +711,16 @@ void ConquestStyle::set_game_rules()
                 break;
 
             case VICTORY_POPULATION:
-                minimum = ::popwins.find_data((int)current_game, minimum);
-                maximum = ::popwins.find_data((int)&::popwins, max_victory);
+                minimum = ::popwins.find_data((int)(intptr_t)current_game, minimum);
+                maximum = ::popwins.find_data((int)(intptr_t)&::popwins, max_victory);
                 minimum = conquest_game.random.get(minimum, maximum + 1);
                 current_game = &game;
                 current_game->info.popwin = (unsigned char)minimum;
                 break;
 
             case VICTORY_ECONOMIC:
-                minimum = ::econwins.find_data((int)current_game, minimum);
-                maximum = ::econwins.find_data((int)&::econwins, max_victory);
+                minimum = ::econwins.find_data((int)(intptr_t)current_game, minimum);
+                maximum = ::econwins.find_data((int)(intptr_t)&::econwins, max_victory);
                 minimum = conquest_game.random.get(minimum, maximum + 1);
                 current_game = &game;
                 current_game->info.econwin = (unsigned char)minimum;

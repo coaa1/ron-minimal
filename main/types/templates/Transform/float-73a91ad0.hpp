@@ -50,4 +50,4 @@ public:
     void set(const Quat<float> &, const Quat<float> &, const Vector<float> &, const Vector<float> &, const float);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Transform<float>) == 48, "Transform<float>: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(Transform<float>) == 48, "Transform<float>: PDB size 0x30");

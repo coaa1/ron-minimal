@@ -9,4 +9,4 @@ public:
     unsigned __int64 m_hSteamLeaderboard;  // +0x0000 (8)
     unsigned char m_bLeaderboardFound;  // +0x0008 (1)
 };
-static_assert(sizeof(LeaderboardFindResult_t) == 16, "LeaderboardFindResult_t: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderboardFindResult_t) == 16, "LeaderboardFindResult_t: PDB size 0x10");

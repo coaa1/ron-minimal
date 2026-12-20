@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 36 (game 32, template-instantiation 4)
+#include "../basic/arraygrow.hpp"
 #include "TerrainMap.hpp"
 #include <cstdlib>
 #include "../types/IFaceEditorMain.hpp"
@@ -190,8 +191,7 @@ __declspec(noinline) int Array<short>::make_valid(int index)
     if (size < index) {
         int extra = index - size;
         if (extra >= 1) {
-            int step = increment < 0 ? size : increment;
-            if (extra <= step) extra = increment < 0 ? size : increment;
+            extra = grow_amount(*this, extra);
             ArrayBaseSimpleCopy<short>::increase_size(extra);
         }
     }
@@ -512,8 +512,9 @@ __declspec(noinline) void TerrainMap::draw_highlight(int x, int y)
     } else if (draw_type == MAP_CLIFF) {
         cliff_num = editor->cur_cliff_type;
         cliff_size = editor->cur_cliff_size;
+        // Safe truncation: verify_placement never reads its final mnt_space argument.
         int valid = ::cliffs.verify_placement(
-            x, y, cliff_size, cliff_num, 0, reinterpret_cast<int>(editor));
+            x, y, cliff_size, cliff_num, 0, (int)(intptr_t)editor);
         if (cliff_num < ::cliffs.template_coverage[cliff_size].length) {
             WCoordList *coverage = ::cliffs.template_coverage[cliff_size].list[cliff_num];
             for (int i = 0; i < coverage->length; ++i) {
@@ -646,7 +647,8 @@ void TerrainMap::draw(int x, int y, unsigned char value)
         }
     } else if (draw_type != MAP_RIVER) {
         if (draw_type == MAP_CLIFF) {
-            if (!::cliffs.verify_placement(x, y, cliff_size, cliff_num, 0, (int)this)) return;
+            // Safe truncation: verify_placement never reads its final mnt_space argument.
+            if (!::cliffs.verify_placement(x, y, cliff_size, cliff_num, 0, (int)(intptr_t)this)) return;
             WCoordList *coverage = ::cliffs.template_coverage[cliff_size].list[cliff_num];
             int count = coverage->length;
             WCoordData *points = coverage->list;

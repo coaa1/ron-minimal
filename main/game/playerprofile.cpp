@@ -54,6 +54,11 @@ namespace Crossplay { __declspec(dllimport) ICrossPlayService * __cdecl Service(
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../types/templates/Array/HierObj-c9365f37.hpp"
+#include "../basic/arraygrow.h"
+#endif
 #include "../types/templates/ObjectArray/GameSpyBuddyRequest-5478ad1a.emit.bodies.hpp"  // elem_bodies.py
 #include "../globals/bighuge/graphsys.hpp"
 #include "../globals/game/game.hpp"
@@ -812,8 +817,9 @@ int PlayerProfile::is_ignored(int id)
 String PlayerProfile::get_record_game_directory()
 {
     String result;
+    // prefs_get's String overload ignores defaults; no pointer is retained.
     result = prefs_get(int_str_array->list[ISTR_RECORDGAMEDIRECTORY],
-                       EMPTY_STRING, 1, (int)this);
+                       EMPTY_STRING, 1, (int)(intptr_t)this);
 
     if (result.curr_len == 0) {
         wchar_t path[262];
@@ -2623,11 +2629,19 @@ void PlayerProfile::default_video()
             }
             Camera &camera = MiscAccess::camera;
             camera.camera_changed = 1;
+#if defined(_WIN64)
+            // Grow and store actual HierObj pointers, which are eight bytes on x64.
+            Array<HierObj *> &updates = HierObj::update_array;
+            if (updates.size <= updates.length)
+                array_grow(updates, updates.increment);
+            updates.list[updates.length++] = &camera;
+#else
             ArrayBaseSimpleCopy<int> &updates =
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(HierObj::update_array);
             if (updates.size <= updates.length)
                 updates.ArrayBaseSimpleCopy<int>::increase_size(updates.increment);
             updates.list[updates.length++] = reinterpret_cast<int>(&camera);
+#endif
             camera.up_to_date = 0;
             mask = (mask << 1) | (static_cast<signed char>(mask) < 0);
         }
@@ -2867,7 +2881,8 @@ String PlayerProfile::get_save_directory()
     String save_directory;
     // 18 Nov 2026 (gc39, start g39c): the original 005d09fa reads int_str_array (mov eax,[0xc06378]; +0x1a374 =
     // list[5369]), not loc_str_array: the localized table's entry there is no String (kernel32 profile parser fault)
-    save_directory = prefs_get(int_str_array->list[ISTR_SAVEDIRECTORY], EMPTY_STRING, 1, (int)this);
+    // prefs_get's String overload ignores defaults; no pointer is retained.
+    save_directory = prefs_get(int_str_array->list[ISTR_SAVEDIRECTORY], EMPTY_STRING, 1, (int)(intptr_t)this);
 
     wchar_t path[260];
     if (save_directory.curr_len == 0) {
@@ -2940,7 +2955,8 @@ int PlayerProfile::get_last()
     String name;
     int last;
     {
-        Prefs prefs(prefs2_file, prefs2_key, (int)this);
+        // The constructor ignores format; the truncated value is never used.
+        Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)this);
         last = prefs.get(int_str_array->list[ISTR_FORCE_PROFILE_MENU], 0, 1, 0);
     }
     if (last)

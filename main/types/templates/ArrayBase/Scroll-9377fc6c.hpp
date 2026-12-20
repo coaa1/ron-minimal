@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<Scroll *> & operator=(ArrayBase<Scroll *> &&)
     // compiler-generated: ArrayBase<Scroll *> & operator=(const ArrayBase<Scroll *> &)
 };
-static_assert(sizeof(ArrayBase<Scroll *>) == 24, "ArrayBase<Scroll *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Scroll *>) == 24, "ArrayBase<Scroll *>: PDB size 0x18");

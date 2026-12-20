@@ -966,8 +966,25 @@ unsigned int SyncLogger::numEntriesCurrentFrame() const
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_basic_Skybox_SyncLogger.obj_37b45125/00a2f270.c
 // SOURCE: main/basic/skybox_synclogger.cpp:131
 // STATUS: unowned
+#if defined(_WIN64)
+// Use named members: the string internals and mFile move in the x64 layout.
+unsigned int SyncLogLineEntry::Bytes() const
+{
+    return static_cast<unsigned int>(9u + mText.size() + strlen(mFile));
+}
+#endif
+
 float SyncLogger::calcSizeInMB() const
 {
+#if defined(_WIN64)
+    size_t size = sizeof(*this);
+    for (const auto &entry : mHeaderInfo)
+        size += entry.Bytes();
+    for (const auto &frame : mFrameSyncData)
+        for (const auto &entry : frame)
+            size += entry.Bytes();
+    return static_cast<float>(static_cast<double>(size)) * 9.5367431640625e-7f;
+#else
     int size = 0;
     auto headerEnd = mHeaderInfo.end();
     for (auto entry = mHeaderInfo.begin(); entry != headerEnd; ++entry)
@@ -1007,6 +1024,7 @@ float SyncLogger::calcSizeInMB() const
     }
     unsigned int totalSize = static_cast<unsigned int>(size) + 0xc0;
     return static_cast<float>(static_cast<double>(totalSize)) * 9.5367431640625e-7f;
+#endif
 }
 
 // FUNCTION: riseofnations 0x00a2f350 121

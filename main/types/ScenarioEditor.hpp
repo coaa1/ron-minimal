@@ -50,7 +50,7 @@ public:
         // compiler-generated: ScenarioEditor::new_mountain & operator=(ScenarioEditor::new_mountain &&)
         // compiler-generated: ScenarioEditor::new_mountain & operator=(const ScenarioEditor::new_mountain &)
     };
-    static_assert(sizeof(new_mountain) == 12, "ScenarioEditor::new_mountain: PDB size 0xc");
+    static_assert(sizeof(void *) == 8 || sizeof(new_mountain) == 12, "ScenarioEditor::new_mountain: PDB size 0xc");
     TerrainMap *terrain_map;  // +0x0024 (4)
     IFaceEditorTerrainMap *iface_terrain_map;  // +0x0028 (4)
     RiverEditor *river_editor;  // +0x002c (4)
@@ -211,4 +211,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScenarioEditor) == 516, "ScenarioEditor: PDB size 0x204");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioEditor) == 516, "ScenarioEditor: PDB size 0x204");

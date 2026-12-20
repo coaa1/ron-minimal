@@ -39,7 +39,7 @@ public:
         // compiler-generated: TerrainBorder::WCoordBorderData & operator=(const TerrainBorder::WCoordBorderData &)
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(WCoordBorderData) == 112, "TerrainBorder::WCoordBorderData: PDB size 0x70");
+    static_assert(sizeof(void *) == 8 || sizeof(WCoordBorderData) == 112, "TerrainBorder::WCoordBorderData: PDB size 0x70");
     RenderHelper large_border;  // +0x0004 (316)
     RenderHelper small_border;  // +0x0140 (316)
     RenderHelper water_border;  // +0x027c (316)
@@ -67,4 +67,4 @@ public:
     // compiler-generated: TerrainBorder & operator=(const TerrainBorder &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainBorder) == 1424, "TerrainBorder: PDB size 0x590");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainBorder) == 1424, "TerrainBorder: PDB size 0x590");

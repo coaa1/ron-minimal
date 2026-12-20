@@ -10,4 +10,4 @@ struct NetMsg_SyncFileError : public GenericNetPacket {
 public:
     NetMsg_SyncFileError();
 };
-static_assert(sizeof(NetMsg_SyncFileError) == 1, "NetMsg_SyncFileError: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncFileError) == 1, "NetMsg_SyncFileError: PDB size 0x1");

@@ -63,4 +63,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SplashScreen) == 4368, "SplashScreen: PDB size 0x1110");
+static_assert(sizeof(void *) == 8 || sizeof(SplashScreen) == 4368, "SplashScreen: PDB size 0x1110");

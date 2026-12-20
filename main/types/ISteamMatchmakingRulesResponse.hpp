@@ -16,4 +16,4 @@ public:
     // compiler-generated: ISteamMatchmakingRulesResponse & operator=(ISteamMatchmakingRulesResponse &&)
     // compiler-generated: ISteamMatchmakingRulesResponse & operator=(const ISteamMatchmakingRulesResponse &)
 };
-static_assert(sizeof(ISteamMatchmakingRulesResponse) == 4, "ISteamMatchmakingRulesResponse: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamMatchmakingRulesResponse) == 4, "ISteamMatchmakingRulesResponse: PDB size 0x4");

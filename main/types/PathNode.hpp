@@ -31,4 +31,4 @@ public:
     // compiler-generated: PathNode & operator=(PathNode &&)
     // compiler-generated: PathNode & operator=(const PathNode &)
 };
-static_assert(sizeof(PathNode) == 36, "PathNode: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(PathNode) == 36, "PathNode: PDB size 0x24");

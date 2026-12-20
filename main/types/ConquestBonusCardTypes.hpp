@@ -31,4 +31,4 @@ public:
     // compiler-generated: ConquestBonusCardTypes & operator=(const ConquestBonusCardTypes &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestBonusCardTypes) == 1940, "ConquestBonusCardTypes: PDB size 0x794");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestBonusCardTypes) == 1940, "ConquestBonusCardTypes: PDB size 0x794");

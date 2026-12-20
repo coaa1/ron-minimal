@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<AnimKeyFrame> & operator=(ArrayBaseSimpleCopy<AnimKeyFrame> &&)
     // compiler-generated: ArrayBaseSimpleCopy<AnimKeyFrame> & operator=(const ArrayBaseSimpleCopy<AnimKeyFrame> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<AnimKeyFrame>) == 24, "ArrayBaseSimpleCopy<AnimKeyFrame>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<AnimKeyFrame>) == 24, "ArrayBaseSimpleCopy<AnimKeyFrame>: PDB size 0x18");

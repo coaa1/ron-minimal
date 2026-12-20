@@ -16,4 +16,4 @@ public:
     FollowCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(FollowCommand) == 13, "FollowCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(FollowCommand) == 13, "FollowCommand: PDB size 0xd");

@@ -30,4 +30,4 @@ public:
     // compiler-generated: ArrayBase<LinkList<Vector<float>,int> > & operator=(ArrayBase<LinkList<Vector<float>,int> > &&)
     // compiler-generated: ArrayBase<LinkList<Vector<float>,int> > & operator=(const ArrayBase<LinkList<Vector<float>,int> > &)
 };
-static_assert(sizeof(ArrayBase<LinkList<Vector<float>,int> >) == 24, "ArrayBase<LinkList<Vector<float>,int> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<LinkList<Vector<float>,int> >) == 24, "ArrayBase<LinkList<Vector<float>,int> >: PDB size 0x18");

@@ -67,4 +67,4 @@ public:
     // compiler-generated: TerrainGroup & operator=(const TerrainGroup &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainGroup) == 156, "TerrainGroup: PDB size 0x9c");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainGroup) == 156, "TerrainGroup: PDB size 0x9c");

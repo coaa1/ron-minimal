@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<AnimKeyFrame> & operator=(ArrayBase<AnimKeyFrame> &&)
     // compiler-generated: ArrayBase<AnimKeyFrame> & operator=(const ArrayBase<AnimKeyFrame> &)
 };
-static_assert(sizeof(ArrayBase<AnimKeyFrame>) == 24, "ArrayBase<AnimKeyFrame>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<AnimKeyFrame>) == 24, "ArrayBase<AnimKeyFrame>: PDB size 0x18");

@@ -28,4 +28,4 @@ public:
     // compiler-generated: PtrLinkListAbstract<GatherPoint,unsigned char> & operator=(const PtrLinkListAbstract<GatherPoint,unsigned char> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrLinkListAbstract<GatherPoint,unsigned char>) == 28, "PtrLinkListAbstract<GatherPoint,unsigned char>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrLinkListAbstract<GatherPoint,unsigned char>) == 28, "PtrLinkListAbstract<GatherPoint,unsigned char>: PDB size 0x1c");

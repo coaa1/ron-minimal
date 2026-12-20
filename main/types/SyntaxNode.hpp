@@ -39,4 +39,4 @@ public:
     // compiler-generated: SyntaxNode & operator=(const SyntaxNode &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyntaxNode) == 64, "SyntaxNode: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(SyntaxNode) == 64, "SyntaxNode: PDB size 0x40");

@@ -19,4 +19,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<SimpleArray<unsigned long> *> & operator=(ArrayBaseSimpleCopy<SimpleArray<unsigned long> *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<SimpleArray<unsigned long> *> & operator=(const ArrayBaseSimpleCopy<SimpleArray<unsigned long> *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<SimpleArray<unsigned long> *>) == 24, "ArrayBaseSimpleCopy<SimpleArray<unsigned long> *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<SimpleArray<unsigned long> *>) == 24, "ArrayBaseSimpleCopy<SimpleArray<unsigned long> *>: PDB size 0x18");

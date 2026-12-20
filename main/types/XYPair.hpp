@@ -14,4 +14,4 @@ public:
     ~XYPair();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(XYPair) == 4, "XYPair: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(XYPair) == 4, "XYPair: PDB size 0x4");

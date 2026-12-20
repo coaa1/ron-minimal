@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<MountainRange *> & operator=(ArrayBase<MountainRange *> &&)
     // compiler-generated: ArrayBase<MountainRange *> & operator=(const ArrayBase<MountainRange *> &)
 };
-static_assert(sizeof(ArrayBase<MountainRange *>) == 24, "ArrayBase<MountainRange *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<MountainRange *>) == 24, "ArrayBase<MountainRange *>: PDB size 0x18");

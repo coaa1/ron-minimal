@@ -22,6 +22,10 @@
 #include "../types/ProfileInit.hpp"
 #include "../types/templates/ArrayBaseSimpleCopy/int-0bb0f8c3.hpp"
 #include "../types/StringGuts.hpp"
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *profile_init$initializer$)(void);  // DATA: riseofnations 0x00ac63fc 4
@@ -124,7 +128,8 @@ StringWrapType *Recycler<StringWrapType>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(StringWrapType) + sizeof(unsigned int))) StringWrapType[1];
+        // The array-new cookie is size_t-sized on each target.
+        node = new (malloc(sizeof(StringWrapType) + sizeof(size_t))) StringWrapType[1];
     node->type = kStringWrapType;
     node->index = 0;
     node->of_type = 0;
@@ -226,7 +231,8 @@ void TriggerType::write(ChunkWrite &chunk, int script_index)
     write_chunk_value(chunk, script_index);
     write_chunk_value(chunk, index);
     // This legacy argument is a dead register in the original String writer.
-    token.write(chunk, reinterpret_cast<int>(&chunk));
+    // String::write ignores this legacy argument; no pointer is recovered from it.
+    token.write(chunk, (int)(intptr_t)&chunk);
     end_chunk(chunk);
 }
 
@@ -418,7 +424,8 @@ void VarType::write(ChunkWrite &chunk, int script_index)
         index |= kStaticIndexFlag;
     write_chunk_value(chunk, script_index);
     write_chunk_value(chunk, index);
-    token.write(chunk, reinterpret_cast<int>(&chunk));
+    // String::write ignores this legacy argument; no pointer is recovered from it.
+    token.write(chunk, (int)(intptr_t)&chunk);
     end_chunk(chunk);
 }
 
@@ -565,12 +572,17 @@ void LocalScriptType::init(const String &name, SymType *result_type, const Strin
             {
                 static unsigned char ignore_always;
                 if (!var && !ignore_always)
-                    if (error.report((int)sym, int_str_array->list[ISTR_NULL_PARAMETER], 0, String(L"script\\symtype.cpp"), &ignore_always, 1))
+                    // Error::report ignores its first argument; truncation is harmless.
+                    if (error.report((int)(intptr_t)sym, int_str_array->list[ISTR_NULL_PARAMETER], 0, String(L"script\\symtype.cpp"), &ignore_always, 1))
                         __debugbreak();
             }
             last_default = sym->type == kConstantType ? static_cast<ConstType *>(sym) : 0;
             if (param_defaults.size <= param_defaults.length)
+#if defined(_WIN64)
+                array_grow(param_defaults, param_defaults.increment);
+#else
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(param_defaults).ArrayBaseSimpleCopy<int>::increase_size(param_defaults.increment);
+#endif
             param_defaults.list[param_defaults.length] = last_default;
             ++param_defaults.length;
             if (var->scope_modifier == kReferenceScope) {
@@ -582,7 +594,8 @@ void LocalScriptType::init(const String &name, SymType *result_type, const Strin
             {
                 static unsigned char ignore_always;
                 if (!var && !ignore_always)
-                    if (error.report((int)sym, int_str_array->list[ISTR_NULL_PARAMETER], 0, String(L"script\\symtype.cpp"), &ignore_always, 1))
+                    // Error::report ignores its first argument; truncation is harmless.
+                    if (error.report((int)(intptr_t)sym, int_str_array->list[ISTR_NULL_PARAMETER], 0, String(L"script\\symtype.cpp"), &ignore_always, 1))
                         __debugbreak();
             }
             if (last_default) {
@@ -590,13 +603,21 @@ void LocalScriptType::init(const String &name, SymType *result_type, const Strin
                 script_compiler.comp_error(String(loc_str_array_orig.list[LSTR_PARAMETER_NEEDS_DEFAULT]).parse(parameter_name), 0, 0);
             }
             if (param_defaults.size <= param_defaults.length)
+#if defined(_WIN64)
+                array_grow(param_defaults, param_defaults.increment);
+#else
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(param_defaults).ArrayBaseSimpleCopy<int>::increase_size(param_defaults.increment);
+#endif
             param_defaults.list[param_defaults.length] = 0;
             ++param_defaults.length;
         }
         var->dont_delete = 1;
         if (params.size <= params.length)
+#if defined(_WIN64)
+            array_grow(params, params.increment);
+#else
             reinterpret_cast<ArrayBaseSimpleCopy<int> &>(params).ArrayBaseSimpleCopy<int>::increase_size(params.increment);
+#endif
         params.list[params.length] = var;
         ++params.length;
     }
@@ -679,6 +700,32 @@ String StructType::get_unique_token()
 // STATUS: unowned
 OpCode *StructType::get_create_opcode(int line)
 {
+#if defined(_WIN64)
+    // Copy the typed arguments so their pointer union members keep all 64 bits.
+    OpCode *code = code_init;
+    OpArg arg1 = code->arg1;
+    OpArg arg2 = code->arg2;
+    OpCodeTypes op = code->op;
+    OpCode *result = Recycler<OpCode>::pop();
+    result->init(op, line & 0xffff);
+    result->arg2 = arg2;
+    result->arg1 = arg1;
+    code = code_init->prev;
+    while (code != 0) {
+        arg1 = code->arg1;
+        arg2 = code->arg2;
+        op = code->op;
+        OpCode *node = Recycler<OpCode>::pop();
+        node->init(op, line & 0xffff);
+        node->arg2 = arg2;
+        node->arg1 = arg1;
+        result->first->prev = node;
+        node->next = result->first;
+        result->first = node->first;
+        code = code->prev;
+    }
+    return result;
+#else
     OpCode *code = code_init;
     unsigned int arg2_type = *reinterpret_cast<volatile unsigned int *>(&code->arg2.op_arg_type);
     unsigned int arg1_type = *reinterpret_cast<volatile unsigned int *>(&code->arg1.op_arg_type);
@@ -713,6 +760,7 @@ OpCode *StructType::get_create_opcode(int line)
         return result;
     }
     return result;
+#endif
 }
 
 // FUNCTION: riseofnations 0x009db460 145
@@ -884,7 +932,8 @@ void ConstType::write(ChunkWrite &chunk, int script_index)
         {
             String returned_name = get_name();
             name = returned_name;
-            name_address = reinterpret_cast<int>(&returned_name);
+            // String::write ignores this argument; it never dereferences this address.
+            name_address = (int)(intptr_t)&returned_name;
         }
         // The original passes this expired temporary's address as a dead argument.
         name.write(chunk, name_address);
@@ -946,11 +995,17 @@ OpCode *SymType::get_create_opcode(int line)
     if (type == kVariableType || type == kConstantType)
         return of_type->get_create_opcode(line);
 
+#if defined(_WIN64)
+    // OpArg grows with its pointer union; a double is no longer large enough.
+    OpArg argument_storage[2];
+    argument_storage[0].op_arg_type = 1;
+#else
     // Preserve the original whole-OpArg copy, including tag padding. The
     // generated OpArg header does not expose those three padding bytes.
     double argument_storage[2];
     *reinterpret_cast<unsigned char *>(&argument_storage[1]) = 0;
     *reinterpret_cast<unsigned char *>(&argument_storage[0]) = 1;
+#endif
 
     OpCode *opcode = Recycler<OpCode>::pop();
     if ((unsigned short)line != 0)
@@ -960,14 +1015,23 @@ OpCode *SymType::get_create_opcode(int line)
 
     opcode->count = script_compiler.opcode_safety_list.length;
     if (script_compiler.opcode_safety_list.size <= script_compiler.opcode_safety_list.length)
+#if defined(_WIN64)
+        array_grow(script_compiler.opcode_safety_list, script_compiler.opcode_safety_list.increment);
+#else
         reinterpret_cast<ArrayBaseSimpleCopy<int> &>(script_compiler.opcode_safety_list)
             .ArrayBaseSimpleCopy<int>::increase_size(script_compiler.opcode_safety_list.increment);
+#endif
 
     script_compiler.opcode_safety_list.list[script_compiler.opcode_safety_list.length] = opcode;
     ++script_compiler.opcode_safety_list.length;
 
+#if defined(_WIN64)
+    opcode->arg1 = argument_storage[0];
+    opcode->arg2 = argument_storage[1];
+#else
     opcode->arg1 = reinterpret_cast<OpArg &>(argument_storage[0]);
     opcode->arg2 = reinterpret_cast<OpArg &>(argument_storage[1]);
+#endif
     opcode->op = OP_CREATE_SIMPLE;
     opcode->first = opcode;
     opcode->next = 0;

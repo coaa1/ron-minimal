@@ -62,6 +62,7 @@ void RiverEditor::add_point(WCoord x, WCoord y)
 // STATUS: unowned
 void RiverEditor::place()
 {
-    cur_river->calculate((int)this, 0, 0, 0);
+    // calculate ignores its first argument (is_from_load), so truncation is harmless.
+    cur_river->calculate((int)(intptr_t)this, 0, 0, 0);
     cur_river = 0;
 }

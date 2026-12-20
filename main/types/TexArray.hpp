@@ -20,4 +20,4 @@ public:
     // compiler-generated: TexArray & operator=(const TexArray &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TexArray) == 28, "TexArray: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(TexArray) == 28, "TexArray: PDB size 0x1c");

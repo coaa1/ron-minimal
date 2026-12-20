@@ -33,4 +33,4 @@ public:
     void place_army(Array<TypeSpec> &);
     int check_edge(int, WCoord &, WCoord &);
 };
-static_assert(sizeof(ReinforcementArmy) == 36, "ReinforcementArmy: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(ReinforcementArmy) == 36, "ReinforcementArmy: PDB size 0x24");

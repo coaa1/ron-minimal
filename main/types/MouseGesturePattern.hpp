@@ -22,4 +22,4 @@ public:
     // compiler-generated: MouseGesturePattern & operator=(const MouseGesturePattern &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MouseGesturePattern) == 28, "MouseGesturePattern: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(MouseGesturePattern) == 28, "MouseGesturePattern: PDB size 0x1c");

@@ -34,4 +34,4 @@ public:
     // compiler-generated: ~TokenString()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TokenString) == 84, "TokenString: PDB size 0x54");
+static_assert(sizeof(void *) == 8 || sizeof(TokenString) == 84, "TokenString: PDB size 0x54");

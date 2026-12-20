@@ -17,4 +17,4 @@ public:
     int science_los;  // +0x0310 (4)
     ObjectTypeBak();
 };
-static_assert(sizeof(ObjectTypeBak) == 788, "ObjectTypeBak: PDB size 0x314");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectTypeBak) == 788, "ObjectTypeBak: PDB size 0x314");

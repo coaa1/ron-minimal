@@ -14,4 +14,4 @@ public:
     int id;  // +0x0018 (4)
     // compiler-generated: ExplosionStruct()
 };
-static_assert(sizeof(ExplosionStruct) == 28, "ExplosionStruct: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(ExplosionStruct) == 28, "ExplosionStruct: PDB size 0x1c");

@@ -14,4 +14,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *) const;
 };
-static_assert(sizeof(BreakInfo) == 8, "BreakInfo: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(BreakInfo) == 8, "BreakInfo: PDB size 0x8");

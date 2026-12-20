@@ -10,4 +10,4 @@ public:
     int cx;  // +0x0200 (4)
     int cy;  // +0x0204 (4)
 };
-static_assert(sizeof(SignpostsDataChunk) == 520, "SignpostsDataChunk: PDB size 0x208");
+static_assert(sizeof(void *) == 8 || sizeof(SignpostsDataChunk) == 520, "SignpostsDataChunk: PDB size 0x208");

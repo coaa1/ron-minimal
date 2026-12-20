@@ -32,6 +32,6 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ICrossplayPlayer) == 4, "Crossplay::P2P::ICrossplayPlayer: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ICrossplayPlayer) == 4, "Crossplay::P2P::ICrossplayPlayer: PDB size 0x4");
 }  // namespace P2P
 }  // namespace Crossplay

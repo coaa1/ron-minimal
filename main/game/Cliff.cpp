@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <stdint.h>
 
 #include "../globals/basic/random.hpp"
 #include "../globals/game/compass.hpp"
@@ -487,6 +488,8 @@ int Cliff::init(int world_x, int world_y, DynamicBitMask &tcoord_cliffbits, Dyna
 
     // The position-table argument is dead in add_tcoord_data. Keep the original
     // bit-mask value passed in that slot; the allocated pos_table is only freed.
+    // The one-bit token (1..128) is never dereferenced; uintptr_t makes its
+    // conversion to the unused pointer parameter explicit at either width.
     unsigned char used_tiles[16];
     for (int y = 0, ty = world_y << 2; y < kTilesPerCoord; ++y, ++ty) {
         for (int x = 0; x < kTilesPerCoord; ++x) {
@@ -497,13 +500,13 @@ int Cliff::init(int world_x, int world_y, DynamicBitMask &tcoord_cliffbits, Dyna
                 bool present = (tcoord_cliffbits.ptr[index] & bit) != 0;
                 if (present) {
                     add_tcoord_data(x, y, world_x * 4 + x, ty, tcoord_cliffbits,
-                                   remap_table, (unsigned char *)bit, share_table, 0);
+                                   remap_table, (unsigned char *)(uintptr_t)bit, share_table, 0);
                     mapped_verts[y * 4 + x] = (short)tile_count++;
                     used_tiles[y * 4 + x] = 1;
                 }
                 if ((tcoord_blendbits.ptr[index] & bit) != 0 && !present) {
                     add_tcoord_data(x, y, world_x * 4 + x, ty, tcoord_cliffbits,
-                                   remap_table, (unsigned char *)bit, share_table, 1);
+                                   remap_table, (unsigned char *)(uintptr_t)bit, share_table, 1);
                     mapped_verts[y * 4 + x] = (short)tile_count++;
                     used_tiles[y * 4 + x] = 1;
                 }

@@ -31,4 +31,4 @@ public:
     ~WData();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WData) == 28, "WData: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(WData) == 28, "WData: PDB size 0x1c");

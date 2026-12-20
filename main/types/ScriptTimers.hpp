@@ -21,4 +21,4 @@ public:
     // compiler-generated: ScriptTimers & operator=(const ScriptTimers &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptTimers) == 40, "ScriptTimers: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptTimers) == 40, "ScriptTimers: PDB size 0x28");

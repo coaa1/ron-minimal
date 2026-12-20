@@ -19,4 +19,4 @@ public:
     void log_data(Log *) const;
     int is_valid() const;
 };
-static_assert(sizeof(DockData) == 10, "DockData: PDB size 0xa");
+static_assert(sizeof(void *) == 8 || sizeof(DockData) == 10, "DockData: PDB size 0xa");

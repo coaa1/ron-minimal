@@ -43,4 +43,4 @@ public:
     // compiler-generated: Balance & operator=(const Balance &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Balance) == 486104, "Balance: PDB size 0x76ad8");
+static_assert(sizeof(void *) == 8 || sizeof(Balance) == 486104, "Balance: PDB size 0x76ad8");

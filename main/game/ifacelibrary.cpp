@@ -1083,7 +1083,7 @@ void IFaceLibrary::init(Window *parent)
 
     if (static_cast<IFaceWindow *>(this)->init(&element, 0, 0, 0, parent) == 0) {
         int index = iface_render_manager.packets.find(
-            int_str_array->list[ISTR_TEX_LIBRARY_3], (int)this);
+            int_str_array->list[ISTR_TEX_LIBRARY_3], (int)(intptr_t)this); // find ignores this hint; truncation is harmless.
         if (index >= 0 && iface_render_manager.packets.list[index] != 0) {
             auto packet = iface_render_manager.packets.list[index];
             PixFormat format = packet->texture.get_pixformat();

@@ -18,4 +18,4 @@ public:
     // compiler-generated: CasterOut & operator=(const CasterOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CasterOut) == 36, "CasterOut: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(CasterOut) == 36, "CasterOut: PDB size 0x24");

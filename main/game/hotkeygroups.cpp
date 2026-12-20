@@ -80,17 +80,30 @@ static __forceinline bool contains_object(const GroupData &group, int object)
 // FUNCLET: 0x00a64bf0 8 __unwindfunclet$?init@?$Array@VHotKeyGroup@@@@QAEHHH@Z$0
 
 
+#if defined(_WIN64)
+int Array<HotKeyGroup>::init(int count, int)
+{
+    // The recovered x86 body uses this as a count; callers now pass count normally.
+    delete[] ::hotkey_groups.list.list;
+    ::hotkey_groups.list.size = count;
+    if (count > 0)
+        // Let the compiler reserve its pointer-sized array cookie and check overflow.
+        ::hotkey_groups.list.list = new (std::nothrow) HotKeyGroup[count];
+    return 0;
+}
+#else
 int Array<HotKeyGroup>::init(int, int)
 {
     delete[] ::hotkey_groups.list.list;
     ::hotkey_groups.list.size = (int)this;
     if ((int)this > 0) {
-        unsigned __int64 bytes = (unsigned __int64)(unsigned int)this * sizeof(HotKeyGroup) + sizeof(unsigned int);
+        unsigned __int64 bytes = (unsigned __int64)(unsigned int)this * sizeof(HotKeyGroup) + sizeof(size_t);
         void *memory = malloc(bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes);
         ::hotkey_groups.list.list = memory ? new (memory) HotKeyGroup[(int)this] : 0;
     }
     return 0;
 }
+#endif
 
 // FUNCTION: riseofnations 0x00480290 526
 // SYMBOL: Array<HotKeyGroup>::walk_data
@@ -475,7 +488,12 @@ void HotKeyGroups::clear()
     if (::hotkey_groups.list.size < kTotalGroups) {
         delete[] ::hotkey_groups.list.list;
         ::hotkey_groups.list.size = kTotalGroups;
-        ::hotkey_groups.list.list = new (::operator new(kTotalGroups * sizeof(HotKeyGroup) + sizeof(int))) HotKeyGroup[kTotalGroups];
+#if defined(_WIN64)
+        // Array new supplies the x64 cookie instead of assuming a four-byte header.
+        ::hotkey_groups.list.list = new HotKeyGroup[kTotalGroups];
+#else
+        ::hotkey_groups.list.list = new (::operator new(kTotalGroups * sizeof(HotKeyGroup) + sizeof(size_t))) HotKeyGroup[kTotalGroups];
+#endif
     }
     ::hotkey_groups.list.length = kTotalGroups;
     for (int i = 0; i < kTotalGroups; ++i) {

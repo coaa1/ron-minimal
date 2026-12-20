@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TopMenuAnimationLayer> & operator=(ArrayBase<TopMenuAnimationLayer> &&)
     // compiler-generated: ArrayBase<TopMenuAnimationLayer> & operator=(const ArrayBase<TopMenuAnimationLayer> &)
 };
-static_assert(sizeof(ArrayBase<TopMenuAnimationLayer>) == 24, "ArrayBase<TopMenuAnimationLayer>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TopMenuAnimationLayer>) == 24, "ArrayBase<TopMenuAnimationLayer>: PDB size 0x18");

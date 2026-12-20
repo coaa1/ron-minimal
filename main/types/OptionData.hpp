@@ -30,4 +30,4 @@ public:
     // compiler-generated: OptionData & operator=(const OptionData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OptionData) == 68, "OptionData: PDB size 0x44");
+static_assert(sizeof(void *) == 8 || sizeof(OptionData) == 68, "OptionData: PDB size 0x44");

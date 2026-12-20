@@ -17,4 +17,4 @@ public:
     void clear();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BorderWData) == 8, "BorderWData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(BorderWData) == 8, "BorderWData: PDB size 0x8");

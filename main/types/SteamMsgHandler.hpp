@@ -19,4 +19,4 @@ public:
     // compiler-generated: SteamMsgHandler & operator=(SteamMsgHandler &&)
     // compiler-generated: SteamMsgHandler & operator=(const SteamMsgHandler &)
 };
-static_assert(sizeof(SteamMsgHandler) == 4, "SteamMsgHandler: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(SteamMsgHandler) == 4, "SteamMsgHandler: PDB size 0x4");

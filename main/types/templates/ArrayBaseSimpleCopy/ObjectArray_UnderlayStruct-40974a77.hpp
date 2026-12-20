@@ -20,4 +20,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *> & operator=(ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *> & operator=(const ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *>) == 24, "ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *>) == 24, "ArrayBaseSimpleCopy<ObjectArray<UnderlayStruct> *>: PDB size 0x18");

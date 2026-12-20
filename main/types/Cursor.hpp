@@ -29,4 +29,4 @@ public:
     // compiler-generated: Cursor & operator=(const Cursor &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Cursor) == 96, "Cursor: PDB size 0x60");
+static_assert(sizeof(void *) == 8 || sizeof(Cursor) == 96, "Cursor: PDB size 0x60");

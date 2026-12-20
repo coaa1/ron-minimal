@@ -407,7 +407,7 @@ void SysMessage::OnChar(unsigned int) {}
 
 // ALIAS: ?OnJackalTimer@SysMessage@@UAEXK@Z
 // AT: 0x0051ad60 shape empty-unopt (empty body); rep ?OnChar@SysMessage@@UAEXI@Z; class SysMessage; belongs: main/bighuge/window.cpp
-void SysMessage::OnJackalTimer(unsigned long)
+void SysMessage::OnJackalTimer(ULONG_PTR)
 {
 }
 
@@ -3166,7 +3166,7 @@ void Window::set_focus() { if (!(style & 0x10000)) set_focus(0, 0); else if (par
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_bighuge_window.obj_db1fbcf4/00a542e0.c
 // SOURCE: main/bighuge/window.cpp:4414
 // STATUS: exact
-void Window::set_id(int value) { if (id == value) return; id = value; if (get_parent()) get_parent()->on_child_id_changed(); }
+void Window::set_id(intptr_t value) { if (id == value) return; id = value; if (get_parent()) get_parent()->on_child_id_changed(); }
 
 // FUNCTION: riseofnations 0x00a54330 93
 // SYMBOL: Window::set_id_string

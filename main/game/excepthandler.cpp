@@ -100,12 +100,31 @@ void ExceptHandler::make_other_info(char *other_info)
     {
         output += sprintf_s(output, kTraceBufferSize - strlen(output), "Invalid %s", record->ExceptionInformation[0] ? "write" : "read");
         if (record->NumberParameters > 1)
+#if defined(_WIN64)
+            output += sprintf_s(output, kTraceBufferSize - strlen(output), " at 0x%016llX",
+                                static_cast<unsigned long long>(record->ExceptionInformation[1]));
+#else
             output += sprintf_s(output, kTraceBufferSize - strlen(output), " at 0x%08X", record->ExceptionInformation[1]);
+#endif
         output += sprintf_s(output, kTraceBufferSize - strlen(output), "\r\n");
     }
 
     output += sprintf_s(output, kTraceBufferSize - strlen(output), "Thread ID: 0x%08X\r\n", GetCurrentThreadId());
 
+#if defined(_WIN64)
+    // x64 (26 Nov 2026): the same dump with the x64 register set
+    const struct { const char *name; DWORD64 value; } regs[] = {
+        {"RAX", context->Rax}, {"RBX", context->Rbx}, {"RCX", context->Rcx}, {"RDX", context->Rdx},
+        {"RSI", context->Rsi}, {"RDI", context->Rdi}, {"RBP", context->Rbp}, {"RSP", context->Rsp},
+        {"R8", context->R8}, {"R9", context->R9}, {"R10", context->R10}, {"R11", context->R11},
+        {"R12", context->R12}, {"R13", context->R13}, {"R14", context->R14}, {"R15", context->R15},
+        {"RIP", context->Rip}};
+    for (int i = 0; i < (int)(sizeof(regs) / sizeof(regs[0])); ++i)
+        output += sprintf_s(output, kTraceBufferSize - strlen(output), "%s= 0x%016llX%s", regs[i].name,
+                            (unsigned long long)regs[i].value, i % 4 == 3 ? "\r\n" : " ");
+    sprintf_s(output, kTraceBufferSize - strlen(output), "\r\nEFL= 0x%08X CS= 0x%04X SS= 0x%04X\r\n",
+              context->EFlags, static_cast<unsigned short>(context->SegCs), static_cast<unsigned short>(context->SegSs));
+#else
     output += sprintf_s(output, kTraceBufferSize - strlen(output), "EAX= 0x%08X ", context->Eax);
     output += sprintf_s(output, kTraceBufferSize - strlen(output), "CS= 0x%04X ", static_cast<unsigned short>(context->SegCs));
     output += sprintf_s(output, kTraceBufferSize - strlen(output), "EIP= 0x%08X ", context->Eip);
@@ -130,6 +149,7 @@ void ExceptHandler::make_other_info(char *other_info)
     output += sprintf_s(output, kTraceBufferSize - strlen(output), "STAT= 0x%04X ", static_cast<unsigned short>(context->FloatSave.StatusWord));
     output += sprintf_s(output, kTraceBufferSize - strlen(output), "TAG= 0x%04X ", static_cast<unsigned short>(context->FloatSave.TagWord));
     sprintf_s(output, kTraceBufferSize - strlen(output), "\r\n");
+#endif
 }
 
 // FUNCTION: riseofnations 0x0092e190 1046
@@ -151,14 +171,23 @@ char *ExceptHandler::make_stack_trace(char *trace_buffer, int max_size)
     char name[kFrameTextSize];
     char symbol_buffer[sizeof(IMAGEHLP_SYMBOL) + 512];
     DWORD displacement;
+    DWORD_PTR symbol_displacement;
 
     memset(&frame, 0, sizeof(frame));
     _CONTEXT *saved_context = context;
+#if defined(_WIN64)
+    frame.AddrPC.Offset = saved_context->Rip;
+    frame.AddrStack.Offset = saved_context->Rsp;
+    frame.AddrFrame.Offset = saved_context->Rbp;
+    const DWORD machine = IMAGE_FILE_MACHINE_AMD64;
+#else
     frame.AddrPC.Offset = saved_context->Eip;
-    frame.AddrPC.Mode = AddrModeFlat;
     frame.AddrStack.Offset = saved_context->Esp;
-    frame.AddrStack.Mode = AddrModeFlat;
     frame.AddrFrame.Offset = saved_context->Ebp;
+    const DWORD machine = IMAGE_FILE_MACHINE_I386;
+#endif
+    frame.AddrPC.Mode = AddrModeFlat;
+    frame.AddrStack.Mode = AddrModeFlat;
     frame.AddrFrame.Mode = AddrModeFlat;
 
     IMAGEHLP_SYMBOL *symbol = reinterpret_cast<IMAGEHLP_SYMBOL *>(symbol_buffer);
@@ -168,7 +197,7 @@ char *ExceptHandler::make_stack_trace(char *trace_buffer, int max_size)
     memset(last_module, 0, sizeof(last_module));
     int length = 0;
 
-    if (!StackWalk(IMAGE_FILE_MACHINE_I386, process_id, GetCurrentThread(),
+    if (!StackWalk(machine, process_id, GetCurrentThread(),
                    &frame, saved_context,
                    0, SymFunctionTableAccess, SymGetModuleBase, 0))
         return trace_buffer;
@@ -195,17 +224,29 @@ char *ExceptHandler::make_stack_trace(char *trace_buffer, int max_size)
 
         output += sprintf_s(output, kFrameTextSize - strlen(output), "    ");
 
-        if (!SymGetSymFromAddr(process_id, frame.AddrPC.Offset, &displacement, symbol)) {
+        if (!SymGetSymFromAddr(process_id, frame.AddrPC.Offset, &symbol_displacement, symbol)) {
+#if defined(_WIN64)
+            output += sprintf_s(output, kFrameTextSize - strlen(output),
+                           "[No Info] Frame Offset: 0x%016llX",
+                           static_cast<unsigned long long>(frame.AddrPC.Offset));
+#else
             output += sprintf_s(output, kFrameTextSize - strlen(output),
                            "[No Info] Frame Offset: 0x%08X", frame.AddrPC.Offset);
+#endif
         } else {
             UnDecorateSymbolName(symbol->Name, name, sizeof(name), 3);
+#if defined(_WIN64)
+            // AMD64 FuncTableEntry is unwind metadata, not the x86 FPO_DATA layout.
+            // STACKFRAME64 exposes only four possible argument slots.
+            const int parameter_count = sizeof(frame.Params) / sizeof(frame.Params[0]);
+#else
             FPO_DATA *entry = static_cast<FPO_DATA *>(frame.FuncTableEntry);
             int parameter_count;
             if (entry != 0)
                 parameter_count = entry->cdwParams;
             else
                 parameter_count = 4;
+#endif
             parse_params(output, name, frame.Params, parameter_count);
         }
 
@@ -227,7 +268,7 @@ char *ExceptHandler::make_stack_trace(char *trace_buffer, int max_size)
         }
 
         strcpy_s(last_module, sizeof(last_module), module_name);
-    } while (StackWalk(IMAGE_FILE_MACHINE_I386, process_id, GetCurrentThread(),
+    } while (StackWalk(machine, process_id, GetCurrentThread(),
                        &frame, context,
                        0, SymFunctionTableAccess, SymGetModuleBase, 0));
 
@@ -242,7 +283,7 @@ char *ExceptHandler::make_stack_trace(char *trace_buffer, int max_size)
 // SOURCE: main/game/excepthandler.cpp:219
 // STATUS: unowned
 void ExceptHandler::parse_params(char *&output, char *symbol_string,
-                                 unsigned long *params, int num_params)
+                                 DWORD_PTR *params, int num_params)
 {
     char *token_context;
     int parameter_index = 0;
@@ -258,7 +299,12 @@ void ExceptHandler::parse_params(char *&output, char *symbol_string,
         } else if (_stricmp(parameter_type, "void") == 0) {
             output += sprintf_s(output, kFrameTextSize - strlen(output), ")");
         } else {
+#if defined(_WIN64)
+            output += sprintf_s(output, kFrameTextSize - strlen(output), " 0x%016llX, ",
+                                static_cast<unsigned long long>(*params));
+#else
             output += sprintf_s(output, kFrameTextSize - strlen(output), " 0x%08X, ", *params);
+#endif
         }
         parameter_index = 1;
     }
@@ -280,8 +326,13 @@ void ExceptHandler::parse_params(char *&output, char *symbol_string,
             output += sprintf_s(output, kFrameTextSize - strlen(output), " %g, ",
                                 static_cast<double>(params[parameter_index]));
         } else if (_stricmp(parameter_type, "void") != 0) {
+#if defined(_WIN64)
+            output += sprintf_s(output, kFrameTextSize - strlen(output), " 0x%016llX, ",
+                                static_cast<unsigned long long>(params[parameter_index]));
+#else
             output += sprintf_s(output, kFrameTextSize - strlen(output), " 0x%08X, ",
                                 params[parameter_index]);
+#endif
         }
         ++parameter_index;
     }
@@ -294,8 +345,8 @@ void ExceptHandler::parse_params(char *&output, char *symbol_string,
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_excepthandler.obj_2eec09e4/0092e8a0.c
 // SOURCE: main/game/excepthandler.cpp:162
 // STATUS: unowned
-int __stdcall ExceptHandler::handler_dialog_proc(
-    HWND__ *dialog, unsigned int uMsg, unsigned int wParam, long lParam)
+INT_PTR __stdcall ExceptHandler::handler_dialog_proc(
+    HWND__ *dialog, unsigned int uMsg, WPARAM wParam, LPARAM lParam)
 {
     if (uMsg == WM_INITDIALOG) {
         if (lParam != 0)
@@ -334,7 +385,8 @@ void ExceptHandler::init_dialog(HWND__ *dlg)
     if (record->ExceptionFlags != 0 || record->ExceptionCode == EXCEPTION_STACK_OVERFLOW)
         EnableWindow(GetDlgItem(dlg, IDOK), 0);
     // Keep the recovered unused size argument; make_stack_trace ignores it.
-    char *end = make_stack_trace(buffer, (int)this);
+    // Truncation is safe: make_stack_trace ignores this recovered size argument.
+    char *end = make_stack_trace(buffer, (int)(INT_PTR)this);
     make_other_info(end);
     FILE *file;
     fopen_s(&file, "exception_log.txt", "w");
@@ -354,14 +406,14 @@ void ExceptHandler::init_dialog(HWND__ *dlg)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_excepthandler.obj_2eec09e4/0092ea10.c
 // SOURCE: main/game/excepthandler.cpp:45
 // STATUS: unowned
-int ExceptHandler::load_module(void *addr, char *module_name, unsigned long &module_base)
+int ExceptHandler::load_module(void *addr, char *module_name, ULONG_PTR &module_base)
 {
-    const unsigned long known_base = module_base;
+    const ULONG_PTR known_base = module_base;
     if (known_base == 0) {
         MEMORY_BASIC_INFORMATION memory;
         if (VirtualQuery(addr, &memory, sizeof(memory)) == 0)
             return 1;
-        module_base = reinterpret_cast<unsigned long>(memory.AllocationBase);
+        module_base = reinterpret_cast<ULONG_PTR>(memory.AllocationBase);
     }
     if (GetModuleFileNameA(reinterpret_cast<HMODULE>(module_base), module_name, kModuleNameSize) == 0)
         return 2;

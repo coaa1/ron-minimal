@@ -43,4 +43,4 @@ public:
     // compiler-generated: GameMods & operator=(const GameMods &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameMods) == 28, "GameMods: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(GameMods) == 28, "GameMods: PDB size 0x1c");

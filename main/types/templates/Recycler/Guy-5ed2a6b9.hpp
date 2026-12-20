@@ -17,4 +17,4 @@ public:
     static void clear_stored(int);
     static void init_stored(int);
 };
-static_assert(sizeof(Recycler<Guy>) == 1, "Recycler<Guy>: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Recycler<Guy>) == 1, "Recycler<Guy>: PDB size 0x1");

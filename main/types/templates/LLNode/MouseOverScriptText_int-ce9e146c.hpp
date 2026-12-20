@@ -33,4 +33,4 @@ public:
     void log_data_ptr(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LLNode<MouseOverScriptText *,int>) == 16, "LLNode<MouseOverScriptText *,int>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(LLNode<MouseOverScriptText *,int>) == 16, "LLNode<MouseOverScriptText *,int>: PDB size 0x10");

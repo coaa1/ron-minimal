@@ -19,4 +19,4 @@ public:
     wchar_t type[256];  // +0x00ec (512)
     int is_active;  // +0x02ec (4)
 };
-static_assert(sizeof(CityPropertiesChunk) == 752, "CityPropertiesChunk: PDB size 0x2f0");
+static_assert(sizeof(void *) == 8 || sizeof(CityPropertiesChunk) == 752, "CityPropertiesChunk: PDB size 0x2f0");

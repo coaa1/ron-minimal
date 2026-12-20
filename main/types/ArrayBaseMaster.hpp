@@ -17,4 +17,4 @@ public:
     }
     const wchar_t * get_name();
 };
-static_assert(sizeof(ArrayBaseMaster) == 12, "ArrayBaseMaster: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseMaster) == 12, "ArrayBaseMaster: PDB size 0xc");

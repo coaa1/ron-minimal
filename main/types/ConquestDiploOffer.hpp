@@ -24,4 +24,4 @@ public:
     // compiler-generated: ConquestDiploOffer & operator=(ConquestDiploOffer &&)
     // compiler-generated: ConquestDiploOffer & operator=(const ConquestDiploOffer &)
 };
-static_assert(sizeof(ConquestDiploOffer) == 4, "ConquestDiploOffer: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestDiploOffer) == 4, "ConquestDiploOffer: PDB size 0x4");

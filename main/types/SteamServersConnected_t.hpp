@@ -6,4 +6,4 @@
 // DEFINED: e:\agent\_work\2\s\main\steamworks_sdk\sdk\public\steam\isteamuser.h:215
 struct SteamServersConnected_t {
 };
-static_assert(sizeof(SteamServersConnected_t) == 1, "SteamServersConnected_t: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(SteamServersConnected_t) == 1, "SteamServersConnected_t: PDB size 0x1");

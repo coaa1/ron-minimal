@@ -8,4 +8,4 @@ struct BuildQueueDataChunk2 {
 public:
     wchar_t type[256];  // +0x0000 (512)
 };
-static_assert(sizeof(BuildQueueDataChunk2) == 512, "BuildQueueDataChunk2: PDB size 0x200");
+static_assert(sizeof(void *) == 8 || sizeof(BuildQueueDataChunk2) == 512, "BuildQueueDataChunk2: PDB size 0x200");

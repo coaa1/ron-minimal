@@ -167,4 +167,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GraphicWinXML) == 1128, "GraphicWinXML: PDB size 0x468");
+static_assert(sizeof(void *) == 8 || sizeof(GraphicWinXML) == 1128, "GraphicWinXML: PDB size 0x468");

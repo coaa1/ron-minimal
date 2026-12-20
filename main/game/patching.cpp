@@ -7,14 +7,15 @@
 #include "patching.hpp"
 #include "../types/Version.hpp"
 #include "../types/String.hpp"
+#include <stdint.h>
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include "../globals/game/game.hpp"
 
 static __forceinline void format_current_version(const Patching *patching)
 {
     char version_buffer[128];
-    // The original passes this as the unused version-format flags argument.
-    String version_text = current_version.get_string(reinterpret_cast<int>(patching));
+    // Safe to truncate: get_string ignores this version-format flags argument.
+    String version_text = current_version.get_string(static_cast<int>(reinterpret_cast<intptr_t>(patching)));
     if (version_text.data)
         version_text.fill(version_buffer, sizeof(version_buffer), 0);
     else

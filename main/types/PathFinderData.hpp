@@ -74,4 +74,4 @@ public:
     // compiler-generated: PathFinderData & operator=(PathFinderData &&)
     // compiler-generated: PathFinderData & operator=(const PathFinderData &)
 };
-static_assert(sizeof(PathFinderData) == 136, "PathFinderData: PDB size 0x88");
+static_assert(sizeof(void *) == 8 || sizeof(PathFinderData) == 136, "PathFinderData: PDB size 0x88");

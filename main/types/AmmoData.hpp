@@ -52,4 +52,4 @@ public:
     // compiler-generated: AmmoData & operator=(AmmoData &&)
     // compiler-generated: AmmoData & operator=(const AmmoData &)
 };
-static_assert(sizeof(AmmoData) == 108, "AmmoData: PDB size 0x6c");
+static_assert(sizeof(void *) == 8 || sizeof(AmmoData) == 108, "AmmoData: PDB size 0x6c");

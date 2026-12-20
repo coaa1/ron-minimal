@@ -57,4 +57,4 @@ public:
     // compiler-generated: CliffsData & operator=(const CliffsData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CliffsData) == 1980, "CliffsData: PDB size 0x7bc");
+static_assert(sizeof(void *) == 8 || sizeof(CliffsData) == 1980, "CliffsData: PDB size 0x7bc");

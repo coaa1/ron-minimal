@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<AchieveEvent> & operator=(ArrayBase<AchieveEvent> &&)
     // compiler-generated: ArrayBase<AchieveEvent> & operator=(const ArrayBase<AchieveEvent> &)
 };
-static_assert(sizeof(ArrayBase<AchieveEvent>) == 24, "ArrayBase<AchieveEvent>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<AchieveEvent>) == 24, "ArrayBase<AchieveEvent>: PDB size 0x18");

@@ -1103,24 +1103,24 @@ int System::init_cmdlineopts(char *command_line)
         }
 
         if (opt.String::operator==(static_cast<const String &>(
-                int_str_array->list[0x1ef3c / sizeof(String)]))) {
+                int_str_array->list[ISTR_CMD_INI_FILE]))) {
             prefs_file = opt.next();
         } else if (opt.String::operator==(static_cast<const String &>(
-                       int_str_array->list[0x1ef50 / sizeof(String)]))) {
+                       int_str_array->list[ISTR_CMD_AUTOMATION]))) {
             ::sys.automation = 1;
         } else if (opt.String::operator==(static_cast<const String &>(
-                       int_str_array->list[0x1ef64 / sizeof(String)]))) {
+                       int_str_array->list[ISTR_CMD_CONFIG]))) {
             value = opt.next();
 
             if (value.get_ext() == static_cast<const String &>(
-                    int_str_array->list[0x16e18 / sizeof(String)])) {
+                    int_str_array->list[ISTR_REPLAY_EXTENSION])) {
                 ::sys.playback_file = value;
             } else if (value.get_ext() == static_cast<const String &>(
-                           int_str_array->list[0x1ef78 / sizeof(String)])) {
+                           int_str_array->list[ISTR_CONFIG_EXTENSION])) {
                 ::sys.autostart_file = value;
             }
         } else if (opt.String::operator==(static_cast<const String &>(
-                       int_str_array->list[0x1ef8c / sizeof(String)]))) {
+                       int_str_array->list[ISTR_CMD_DISTRIBUTION]))) {
             value = opt.next();
 
             const wchar_t *text;
@@ -1134,11 +1134,11 @@ int System::init_cmdlineopts(char *command_line)
             ::sys.patch_distribution =
                 String::convert_int(text, value.curr_len, 0);
         } else if (opt.String::operator==(static_cast<const String &>(
-                       int_str_array->list[0x1efa0 / sizeof(String)]))) {
+                       int_str_array->list[ISTR_CMD_EXECUTABLE]))) {
             value = opt.next();
             ::sys.exe_patch = value.num(0);
         } else if (opt.String::operator==(static_cast<const String &>(
-                       int_str_array->list[0x1efb4 / sizeof(String)]))) {
+                       int_str_array->list[ISTR_CMD_TOUCH_PATCH]))) {
             Patching patching;
             patching.touch_patch();
             return 1;
@@ -1228,7 +1228,7 @@ int System::init_sound(bool param_1)
 
     if (param_1) {
         Prefs prefs(prefs2_file, prefs2_key, 0);
-        result = prefs.get(*(int_str_array->list + 0x1ee88 / sizeof(String)), 1, 1, 0);
+        result = prefs.get(int_str_array->list[ISTR_SOUND_ENABLED], 1, 1, 0);
         prefs.prefs_name.close();
         prefs.prefs_file.close();
         if (result == 0) {
@@ -1236,15 +1236,15 @@ int System::init_sound(bool param_1)
             goto cleanup;
         }
     } else {
-        sys.aureal_card_msg = *(loc_str_array_orig.list + 0x11328 / sizeof(String));
-        label_a = *(loc_str_array_orig.list + 0x1133c / sizeof(String));
-        button_c = *(loc_str_array_orig.list + 0x11350 / sizeof(String));
-        button_b = *(loc_str_array_orig.list + 0x11364 / sizeof(String));
-        button_a = *(loc_str_array_orig.list + 0x11378 / sizeof(String));
+        sys.aureal_card_msg = loc_str_array_orig.list[LSTR_AUREAL_WARNING];
+        label_a = loc_str_array_orig.list[LSTR_AUREAL_CHOICES];
+        button_c = loc_str_array_orig.list[LSTR_DISABLE];
+        button_b = loc_str_array_orig.list[LSTR_ENABLE];
+        button_a = loc_str_array_orig.list[LSTR_IGNORE];
         reinterpret_cast<System &>(GameAccess::sys).close_sound(false);
 
         Prefs prefs(prefs2_file, prefs2_key, 0);
-        result = prefs.get(*(int_str_array->list + 0x1ee88 / sizeof(String)), 1, 1, 0);
+        result = prefs.get(int_str_array->list[ISTR_SOUND_ENABLED], 1, 1, 0);
         prefs.prefs_name.close();
         prefs.prefs_file.close();
         if (result == 0) {
@@ -1252,8 +1252,14 @@ int System::init_sound(bool param_1)
             goto cleanup;
         }
 
-        String path_key(*(int_str_array->list + 0x1ee9c / sizeof(String)));
-        String default_path(*(int_str_array->list + 0x25314 / sizeof(String)));
+#if defined(_WIN64)
+        // x64: Windows has no 64-bit DirectMusic (dssl.dll's backend), so the x64 game loads the XAudio2 backend
+        // xasl.dll, internal string 7617, which the 32-bit game never reads
+        String path_key(int_str_array->list[ISTR_UNUSED_SOUND_DLL]);
+#else
+        String path_key(int_str_array->list[ISTR_SOUND_DLL]);
+#endif
+        String default_path(int_str_array->list[ISTR_UNUSED_SOUND_DLL]);
         String path(path_key);
         path = path.prepend_content_dir(0, "system.cpp", 0x35b);
         SoundSys::init_system(path);
@@ -1264,17 +1270,17 @@ int System::init_sound(bool param_1)
     }
 
     {
-        String device_a = prefs_get(*(int_str_array->list + 0x1eeb0 / sizeof(String)),
-                                    *(int_str_array->list + 0x1eec4 / sizeof(String)), 1, 0);
-        String device_b = prefs_get(*(int_str_array->list + 0x1eed8 / sizeof(String)),
-                                    *(int_str_array->list + 0x1eeec / sizeof(String)), 1, 0);
+        String device_a = prefs_get(int_str_array->list[ISTR_SOUND_DIRECTORY],
+                                    int_str_array->list[ISTR_DEFAULT_SOUND_DIRECTORY], 1, 0);
+        String device_b = prefs_get(int_str_array->list[ISTR_FALLBACK_SOUND_DIRECTORY],
+                                    int_str_array->list[ISTR_DEFAULT_FALLBACK_SOUND_DIRECTORY], 1, 0);
         result = soundsys->init(0, device_a, device_b);
         if (result == 0 || result == 4) {
-            int suppression = prefs_get(*(int_str_array->list + 0x1ef00 / sizeof(String)), 0, 1, 0);
+            int suppression = prefs_get(int_str_array->list[ISTR_IGNORE_SOUND_WARNING], 0, 1, 0);
             if (result == 4 && suppression == 0) {
                 Popup popup;
                 String caption;
-                caption = *(int_str_array->list + 0xdc00 / sizeof(String));
+                caption = int_str_array->list[ISTR_POPUP_SEPARATOR];
                 popup.init(0x10000);
                 popup.string(operator+(sys.aureal_card_msg, caption));
                 popup.string(caption);
@@ -1289,10 +1295,10 @@ int System::init_sound(bool param_1)
                     goto cleanup;
                 }
                 if (popup.result == 3) {
-                    prefs_get(*(int_str_array->list + 0x1ef00 / sizeof(String)), 1, 1, 1);
+                    prefs_get(int_str_array->list[ISTR_IGNORE_SOUND_WARNING], 1, 1, 1);
                 }
             }
-            result = sound_file_lookup.init(*(int_str_array->list + 0x1ef14 / sizeof(String)), device_a);
+            result = sound_file_lookup.init(int_str_array->list[ISTR_SOUND_FILES], device_a);
             if (result == 0) {
                 sound_global.init();
                 taunts.init();
@@ -1426,7 +1432,7 @@ int System::init_graphics(int pass, HINSTANCE__ *inst)
 
 
 
-    __declspec(dllimport) void *__cdecl memcpy(void *, const void *, unsigned int);
+    __declspec(dllimport) void *__cdecl memcpy(void *, const void *, size_t);
 
     static int ys;
     static int fullscreen;
@@ -1722,7 +1728,12 @@ void System::close()
 
 #include "../globals/bighuge/task.hpp"
 extern "C" void __fastcall OptionsWin_exec(OptionsWin *);
+#if defined(_WIN64)
+// x64 passes both the free-function argument and member receiver in RCX.
+#pragma comment(linker, "/alternatename:OptionsWin_exec=?exec@OptionsWin@@AEAAXXZ")
+#else
 #pragma comment(linker, "/alternatename:@OptionsWin_exec@4=?exec@OptionsWin@@AAEXXZ")
+#endif
 
 void System::modal_idle()
 {

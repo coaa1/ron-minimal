@@ -18,4 +18,4 @@ public:
     static void init_class();
     static void close_class();
 };
-static_assert(sizeof(IFaceButtonPool) == 1, "IFaceButtonPool: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceButtonPool) == 1, "IFaceButtonPool: PDB size 0x1");

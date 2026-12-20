@@ -181,7 +181,8 @@ void OptionsWinHotkeys::setup_combos()
         unsigned int length = label->curr_len;
         int label_width;
         // These trailing item arguments are dead in the original callee.
-        int xarg = (int)label;
+        // Truncation is harmless: item ignores dx; move overwrites xarg first.
+        int xarg = (int)(INT_PTR)label;
         unsigned int yarg = length;
         if (label->curr_len == 0) {
             label_width = 0;

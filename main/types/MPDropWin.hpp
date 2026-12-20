@@ -27,11 +27,11 @@ public:
     void draw_players();
     virtual void on_redraw();
     virtual int on_button_redraw(Button *, const String &);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual int on_modal();
     void add_chat(const String &, const NetPlayer *);
     // compiler-generated: MPDropWin & operator=(const MPDropWin &)
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MPDropWin) == 1136, "MPDropWin: PDB size 0x470");
+static_assert(sizeof(void *) == 8 || sizeof(MPDropWin) == 1136, "MPDropWin: PDB size 0x470");

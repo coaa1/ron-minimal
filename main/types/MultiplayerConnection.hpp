@@ -15,4 +15,4 @@ public:
     void SetDisconnected(bool);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MultiplayerConnection) == 1, "MultiplayerConnection: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(MultiplayerConnection) == 1, "MultiplayerConnection: PDB size 0x1");

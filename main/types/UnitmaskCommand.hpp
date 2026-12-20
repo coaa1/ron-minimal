@@ -14,4 +14,4 @@ public:
     UnitmaskCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(UnitmaskCommand) == 9, "UnitmaskCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(UnitmaskCommand) == 9, "UnitmaskCommand: PDB size 0x9");

@@ -18,4 +18,4 @@ public:
     // compiler-generated: MouseOverScriptText & operator=(const MouseOverScriptText &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MouseOverScriptText) == 32, "MouseOverScriptText: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(MouseOverScriptText) == 32, "MouseOverScriptText: PDB size 0x20");

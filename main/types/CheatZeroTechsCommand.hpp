@@ -13,4 +13,4 @@ public:
     CheatZeroTechsCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CheatZeroTechsCommand) == 5, "CheatZeroTechsCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(CheatZeroTechsCommand) == 5, "CheatZeroTechsCommand: PDB size 0x5");

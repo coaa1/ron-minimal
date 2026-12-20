@@ -44,4 +44,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RadioButton) == 928, "RadioButton: PDB size 0x3a0");
+static_assert(sizeof(void *) == 8 || sizeof(RadioButton) == 928, "RadioButton: PDB size 0x3a0");

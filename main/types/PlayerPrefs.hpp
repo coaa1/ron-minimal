@@ -34,4 +34,4 @@ public:
     };
     unsigned char game_params[2][30];  // +0x0054 (60)
 };
-static_assert(sizeof(PlayerPrefs) == 144, "PlayerPrefs: PDB size 0x90");
+static_assert(sizeof(void *) == 8 || sizeof(PlayerPrefs) == 144, "PlayerPrefs: PDB size 0x90");

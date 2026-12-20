@@ -1174,7 +1174,12 @@ void LoadingWin::exec(int from_save)
         iface_render_manager.dump_tex(int_str_array->list[ISTR_TEX_CONQ_INTRO_BG]);
         if (msg.curr_len != 0)
         {
+#if defined(_WIN64)
+            // load_tex ignores its final argument; no pointer needs to be narrowed.
+            iface_render_manager.load_tex(int_str_array->list[ISTR_TEX_CONQ_INTRO_BG], msg, 4, 4, PF_32, -1, 0);
+#else
             iface_render_manager.load_tex(int_str_array->list[ISTR_TEX_CONQ_INTRO_BG], msg, 4, 4, PF_32, -1, (int)&iface_render_manager);
+#endif
         }
     }
     Liberr result = loading->init(loading->parent);

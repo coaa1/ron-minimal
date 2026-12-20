@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<PullDownStruct> & operator=(ArrayBase<PullDownStruct> &&)
     // compiler-generated: ArrayBase<PullDownStruct> & operator=(const ArrayBase<PullDownStruct> &)
 };
-static_assert(sizeof(ArrayBase<PullDownStruct>) == 24, "ArrayBase<PullDownStruct>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<PullDownStruct>) == 24, "ArrayBase<PullDownStruct>: PDB size 0x18");

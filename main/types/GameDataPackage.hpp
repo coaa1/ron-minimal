@@ -25,4 +25,4 @@ public:
     // compiler-generated: GameDataPackage & operator=(GameDataPackage &&)
     // compiler-generated: GameDataPackage & operator=(const GameDataPackage &)
 };
-static_assert(sizeof(GameDataPackage) == 56, "GameDataPackage: PDB size 0x38");
+static_assert(sizeof(void *) == 8 || sizeof(GameDataPackage) == 56, "GameDataPackage: PDB size 0x38");

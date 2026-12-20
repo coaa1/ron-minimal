@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 35 (game 30, template-instantiation 5)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "Spline.hpp"
 #include <stdlib.h>
 #include <string.h>
@@ -92,8 +94,8 @@ inline int Array<Vector<float> >::increase_to_size(int new_size)
     int amount = new_size - size;
     if (amount < 1)
         return 0;
-    if (amount <= (increment < 0 ? size : increment))
-        amount = increment < 0 ? size : increment;
+    if (amount <= grow_step(*this))
+        amount = grow_step(*this);
     return increase_size(amount);
 }
 
@@ -1403,9 +1405,9 @@ void Spline::calc_nuke_spline(float sx, float sy, float sz,
         int needed = control_verts.length + 2 + degree;
         if (knots.size < needed && 0 < needed - knots.size) {
             int amount = needed - knots.size;
-            int inc = knots.increment < 0 ? knots.size : knots.increment;
+            int inc = grow_step(knots);
             if (amount <= inc)
-                amount = knots.increment < 0 ? knots.size : knots.increment;
+                amount = grow_step(knots);
             knots.increase_size(amount);
         }
 

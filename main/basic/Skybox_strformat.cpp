@@ -73,7 +73,7 @@ extern Conversion::Flags printfFlagMappings[5] = { Conversion::Flags::LeftJustif
 extern OutputTypeAndFlags printfOutputType[22] = { { Conversion::Specifier::binary_number, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::bool_text, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::bool_text, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::character, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::character, Conversion::Flags::OutputWchar_t, ArgType::Type::INT8 }, { Conversion::Specifier::decimal_int, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::decimal_unsignedint, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::decimal_float, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::decimal_float, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::hex_float, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::hex_float, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::scinote_float, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::scinote_float, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::shorter_float, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::shorter_float, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::octal, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::hex, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::hex, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::pointer, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::pointer, Conversion::Flags::DisplayUpperCase, ArgType::Type::INT8 }, { Conversion::Specifier::text_string, Conversion::Flags::NoOptions, ArgType::Type::INT8 }, { Conversion::Specifier::text_string, Conversion::Flags::OutputWchar_t, ArgType::Type::INT8 } };
 
 // ?conversionArgumentDefaults@@3PAUExpectedArgumentInfo@@A  constant  .data -> main/basic/Skybox_strformat.cpp
-extern ExpectedArgumentInfo conversionArgumentDefaults[14] = { { ArgType::Type::ANY, 0xffffffffu }, { ArgType::Type::ANY }, { ArgType::Type::BOOL, 1u }, { ArgType::Type::INT8, 4u }, { ArgType::Type::INT32, 4u }, { ArgType::Type::UINT32, 4u }, { ArgType::Type::UINT32, 4u }, { ArgType::Type::UINT32, 4u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::PVOID, 4u }, { ArgType::Type::PCHAR, 4u } };
+extern ExpectedArgumentInfo conversionArgumentDefaults[14] = { { ArgType::Type::ANY, 0xffffffffu }, { ArgType::Type::ANY }, { ArgType::Type::BOOL, 1u }, { ArgType::Type::INT8, 4u }, { ArgType::Type::INT32, 4u }, { ArgType::Type::UINT32, 4u }, { ArgType::Type::UINT32, 4u }, { ArgType::Type::UINT32, 4u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::DOUBLE, 8u }, { ArgType::Type::PVOID, sizeof(void *) }, { ArgType::Type::PCHAR, sizeof(const char *) } };
 
 
 // FUNCTION: riseofnations 0x005069f0 54
@@ -104,7 +104,12 @@ unsigned int __cdecl hpPrintfInternal(wchar_t *pOutput, unsigned int outputSize,
     unsigned int outputLength = 0;
     if (pOutput && pFormat && pArgs)
     {
+#if defined(_WIN64)
+        // The parser can emit 64 commands; each grows with its text pointer.
+        alignas(CParamInfo) unsigned char commandBuffer[64 * sizeof(CParamInfo)];
+#else
         unsigned int commandBuffer[512];
+#endif
         memset(commandBuffer, 0, sizeof(commandBuffer));
         unsigned int formatLength = static_cast<unsigned int>(wcslen(pFormat));
         ParseResults_t results;
@@ -321,11 +326,19 @@ unsigned int __cdecl formatPointer(wchar_t *pOutBuffer, CprintfArg *srcArgument,
     union { unsigned int unused; CParamInfo command; } localCommand = { 0 };
     union { unsigned int unused; CprintfArg argument; } localArgument = { 0 };
 
-    localArgument.argument.m_type = ArgType::UINT32;
     memcpy(&localCommand.command, outputCommand, sizeof(CParamInfo));
     localCommand.command.m_FormatOptionFlags |= Conversion::PrecisionSpecified;
+#if defined(_WIN64)
+    // Preserve every address bit and print two hex digits per pointer byte.
+    localArgument.argument.m_type = ArgType::UINT64;
+    localCommand.command.m_Precision = sizeof(void *) * 2;
+    memcpy(&localArgument.argument.m_Data.m_ulonglong,
+           &srcArgument->m_Data, sizeof(void *));
+#else
+    localArgument.argument.m_type = ArgType::UINT32;
     localCommand.command.m_Precision = 8;
     localArgument.argument.m_Data.m_uint = srcArgument->m_Data.m_uint;
+#endif
 
     return formatHexOrOctal(
         pOutBuffer, &localArgument.argument, &localCommand.command);
@@ -1292,7 +1305,7 @@ void __cdecl CheckConversionForWarnings(CParamInfo *outputCommand, CprintfArg *s
             else if (conversion == Conversion::character)
                 expected = 2;
             else if (conversion == Conversion::text_string)
-                expected = 4;
+                expected = sizeof(const wchar_t *);
             else if (isReal)
                 outputCommand->m_Warnings |= ParseWarning::FlagHasNoEffect;
             else
@@ -1305,9 +1318,9 @@ void __cdecl CheckConversionForWarnings(CParamInfo *outputCommand, CprintfArg *s
         if (flags & Conversion::InterpretIntMax)
             expected = isInteger ? 4u : ~0u;
         if (flags & Conversion::InterpretSizeT)
-            expected = isInteger ? 4u : ~0u;
+            expected = isInteger ? sizeof(size_t) : ~0u;
         if (flags & Conversion::InterpretPtrDiff)
-            expected = isInteger ? 4u : ~0u;
+            expected = isInteger ? sizeof(ptrdiff_t) : ~0u;
         if (expected == ~0u)
             outputCommand->m_Warnings |= ParseWarning::LengthSpecifierNotValidForConversion;
     }
@@ -2608,7 +2621,12 @@ bool __cdecl hpPrintfInternalAllocCallback(
     void *pObj)
 {
     ParseResults_t results;
+#if defined(_WIN64)
+    // Raw command storage, sized and aligned for the native command layout.
+    alignas(CParamInfo) unsigned char commandBuffer[64 * sizeof(CParamInfo)];
+#else
     CprintfArg *commandBuffer[512];
+#endif
 
     chars = 0;
     if (pFmt != 0 && (numArgs == 0 || pArgs != 0)) {

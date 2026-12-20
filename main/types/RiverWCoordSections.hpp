@@ -17,4 +17,4 @@ public:
     // compiler-generated: RiverWCoordSections & operator=(const RiverWCoordSections &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiverWCoordSections) == 32, "RiverWCoordSections: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(RiverWCoordSections) == 32, "RiverWCoordSections: PDB size 0x20");

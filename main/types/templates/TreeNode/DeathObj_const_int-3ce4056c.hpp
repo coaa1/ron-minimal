@@ -26,4 +26,4 @@ public:
     void init();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TreeNode<DeathObj const *,int>) == 20, "TreeNode<DeathObj const *,int>: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(TreeNode<DeathObj const *,int>) == 20, "TreeNode<DeathObj const *,int>: PDB size 0x14");

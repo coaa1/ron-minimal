@@ -18,4 +18,4 @@ public:
     // compiler-generated: FaceArray & operator=(const FaceArray &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FaceArray) == 28, "FaceArray: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(FaceArray) == 28, "FaceArray: PDB size 0x1c");

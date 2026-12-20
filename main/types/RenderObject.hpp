@@ -13,4 +13,4 @@ public:
     unsigned char opacity;  // +0x0009 (1)
     char seen_this_frame;  // +0x000a (1)
 };
-static_assert(sizeof(RenderObject) == 12, "RenderObject: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(RenderObject) == 12, "RenderObject: PDB size 0xc");

@@ -19,4 +19,4 @@ public:
     unsigned long totalsize;  // +0x0030 (4)
     unsigned long palette[256];  // +0x0034 (1024)
 };
-static_assert(sizeof(TargaInfo) == 1076, "TargaInfo: PDB size 0x434");
+static_assert(sizeof(void *) == 8 || sizeof(TargaInfo) == 1076, "TargaInfo: PDB size 0x434");

@@ -61,4 +61,4 @@ public:
     // compiler-generated: ISteamGameServer & operator=(ISteamGameServer &&)
     // compiler-generated: ISteamGameServer & operator=(const ISteamGameServer &)
 };
-static_assert(sizeof(ISteamGameServer) == 4, "ISteamGameServer: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamGameServer) == 4, "ISteamGameServer: PDB size 0x4");

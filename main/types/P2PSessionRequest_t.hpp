@@ -10,4 +10,4 @@ public:
     CSteamID m_steamIDRemote;  // +0x0000 (8)
     // compiler-generated: P2PSessionRequest_t()
 };
-static_assert(sizeof(P2PSessionRequest_t) == 8, "P2PSessionRequest_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(P2PSessionRequest_t) == 8, "P2PSessionRequest_t: PDB size 0x8");

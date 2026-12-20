@@ -7,6 +7,7 @@
 #include "../../templates/RectTemplate/short-f569071c.hpp"
 #include <stdlib.h>
 #include <string.h>
+#include "../../../basic/arraygrow.hpp"
 
 int SimpleArray<RectTemplate<short> >::increase_size(int amount)
 {
@@ -36,9 +37,7 @@ int SimpleArray<RectTemplate<short> >::make_valid(int index)
     if (size < n) {
         int amount = n - size;
         if (amount >= 1) {
-            int minimum = increment < 0 ? size : increment;
-            if (amount <= minimum)
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             // The recovered make_valid calls the SimpleArray override directly.
             SimpleArray<RectTemplate<short>>::increase_size(amount);
         }

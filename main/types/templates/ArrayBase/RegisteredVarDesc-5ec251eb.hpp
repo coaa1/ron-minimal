@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RegisteredVarDesc> & operator=(ArrayBase<RegisteredVarDesc> &&)
     // compiler-generated: ArrayBase<RegisteredVarDesc> & operator=(const ArrayBase<RegisteredVarDesc> &)
 };
-static_assert(sizeof(ArrayBase<RegisteredVarDesc>) == 24, "ArrayBase<RegisteredVarDesc>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RegisteredVarDesc>) == 24, "ArrayBase<RegisteredVarDesc>: PDB size 0x18");

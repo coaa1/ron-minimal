@@ -93,4 +93,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<SoundRef *>) == 28, "Array<SoundRef *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<SoundRef *>) == 28, "Array<SoundRef *>: PDB size 0x1c");

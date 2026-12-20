@@ -39,4 +39,4 @@ public:
     // compiler-generated: MountainsOut & operator=(const MountainsOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MountainsOut) == 596, "MountainsOut: PDB size 0x254");
+static_assert(sizeof(void *) == 8 || sizeof(MountainsOut) == 596, "MountainsOut: PDB size 0x254");

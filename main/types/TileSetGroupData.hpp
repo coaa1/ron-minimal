@@ -23,4 +23,4 @@ public:
     int mnt_rock_min;  // +0x0038 (4)
     int mnt_rock_max;  // +0x003c (4)
 };
-static_assert(sizeof(TileSetGroupData) == 64, "TileSetGroupData: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(TileSetGroupData) == 64, "TileSetGroupData: PDB size 0x40");

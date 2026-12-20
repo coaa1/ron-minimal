@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 55 (crt-or-library 1, game 53, template-instantiation 1)
 #include "Guy.hpp"
+#include <stdint.h>
 #include "../types/Unit.hpp"
 #include "../types/Units.hpp"
 #include "../types/ObjectType.hpp"
@@ -3210,7 +3211,8 @@ void Guy::process()
                         if ((region < 0) || (tile_region == region))
                         {
                             CollBlock *block = world_data[cell_index].block;
-                            if (block != reinterpret_cast<CollBlock *>(0xffffffff))
+                            // Match the collision API's all-bits-set pointer sentinel on both widths.
+                            if (block != reinterpret_cast<CollBlock *>(static_cast<intptr_t>(-1)))
                             {
                                 if (block == 0)
                                 {

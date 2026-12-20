@@ -13,4 +13,4 @@ public:
     int m_nGlobalRankNew;  // +0x0018 (4)
     int m_nGlobalRankPrevious;  // +0x001c (4)
 };
-static_assert(sizeof(LeaderboardScoreUploaded_t) == 32, "LeaderboardScoreUploaded_t: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderboardScoreUploaded_t) == 32, "LeaderboardScoreUploaded_t: PDB size 0x20");

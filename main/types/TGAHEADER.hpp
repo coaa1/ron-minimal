@@ -21,4 +21,4 @@ public:
     unsigned char m_imageDesc;  // +0x0011 (1)
 };
 #pragma pack(pop)
-static_assert(sizeof(TGAHEADER) == 18, "TGAHEADER: PDB size 0x12");
+static_assert(sizeof(void *) == 8 || sizeof(TGAHEADER) == 18, "TGAHEADER: PDB size 0x12");

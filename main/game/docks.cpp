@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 13 (game 10, template-instantiation 3)
+#include "../basic/arraygrow.hpp"
 #include "docks.hpp"
 #include "../types/ObjectType.hpp"
 #include "../types/Leaders.hpp"
@@ -14,6 +15,7 @@
 #include "../types/TData.hpp"
 #include "../types/WData.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include <new>
 #include "../types/DataWalk.hpp"
 #include "../types/StringTable.hpp"
@@ -210,7 +212,7 @@ int Docks::init_dock(int who, int o)
         else
         {
             // Each slot owns a one-element array, including its array cookie.
-            Dock *new_dock = new (malloc(sizeof(Dock) + sizeof(int))) Dock[1];
+            Dock *new_dock = new (malloc(sizeof(Dock) + sizeof(size_t))) Dock[1];
             if (::docks.lists[who].size <= ::docks.lists[who].length)
                 ::docks.lists[who].increase_size(::docks.lists[who].increment);
             ::docks.lists[who].list[::docks.lists[who].length] = new_dock;
@@ -241,7 +243,8 @@ void Docks::walk_data(DataWalk *walk)
 {
     walk->walk_test(int_str_array->list[kDocksSerializationTag]);
     // Preserve the original seed if an input callback leaves this byte untouched.
-    unsigned char present = static_cast<unsigned char>(reinterpret_cast<unsigned int>(walk) >> 24);
+    // Only bits 24-31 seed a byte; this value is never converted back to an address.
+    unsigned char present = static_cast<unsigned char>(static_cast<unsigned int>(reinterpret_cast<uintptr_t>(walk)) >> 24);
     for (int who = 0; who < kPlayerCount; who++)
     {
         PtrArray<Dock> &array = docks.lists[who];
@@ -304,8 +307,7 @@ void Docks::walk_data(DataWalk *walk)
                     int growth = length - array.size;
                     if (growth > 0)
                     {
-                        if (growth <= (array.increment < 0 ? array.size : array.increment))
-                            growth = array.increment < 0 ? array.size : array.increment;
+                        growth = grow_amount(array, growth);
                         array.increase_size(growth);
                     }
                 }
@@ -355,7 +357,7 @@ void Docks::walk_data(DataWalk *walk)
             for (int index = 0; index < array.length; index++)
             {
                 if (array.list[index])
-                    array.list[index] = new (malloc(sizeof(Dock) + sizeof(int))) Dock[1];
+                    array.list[index] = new (malloc(sizeof(Dock) + sizeof(size_t))) Dock[1];
             }
         }
         walk->walk_function(&array.size, &array.increment + 1);
@@ -423,7 +425,7 @@ int Docks::init()
             array.list = (Dock**)malloc(kInitialDockCount * sizeof(Dock *));
         }
         for (int remaining = kInitialDockCount; remaining != 0; --remaining) {
-            void* storage = malloc(sizeof(Dock) + sizeof(int));
+            void* storage = malloc(sizeof(Dock) + sizeof(size_t));
             Dock* dock;
             if (storage == 0) {
                 dock = 0;

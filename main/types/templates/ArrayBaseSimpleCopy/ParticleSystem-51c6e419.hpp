@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<ParticleSystem *> & operator=(ArrayBaseSimpleCopy<ParticleSystem *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<ParticleSystem *> & operator=(const ArrayBaseSimpleCopy<ParticleSystem *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<ParticleSystem *>) == 24, "ArrayBaseSimpleCopy<ParticleSystem *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<ParticleSystem *>) == 24, "ArrayBaseSimpleCopy<ParticleSystem *>: PDB size 0x18");

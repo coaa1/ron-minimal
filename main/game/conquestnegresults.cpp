@@ -742,7 +742,12 @@ int ConquestNegResults::on_help_set(const String &id_string, int id, const RectT
             help_box.start_time = 0;
             return 1;
         }
+#if defined(_WIN64)
+        // No Stance control: side is still -1 and rect is not a leader index.
+        return 0;
+#else
         player = reinterpret_cast<int>(rect);
+#endif
     }
     if (card_lists[side].length <= id) return 1;
     int card = card_lists[side].list[id];
@@ -945,7 +950,12 @@ int ConquestNegResults::on_button_redraw(Button *button, const String &)
 
     int id = button->id;
     int expander = 1;
+#if defined(_WIN64)
+    // The recovered receiver is a button ID, not a render-manager pointer.
+    IFaceRenderManager *manager = &::iface_render_manager;
+#else
     IFaceRenderManager *manager = reinterpret_cast<IFaceRenderManager *>(id);
+#endif
 
     if (id > 0) {
         String name;
@@ -974,7 +984,9 @@ int ConquestNegResults::on_button_redraw(Button *button, const String &)
             tex = *find_tex(name, -1, 0);
 
         expander = 0;
+#if !defined(_WIN64)
         manager = reinterpret_cast<IFaceRenderManager *>(&name);
+#endif
     }
 
     IFaceTex texs[3];

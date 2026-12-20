@@ -31,4 +31,4 @@ public:
     // compiler-generated: PtrArray<ObjectArray<UnderlayStruct> > & operator=(const PtrArray<ObjectArray<UnderlayStruct> > &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<ObjectArray<UnderlayStruct> >) == 28, "PtrArray<ObjectArray<UnderlayStruct> >: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<ObjectArray<UnderlayStruct> >) == 28, "PtrArray<ObjectArray<UnderlayStruct> >: PDB size 0x1c");

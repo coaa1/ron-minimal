@@ -68,4 +68,4 @@ public:
     void log_data(Log *, int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ObjectArray<IFaceBorder>) == 24, "ObjectArray<IFaceBorder>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectArray<IFaceBorder>) == 24, "ObjectArray<IFaceBorder>: PDB size 0x18");

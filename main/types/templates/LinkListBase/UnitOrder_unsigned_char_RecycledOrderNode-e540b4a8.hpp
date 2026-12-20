@@ -46,4 +46,4 @@ public:
     int seek_index(int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkListBase<UnitOrder *,unsigned char,RecycledOrderNode>) == 24, "LinkListBase<UnitOrder *,unsigned char,RecycledOrderNode>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LinkListBase<UnitOrder *,unsigned char,RecycledOrderNode>) == 24, "LinkListBase<UnitOrder *,unsigned char,RecycledOrderNode>: PDB size 0x18");

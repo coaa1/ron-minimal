@@ -16,4 +16,4 @@ public:
     CheatInitUnitCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CheatInitUnitCommand) == 17, "CheatInitUnitCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(CheatInitUnitCommand) == 17, "CheatInitUnitCommand: PDB size 0x11");

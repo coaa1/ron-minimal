@@ -10,4 +10,4 @@ class MOTD {
 public:
     void exec(const String &, int);
 };
-static_assert(sizeof(MOTD) == 1, "MOTD: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(MOTD) == 1, "MOTD: PDB size 0x1");

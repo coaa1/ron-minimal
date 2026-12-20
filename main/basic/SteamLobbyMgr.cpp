@@ -1393,7 +1393,7 @@ void SteamLobbyMgr::ClosePlatformLobbyForInvitation()
 
     ISteamMatchmaking *matchmaking = SteamInternal_ModuleContext().SteamMatchmaking();
     // Preserve the emitted std::stoull entry point used by other recovered objects.
-    unsigned __int64 (__cdecl *volatile convert)(const std::wstring &, unsigned int *, int) = &std::stoull;
+    unsigned __int64 (__cdecl *volatile convert)(const std::wstring &, size_t *, int) = &std::stoull;
     matchmaking->LeaveLobby(CSteamID(convert(invitationId, nullptr, 10))); // slot 0x3c
 
     const std::wstring emptyInvitationId(L"");
@@ -1530,6 +1530,25 @@ SteamLobbyMgr::SteamLobbyMgr()
       m_CallbackPersonaStateChange(this, &SteamLobbyMgr::OnPersonaStateChange),
       m_CallbackLobbyChatUpdate(this, &SteamLobbyMgr::OnLobbyChatUpdate)
 {
+#if defined(_WIN64)
+    // Initialize by field: the callback base and pointer members grow on x64.
+    m_SteamCallResultLobbyMatchList.m_hAPICall = 0;
+    m_SteamCallResultLobbyMatchList.m_pObj = nullptr;
+    m_SteamCallResultLobbyMatchList.m_Func = nullptr;
+    m_SteamCallResultLobbyMatchList.m_iCallback = 0x1fe;
+    m_SteamCallResultLobbyEntered.m_hAPICall = 0;
+    m_SteamCallResultLobbyEntered.m_pObj = nullptr;
+    m_SteamCallResultLobbyEntered.m_Func = nullptr;
+    m_SteamCallResultLobbyEntered.m_iCallback = 0x1f8;
+    m_SteamCallResultLobbyDataChange.m_hAPICall = 0;
+    m_SteamCallResultLobbyDataChange.m_pObj = nullptr;
+    m_SteamCallResultLobbyDataChange.m_Func = nullptr;
+    m_SteamCallResultLobbyDataChange.m_iCallback = 0x1f9;
+    m_SteamCallResultLobbyChatUpdate.m_hAPICall = 0;
+    m_SteamCallResultLobbyChatUpdate.m_pObj = nullptr;
+    m_SteamCallResultLobbyChatUpdate.m_Func = nullptr;
+    m_SteamCallResultLobbyChatUpdate.m_iCallback = 0x1fa;
+#else
     int *matchList = reinterpret_cast<int *>(&m_SteamCallResultLobbyMatchList);
     matchList[4] = 0; matchList[5] = 0; matchList[6] = 0; matchList[7] = 0;
     matchList[2] = 0x1fe;
@@ -1542,6 +1561,7 @@ SteamLobbyMgr::SteamLobbyMgr()
     int *chatUpdate = reinterpret_cast<int *>(&m_SteamCallResultLobbyChatUpdate);
     chatUpdate[4] = 0; chatUpdate[5] = 0; chatUpdate[6] = 0; chatUpdate[7] = 0;
     chatUpdate[2] = 0x1fa;
+#endif
     LobbyManager::wipe_data();
     m_user_joined_callback = nullptr;
     m_user_left_callback = nullptr;

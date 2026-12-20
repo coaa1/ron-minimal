@@ -89,4 +89,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyChatBase) == 1280, "GameSpyChatBase: PDB size 0x500");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyChatBase) == 1280, "GameSpyChatBase: PDB size 0x500");

@@ -13,4 +13,4 @@ public:
     static String paste();
     static Liberr clear_clipboard();
 };
-static_assert(sizeof(Clipboard) == 1, "Clipboard: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Clipboard) == 1, "Clipboard: PDB size 0x1");

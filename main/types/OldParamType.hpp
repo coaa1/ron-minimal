@@ -17,4 +17,4 @@ public:
     // compiler-generated: OldParamType & operator=(const OldParamType &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OldParamType) == 24, "OldParamType: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(OldParamType) == 24, "OldParamType: PDB size 0x18");

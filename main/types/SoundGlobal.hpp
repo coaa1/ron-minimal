@@ -26,4 +26,4 @@ public:
     // compiler-generated: SoundGlobal & operator=(const SoundGlobal &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SoundGlobal) == 10332, "SoundGlobal: PDB size 0x285c");
+static_assert(sizeof(void *) == 8 || sizeof(SoundGlobal) == 10332, "SoundGlobal: PDB size 0x285c");

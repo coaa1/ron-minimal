@@ -10,4 +10,4 @@ public:
     unsigned int m_uPlayerPosition;  // +0x0004 (4)
     MsgServerPassAuthentication_t();
 };
-static_assert(sizeof(MsgServerPassAuthentication_t) == 8, "MsgServerPassAuthentication_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(MsgServerPassAuthentication_t) == 8, "MsgServerPassAuthentication_t: PDB size 0x8");

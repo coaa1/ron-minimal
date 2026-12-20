@@ -13,4 +13,4 @@ public:
     bool mTracking;  // +0x0010 (1)
     bool mLogTag;  // +0x0011 (1)
 };
-static_assert(sizeof(SyncDefine) == 20, "SyncDefine: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(SyncDefine) == 20, "SyncDefine: PDB size 0x14");

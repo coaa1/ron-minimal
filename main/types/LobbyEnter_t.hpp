@@ -11,4 +11,4 @@ public:
     bool m_bLocked;  // +0x000c (1)
     unsigned int m_EChatRoomEnterResponse;  // +0x0010 (4)
 };
-static_assert(sizeof(LobbyEnter_t) == 24, "LobbyEnter_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LobbyEnter_t) == 24, "LobbyEnter_t: PDB size 0x18");

@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<GSTexture> & operator=(const PtrArray<GSTexture> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<GSTexture>) == 28, "PtrArray<GSTexture>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<GSTexture>) == 28, "PtrArray<GSTexture>: PDB size 0x1c");

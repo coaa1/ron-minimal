@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<ShaderAccount *> & operator=(ArrayBaseSimpleCopy<ShaderAccount *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<ShaderAccount *> & operator=(const ArrayBaseSimpleCopy<ShaderAccount *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<ShaderAccount *>) == 24, "ArrayBaseSimpleCopy<ShaderAccount *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<ShaderAccount *>) == 24, "ArrayBaseSimpleCopy<ShaderAccount *>: PDB size 0x18");

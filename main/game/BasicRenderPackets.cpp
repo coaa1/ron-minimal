@@ -12,6 +12,10 @@
 #include "../types/AnimMgr.hpp"
 #include "../types/GraphSys.hpp"
 #include <stdlib.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include "../types/Texture.hpp"
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
@@ -50,19 +54,23 @@ static __forceinline void reset_packet_array(A &array)
 static __forceinline void append_bounding_volume(PtrArray<BoundingVolume> &volumes, BoundingVolume *volume)
 {
     if (volumes.length >= volumes.size) {
+#if defined(_WIN64)
+        array_grow(volumes, volumes.increment);
+#else
         // The original uses the ICF-shared integer-array growth implementation.
         reinterpret_cast<ArrayBaseSimpleCopy<int> &>(volumes)
             .ArrayBaseSimpleCopy<int>::increase_size(volumes.increment);
+#endif
     }
     volumes.list[volumes.length] = volume;
     ++volumes.length;
 }
 
-// Array allocations carry the element count in the preceding word.
+// MSVC array allocations carry a size_t element count immediately before the elements.
 template <class T>
-static __forceinline unsigned int *packet_array_cookie(T *elements)
+static __forceinline size_t *packet_array_cookie(T *elements)
 {
-    return reinterpret_cast<unsigned int *>(elements) - 1;
+    return reinterpret_cast<size_t *>(elements) - 1;
 }
 
 
@@ -289,7 +297,7 @@ Liberr SpritePacket::set_sprite(String &name, Color &tint_color)
         if (index != all_sprites.length)
             return LIBERR_OK;
 
-        void *storage = malloc(sizeof(Sprite) + sizeof(unsigned int)); // one Sprite plus its array cookie
+        void *storage = malloc(sizeof(Sprite) + sizeof(size_t)); // one Sprite plus its array cookie
         sprite = storage ? new (storage) Sprite[1] : 0;
         sprite->set_tint(tint_color);
         Liberr result = sprite->load(name, PF_32, MEM_HARDWARE, 0, 1, kSpriteLoadFlags, &discrete_scales);
@@ -360,7 +368,7 @@ Liberr SpritePacket::close()
         if (all_sprite_ref_count.list[all_sprite_index] == 0) {
             Sprite *cached_sprite = all_sprites.list[all_sprite_index];
             if (cached_sprite) {
-                unsigned int *cookie = packet_array_cookie(cached_sprite);
+                size_t *cookie = packet_array_cookie(cached_sprite);
                 if (*cookie == 0) {
                     if (cookie)
                         free(cookie);
@@ -655,7 +663,7 @@ Liberr TexturePacket::close()
     for (int index = 1; index >= 0; --index) {
         Texture *texture = textures[index];
         if ((texture != textures[0] || index == 0) && texture) {
-            unsigned int *cookie = packet_array_cookie(texture);
+            size_t *cookie = packet_array_cookie(texture);
             if (*cookie != 0)
                 texture->__vecDelDtor(7);
             else if (cookie)
@@ -707,7 +715,7 @@ Liberr TexturePacket::set_texture(int index, String &name, PixFormat format, Col
     if (name.curr_len == 0) {
         if (textures[index] != 0) {
             Texture *texture = textures[index];
-            unsigned int *cookie = packet_array_cookie(texture);
+            size_t *cookie = packet_array_cookie(texture);
             if (*cookie != 0)
                 ::delete[] texture;
             else if (cookie)
@@ -723,7 +731,7 @@ Liberr TexturePacket::set_texture(int index, String &name, PixFormat format, Col
     } else {
         if (textures[index] == 0)
             textures[index] =
-                new (malloc(sizeof(Texture) + sizeof(unsigned int))) Texture[1];
+                new (malloc(sizeof(Texture) + sizeof(size_t))) Texture[1];
 
         textures[index]->set_tint(tint);
         textures[index]->init(name, format, MEM_HARDWARE, 0, 1, 0);
@@ -768,7 +776,7 @@ Liberr HierarchyPacket::close()
 {
     HierObj *object = root;
     if (object) {
-        unsigned int *cookie = packet_array_cookie(object);
+        size_t *cookie = packet_array_cookie(object);
         if (*cookie) {
             ::delete[] object; // slot 0x00, vector deleting destructor (flags 7)
             root = 0;
@@ -1019,7 +1027,7 @@ Liberr SpritePacket::close_class()
         Sprite *cached_sprite = all_sprites.list[index];
         if (cached_sprite) {
             cached_sprite->close();
-            unsigned int *cookie = packet_array_cookie(cached_sprite);
+            size_t *cookie = packet_array_cookie(cached_sprite);
             if (*cookie == 0)
                 free(cookie);
             else
@@ -1226,7 +1234,7 @@ Liberr AnimationPacket::set_action_id(int index, int action_id)
 {
     if (index < action_ids.length)
     {
-        animmgr.force_load(action_id, (int)this, 0);
+        animmgr.force_load(action_id, (int)(intptr_t)this, 0); // Safe: downstream file/hierarchy loader arguments are unused.
         action_ids.list[index] = action_id;
     }
     else
@@ -1297,7 +1305,7 @@ AnimObj * AnimationPacket::get_animobj(int index)
     if (index < action_ids.length) {
         int action_id = action_ids.list[index];
         if (-1 < action_id && action_id < animmgr.actions.length) {
-            animmgr.force_load(action_id, (int)this, 0);
+            animmgr.force_load(action_id, (int)(intptr_t)this, 0); // Safe: downstream file/hierarchy loader arguments are unused.
             return animmgr.actions.list[action_ids.list[index]];
         }
     }
@@ -1316,7 +1324,7 @@ unsigned long AnimationPacket::get_anim_time(int index)
     if (index < action_ids.length) {
         int action_id = action_ids.list[index];
         if (action_id >= 0 && action_id < animmgr.times.length) {
-            animmgr.force_load(action_id, (int)this, 0);
+            animmgr.force_load(action_id, (int)(intptr_t)this, 0); // Safe: downstream file/hierarchy loader arguments are unused.
             return animmgr.times.list[action_ids.list[index]];
         }
     }
@@ -1350,7 +1358,7 @@ int AnimationPacket::get_game_frames(int index)
     if (index < action_ids.length) {
         int action_id = action_ids.list[index];
         if (-1 < action_id && action_id < animmgr.times.length) {
-            animmgr.force_load(action_id, (int)this, 0);
+            animmgr.force_load(action_id, (int)(intptr_t)this, 0); // Safe: downstream file/hierarchy loader arguments are unused.
             return animmgr.frames.list[action_ids.list[index]];
         }
     }

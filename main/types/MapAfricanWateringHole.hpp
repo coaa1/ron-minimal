@@ -20,4 +20,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MapAfricanWateringHole) == 752, "MapAfricanWateringHole: PDB size 0x2f0");
+static_assert(sizeof(void *) == 8 || sizeof(MapAfricanWateringHole) == 752, "MapAfricanWateringHole: PDB size 0x2f0");

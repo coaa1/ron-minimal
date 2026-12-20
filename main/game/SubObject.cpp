@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 19 (game 19)
 #include "SubObject.hpp"
+#include <stdint.h>
 #include "../types/Units.hpp"
 #include "../types/Console.hpp"
 #include "../types/GraphicPieces.hpp"
@@ -253,7 +254,8 @@ int SubObjectData::is_spellcaster() const
     if (is_valid_unit()) // slot 0x08
         return static_cast<UnitTypeData *>(ptype)->unit_flags2 & UNITTYPE2_SPELLCASTER;
     if (is_valid_wall()) // slot 0x0c
-        return static_cast<BuildTypeData *>(ptype)->is_spellcaster((int)this);
+        // The callee ignores this recovered argument, so truncation is harmless.
+        return static_cast<BuildTypeData *>(ptype)->is_spellcaster((int)(intptr_t)this);
     return 0;
 }
 
@@ -287,7 +289,8 @@ void SubObject::set_type(TypeIndex t, SetTypeIndex mode)
     ptype = objecttypes.list[t];
     if (static_cast<unsigned>(t - BASE_BUILDTYPES) < END_BUILDTYPES - BASE_BUILDTYPES) {
         Object *object = objects.lists[who].list[o];
-        object->get_wall()->update_gpiece(reinterpret_cast<int>(object)); // slot 0xb0
+        // update_gpiece ignores force_load; the recovered pointer bits are unused.
+        object->get_wall()->update_gpiece((int)(intptr_t)object); // slot 0xb0
         ::graphic_events.verify_load(get_gpiece()); // slot 0x34
         return;
     }
@@ -315,13 +318,13 @@ SoundStatus SubObjectData::play_sound(SoundTypeCat sound_cat, Coord x, Coord y, 
         graphic_piece = get_gpiece(); // slot 0x34
 
     SoundPacket *packet = sound_packet(graphic_piece);
-    // Preserve the recovered pointer-valued argument; which is unused here.
+    // SoundType::play ignores which, so truncating this recovered argument is harmless.
     if (packet) {
-        SoundStatus status = packet->SoundType::play(sound_cat, x, y, reinterpret_cast<int>(packet));
+        SoundStatus status = packet->SoundType::play(sound_cat, x, y, (int)(intptr_t)packet);
         if (status != SOUND_INVALID)
             return status;
     }
-    return ptype->SoundType::play(sound_cat, x, y, reinterpret_cast<int>(packet));
+    return ptype->SoundType::play(sound_cat, x, y, (int)(intptr_t)packet);
 }
 
 // FUNCTION: riseofnations 0x006625c0 64
@@ -334,8 +337,8 @@ SoundStatus SubObjectData::play_sound(SoundTypeCat sound_cat, Coord x, Coord y, 
 SoundStatus SubObjectData::play_sound(SoundTypeCat sound_cat, int which) const
 {
     Object *object = ::objects.lists[who].list[o];
-    // The original pushes this, rather than which, as the unused final argument.
-    return play_sound(sound_cat, object->get_x(), object->get_y(), (int)this);
+    // The coordinate overload ignores which; truncating the recovered this is harmless.
+    return play_sound(sound_cat, object->get_x(), object->get_y(), (int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x00662600 82

@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 26 (game 26)
 #include "keymap.hpp"
+#include <stdint.h>
 #include "../types/Console.hpp"
 #include "../types/CountIndex.hpp"
 #include "../types/GroupData.hpp"
@@ -1049,7 +1050,8 @@ int KeyMap::assign_key(int index, int key, int mouse, int force)
                 entry->key = key;
                 entry->mouse = mouse;
                 if (OptionsWinHotkeys::current != 0) {
-                    OptionsWinHotkeys::current->update_list((int)OptionsWinHotkeys::current);
+                    // update_list ignores this integer argument; truncating it is harmless.
+                    OptionsWinHotkeys::current->update_list((int)(intptr_t)OptionsWinHotkeys::current);
                     OptionsWinHotkeys::current->update_assigned_list();
                     OptionsWinHotkeys::current->find_listbox2(int_str_array->list[ISTR_KEY_CODE], -1, 0)->set_selected_id(index);
                 }

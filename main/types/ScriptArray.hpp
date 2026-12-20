@@ -44,4 +44,4 @@ public:
     // compiler-generated: ScriptArray & operator=(const ScriptArray &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptArray) == 48, "ScriptArray: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptArray) == 48, "ScriptArray: PDB size 0x30");

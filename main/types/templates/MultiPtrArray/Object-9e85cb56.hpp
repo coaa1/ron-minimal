@@ -23,4 +23,4 @@ public:
     // compiler-generated: MultiPtrArray<Object> & operator=(const MultiPtrArray<Object> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MultiPtrArray<Object>) == 28, "MultiPtrArray<Object>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(MultiPtrArray<Object>) == 28, "MultiPtrArray<Object>: PDB size 0x1c");

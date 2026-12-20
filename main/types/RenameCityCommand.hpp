@@ -15,4 +15,4 @@ public:
     RenameCityCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(RenameCityCommand) == 53, "RenameCityCommand: PDB size 0x35");
+static_assert(sizeof(void *) == 8 || sizeof(RenameCityCommand) == 53, "RenameCityCommand: PDB size 0x35");

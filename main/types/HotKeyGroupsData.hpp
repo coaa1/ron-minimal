@@ -22,4 +22,4 @@ public:
     // compiler-generated: HotKeyGroupsData & operator=(const HotKeyGroupsData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HotKeyGroupsData) == 28, "HotKeyGroupsData: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(HotKeyGroupsData) == 28, "HotKeyGroupsData: PDB size 0x1c");

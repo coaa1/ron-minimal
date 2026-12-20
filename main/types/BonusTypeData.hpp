@@ -22,4 +22,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BonusTypeData) == 460, "BonusTypeData: PDB size 0x1cc");
+static_assert(sizeof(void *) == 8 || sizeof(BonusTypeData) == 460, "BonusTypeData: PDB size 0x1cc");

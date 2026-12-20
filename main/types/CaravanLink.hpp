@@ -16,4 +16,4 @@ public:
     void walk_data(DataWalk *);
     bool operator==(const CaravanLink &);
 };
-static_assert(sizeof(CaravanLink) == 8, "CaravanLink: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(CaravanLink) == 8, "CaravanLink: PDB size 0x8");

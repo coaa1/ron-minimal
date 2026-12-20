@@ -77,4 +77,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GSSprite) == 44, "GSSprite: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(GSSprite) == 44, "GSSprite: PDB size 0x2c");

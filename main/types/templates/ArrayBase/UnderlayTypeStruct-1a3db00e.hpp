@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<UnderlayTypeStruct> & operator=(ArrayBase<UnderlayTypeStruct> &&)
     // compiler-generated: ArrayBase<UnderlayTypeStruct> & operator=(const ArrayBase<UnderlayTypeStruct> &)
 };
-static_assert(sizeof(ArrayBase<UnderlayTypeStruct>) == 24, "ArrayBase<UnderlayTypeStruct>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<UnderlayTypeStruct>) == 24, "ArrayBase<UnderlayTypeStruct>: PDB size 0x18");

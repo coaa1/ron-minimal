@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 31 (game 24, template-instantiation 7)
+#include "../basic/arraygrow.hpp"
 #include "RiverDoobers.hpp"
 #include "../types/FaceArray.hpp"
 #include "../types/RenderHelper.hpp"
@@ -526,7 +527,7 @@ int RiverDoobers::init_class()
         String filename;
         name = element->get_attrib(int_str_array->list[ISTR_NAME], EMPTY_STRING);
         filename = element->get_attrib(int_str_array->list[ISTR_FILE], EMPTY_STRING);
-        void *texture_memory = malloc(sizeof(Texture) + sizeof(unsigned int));
+        void *texture_memory = malloc(sizeof(Texture) + sizeof(size_t));
         Texture *texture = texture_memory ? new (texture_memory) Texture[1] : 0;
         texture->format = PF_32;
         texture->miplevels = 2;
@@ -549,7 +550,7 @@ int RiverDoobers::init_class()
             return 6;
         }
         render_textures.add(name, texture);
-        void *helper_memory = malloc(sizeof(RenderHelper) + sizeof(unsigned int));
+        void *helper_memory = malloc(sizeof(RenderHelper) + sizeof(size_t));
         RenderHelper *helper = helper_memory ? new (helper_memory) RenderHelper[1] : 0;
         render_buckets.add(name, helper);
     }
@@ -559,7 +560,7 @@ int RiverDoobers::init_class()
     int remaining = elements.length;
     XMLElement *element = elements.list;
     while (remaining > 0) {
-        void *type_memory = malloc(sizeof(RiverDooberType) + sizeof(unsigned int));
+        void *type_memory = malloc(sizeof(RiverDooberType) + sizeof(size_t));
         RiverDooberType *type = type_memory ? new (type_memory) RiverDooberType[1] : 0;
         type->makes_wake = element->get_attrib_num(int_str_array->list[ISTR_WAKE_ENABLED], -1);
         if (type->makes_wake != 0) {
@@ -822,9 +823,7 @@ void __cdecl RiverDoobers::add_for_render(RiverDoober *doob)
         int extra_capacity = source_texcoords->length - target_texcoords->size + target_texcoords->length;
         if (0 < extra_capacity)
         {
-            int increment = target_texcoords->increment < 0 ? target_texcoords->size : target_texcoords->increment;
-            if (extra_capacity <= increment)
-                extra_capacity = target_texcoords->increment < 0 ? target_texcoords->size : target_texcoords->increment;
+            extra_capacity = grow_amount(*target_texcoords, extra_capacity);
             target_texcoords->increase_size(extra_capacity);
         }
     }

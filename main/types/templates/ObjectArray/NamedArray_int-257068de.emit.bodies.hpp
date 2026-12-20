@@ -43,7 +43,7 @@ int ObjectArray<NamedArray<int> >::increase_size(int amount)
     unsigned __int64 bytes = (unsigned __int64)count * sizeof(NamedArray<int>);
     unsigned int allocation = bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes;
     if (!__has_trivial_destructor(NamedArray<int>))
-        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + 4;
+        allocation = allocation > 0xfffffffbu ? 0xffffffffu : allocation + sizeof(size_t);
     void *storage = malloc(allocation);
     NamedArray<int> *replacement = storage ? new (storage) NamedArray<int>[count] : 0;
     size += amount;

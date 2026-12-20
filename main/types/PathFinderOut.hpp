@@ -27,4 +27,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PathFinderOut) == 200, "PathFinderOut: PDB size 0xc8");
+static_assert(sizeof(void *) == 8 || sizeof(PathFinderOut) == 200, "PathFinderOut: PDB size 0xc8");

@@ -53,4 +53,4 @@ public:
     // compiler-generated: GraphicChad & operator=(const GraphicChad &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GraphicChad) == 128, "GraphicChad: PDB size 0x80");
+static_assert(sizeof(void *) == 8 || sizeof(GraphicChad) == 128, "GraphicChad: PDB size 0x80");

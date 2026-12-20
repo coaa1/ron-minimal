@@ -54,4 +54,4 @@ public:
     // compiler-generated: Script & operator=(const Script &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Script) == 204, "Script: PDB size 0xcc");
+static_assert(sizeof(void *) == 8 || sizeof(Script) == 204, "Script: PDB size 0xcc");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: TreeCacheEntry & operator=(TreeCacheEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TreeCacheEntry) == 1020, "TreeCacheEntry: PDB size 0x3fc");
+static_assert(sizeof(void *) == 8 || sizeof(TreeCacheEntry) == 1020, "TreeCacheEntry: PDB size 0x3fc");

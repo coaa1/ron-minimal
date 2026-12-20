@@ -17,4 +17,4 @@ public:
     unsigned char leader_diff[8];  // +0x001d (8)
     unsigned char player_type[8];  // +0x0025 (8)
 };
-static_assert(sizeof(ScenFilePreviewData) == 45, "ScenFilePreviewData: PDB size 0x2d");
+static_assert(sizeof(void *) == 8 || sizeof(ScenFilePreviewData) == 45, "ScenFilePreviewData: PDB size 0x2d");

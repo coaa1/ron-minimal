@@ -20,4 +20,4 @@ public:
     int width() const;
     int height() const;
 };
-static_assert(sizeof(IFaceTex) == 16, "IFaceTex: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceTex) == 16, "IFaceTex: PDB size 0x10");

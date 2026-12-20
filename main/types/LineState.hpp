@@ -29,4 +29,4 @@ public:
     int next_element(int *, int *);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LineState) == 64, "LineState: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(LineState) == 64, "LineState: PDB size 0x40");

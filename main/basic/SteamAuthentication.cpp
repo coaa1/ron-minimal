@@ -492,10 +492,12 @@ SteamAuthentication *SteamAuthentication::Get()
 // FUNCLET: 0x00ab0c4b 12 __unwindfunclet$?ConvertToCrossplayProxyToken@SteamAuthentication@@SA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@ABV?$vector@EV?$allocator@E@std@@@3@@Z$2
 // FUNCLET: 0x00ab0c57 11 __unwindfunclet$?ConvertToCrossplayProxyToken@SteamAuthentication@@SA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@ABV?$vector@EV?$allocator@E@std@@@3@@Z$3
 // FUNCLET: 0x00ab0c62 9 __unwindfunclet$?ConvertToCrossplayProxyToken@SteamAuthentication@@SA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@ABV?$vector@EV?$allocator@E@std@@@3@@Z$4
+#if !defined(_WIN64)   // x86: the stream members are the copies setupwin.cpp / msvcp140 define
 extern template std::basic_ios<wchar_t>::basic_ios();
 template <> std::basic_ios<wchar_t>::~basic_ios();
 template <> std::basic_stringstream<wchar_t>::basic_stringstream(std::ios_base::openmode);
 template <> std::basic_stringstream<wchar_t>::~basic_stringstream();
+#endif
 
 std::wstring SteamAuthentication::ConvertToCrossplayProxyToken(const std::vector<unsigned char>& ticket)
 {

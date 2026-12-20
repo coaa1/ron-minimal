@@ -28,9 +28,9 @@ public:
     virtual void do_save();
     virtual void do_load();
     virtual void do_reset();
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     // compiler-generated: OptionsWinControl & operator=(const OptionsWinControl &)
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OptionsWinControl) == 1204, "OptionsWinControl: PDB size 0x4b4");
+static_assert(sizeof(void *) == 8 || sizeof(OptionsWinControl) == 1204, "OptionsWinControl: PDB size 0x4b4");

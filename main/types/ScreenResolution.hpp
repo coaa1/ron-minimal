@@ -23,4 +23,4 @@ public:
     // compiler-generated: ScreenResolution & operator=(const ScreenResolution &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScreenResolution) == 48, "ScreenResolution: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(ScreenResolution) == 48, "ScreenResolution: PDB size 0x30");

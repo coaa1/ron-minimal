@@ -16,4 +16,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<enum SectionGrade> & operator=(ArrayBaseSimpleCopy<enum SectionGrade> &&)
     // compiler-generated: ArrayBaseSimpleCopy<enum SectionGrade> & operator=(const ArrayBaseSimpleCopy<enum SectionGrade> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<enum SectionGrade>) == 24, "ArrayBaseSimpleCopy<enum SectionGrade>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<enum SectionGrade>) == 24, "ArrayBaseSimpleCopy<enum SectionGrade>: PDB size 0x18");

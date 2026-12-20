@@ -6,6 +6,9 @@
 // FUNCTIONS: 26 (game 23, template-instantiation 3)
 #include "Rivers.hpp"
 #include <stdlib.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include "miscaccess.hpp"
 #include "coord.hpp"
 #include "../basic/str.hpp"
@@ -283,8 +286,13 @@ void PtrArray<River>::walk_data(DataWalk *walk, int mode)
             flags = 0;
             if (0 < capacity) {
                 size = capacity;
+#if defined(_WIN64)
+                // This is an in-memory pointer array, not serialized pointer data.
+                list = (River**)malloc(static_cast<size_t>(capacity) * sizeof(River*));
+#else
                 unsigned long long bytes = (unsigned long long)(unsigned int)capacity * sizeof(River*);
                 list = (River**)malloc(bytes > 0xffffffffULL ? 0xffffffffU : (unsigned int)bytes);
+#endif
             }
         }
         flags = saved_flags;
@@ -305,14 +313,16 @@ void PtrArray<River>::walk_data(DataWalk *walk, int mode)
         for (; i < count; ++i) {
             walk->walk_function(&present, &present + 1);
             // Presence bytes temporarily occupy the pointer slots until allocation below.
-            list[i] = reinterpret_cast<River *>(static_cast<unsigned int>(present));
+            // This is a zero/nonzero sentinel, never a dereferenced address.
+            list[i] = reinterpret_cast<River *>(static_cast<UINT_PTR>(present));
         }
     }
 
     if (walk->input) {
         for (i = 0; i < length; ++i) {
             if (list[i]) {
-                void *memory = malloc(sizeof(River) + sizeof(unsigned int));
+                // MSVC's new[] count cookie is size_t-sized on each target.
+                void *memory = malloc(sizeof(River) + sizeof(size_t));
                 list[i] = memory ? new (memory) River[1] : 0;
             }
         }
@@ -654,7 +664,11 @@ River * RiversOut::start_river()
     // The executable shares this pointer-array growth routine with Array<int>.
     // Retain its binding until the generated template headers expose that alias.
     if (rivers.all_rivers.size <= rivers.all_rivers.length)
+#if defined(_WIN64)
+        array_grow(rivers.all_rivers, rivers.all_rivers.increment);
+#else
         ((ArrayBaseSimpleCopy<int> &)rivers.all_rivers).ArrayBaseSimpleCopy<int>::increase_size(rivers.all_rivers.increment);
+#endif
     rivers.all_rivers.list[rivers.all_rivers.length] = river;
     ++rivers.all_rivers.length;
     return river;

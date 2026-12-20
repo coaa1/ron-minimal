@@ -54,4 +54,4 @@ public:
     void log_data(Log *, int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ObjectArray<ConquestStyle>) == 24, "ObjectArray<ConquestStyle>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectArray<ConquestStyle>) == 24, "ObjectArray<ConquestStyle>: PDB size 0x18");

@@ -8,4 +8,4 @@ struct GSPolicyResponse_t {
 public:
     unsigned char m_bSecure;  // +0x0000 (1)
 };
-static_assert(sizeof(GSPolicyResponse_t) == 1, "GSPolicyResponse_t: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(GSPolicyResponse_t) == 1, "GSPolicyResponse_t: PDB size 0x1");

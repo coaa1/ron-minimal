@@ -151,7 +151,7 @@ __forceinline Liberr SpritePacket::add_discrete_scale(float scale)
     return LIBERR_OK;
 }
 
-__forceinline void *__cdecl operator new[](unsigned int size)
+__forceinline void *__cdecl operator new[](size_t size)
 {
     return malloc(size);
 }
@@ -829,7 +829,13 @@ Liberr __thiscall BasicTransformMethod::update_vertnorm_list_normal(
     if (obj->num > 0) {
         int end = (int)((unsigned int)obj->start + (unsigned int)obj->num);
         int i = obj->start;
+#if defined(_WIN64)
+        // Preserve the full buffer address; each normal vertex contains ten floats.
+        float *dst = static_cast<float *>(buffer) + static_cast<size_t>(i) * 10;
+#else
         float *dst = (float *)((unsigned int)buffer + (unsigned int)i * 40u);
+#endif
+#line 833
         float *out = dst + 5;
         if (i < end) {
             float *uv = (float *)texcoords->list;
@@ -1513,7 +1519,13 @@ Liberr SpriteMethod::load(RData *rdata)
     if (rdata->packets[SPRITE_PACKET])
         return LIBERR_OK;
 
-    void *storage = malloc(sizeof(SpritePacket) + sizeof(unsigned int));
+#if defined(_WIN64)
+    // MSVC's array cookie is size_t-sized on x64.
+    void *storage = malloc(sizeof(SpritePacket) + sizeof(size_t));
+#else
+    void *storage = malloc(sizeof(SpritePacket) + sizeof(size_t));
+#endif
+#line 1517
     SpritePacket *packet = storage ? new (storage) SpritePacket[1] : 0;
     RParam *param = rdata->get_param(int_str_array->list[ISTR_DISCRETE_SCALES]);
     if (param) {
@@ -1557,10 +1569,20 @@ Liberr SpriteMethod::load(RData *rdata)
     int type = packet->get_packet_type();
     if (rdata->packets[type]) {
         RPacket *old = rdata->packets[type];
+#if defined(_WIN64)
+        // Read/free the array cookie directly, independently of RPacket's layout.
+        size_t *cookie = reinterpret_cast<size_t *>(old) - 1;
+        if (*cookie != 0)
+            delete[] old;
+        else if (cookie != 0)
+            free(cookie);
+#else
         if (old[-1].method != 0)
             delete[] old;
         else if (&old[-1].method != 0)
             free(&old[-1].method);
+#endif
+#line 1564
         rdata->packets[type] = 0;
     }
     rdata->packets[packet->get_packet_type()] = packet;

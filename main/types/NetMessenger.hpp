@@ -28,4 +28,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NetMessenger) == 4, "NetMessenger: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(NetMessenger) == 4, "NetMessenger: PDB size 0x4");

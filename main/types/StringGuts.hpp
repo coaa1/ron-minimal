@@ -18,7 +18,7 @@ public:
     int is_external() const;
     ~StringGuts();
     int resize(int, int);
-    static void * operator new(unsigned int);
+    static void * operator new(size_t);
     static void operator delete(void *);
     static wchar_t * mem_get(int *);
     static void mem_free(wchar_t *, int);
@@ -26,4 +26,4 @@ public:
     static void clear_big_pool(int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StringGuts) == 16, "StringGuts: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(StringGuts) == 16, "StringGuts: PDB size 0x10");

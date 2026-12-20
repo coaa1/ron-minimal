@@ -159,7 +159,7 @@ int ObjectArray<Category>::init(int capacity, int increment_unused)
     // The original ignores the increment argument and leaves list untouched
     // after deletion when capacity is nonpositive. Preserve both quirks.
     if (capacity > 0)
-        list = new (malloc(sizeof(Category) * capacity + sizeof(unsigned int))) Category[capacity];
+        list = new (malloc(sizeof(Category) * capacity + sizeof(size_t))) Category[capacity];
     return 0;
 }
 

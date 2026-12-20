@@ -12,10 +12,10 @@ class Time {
 public:
     Window *parent;  // +0x0000 (4)
     int flags;  // +0x0004 (4)
-    unsigned int handle;  // +0x0008 (4)
+    UINT_PTR handle;  // +0x0008 (4); x64: pointer-sized (SetTimer id = this)
     void (__cdecl *callback)(int);  // +0x000c (4)
-    void (__cdecl *callback_extra)(int, int);  // +0x0010 (4)
-    int extra_data;  // +0x0014 (4)
+    void (__cdecl *callback_extra)(int, INT_PTR);  // +0x0010 (4 on x86)
+    INT_PTR extra_data;  // +0x0014 (4 on x86; a Button pointer)
     int id;  // +0x0018 (4)
     unsigned int delay;  // +0x001c (4)
     int message_queued;  // +0x0020 (4)
@@ -41,15 +41,15 @@ public:
         flags = 0;
     }
     ~Time();
-    void init(void (__cdecl *)(int, int), int, int, int, int);
+    void init(void (__cdecl *)(int, INT_PTR), int, INT_PTR, int, int);
     void init(void (__cdecl *)(int), int, int, int);
     void init(Window *, int, int, int);
     Liberr start();
-    Liberr start(void (__cdecl *)(int, int), int, int, int, int);
+    Liberr start(void (__cdecl *)(int, INT_PTR), int, INT_PTR, int, int);
     Liberr start(void (__cdecl *)(int), int, int, int);
     Liberr start(Window *, int, int, int);
     Liberr pulse();
-    Liberr pulse(void (__cdecl *)(int, int), int, int, int, int);
+    Liberr pulse(void (__cdecl *)(int, INT_PTR), int, INT_PTR, int, int);
     Liberr pulse(void (__cdecl *)(int), int, int, int);
     Liberr pulse(Window *, int, int, int);
     void stop();
@@ -58,8 +58,8 @@ public:
     static void release_modal();
     static Liberr init_class();
     static void close_class();
-    static void __stdcall TimerProc(HWND__ *, unsigned int, unsigned int, unsigned long);
-    static void __stdcall MultimediaProc(unsigned int, unsigned int, unsigned long, unsigned long, unsigned long);
+    static void __stdcall TimerProc(HWND__ *, unsigned int, UINT_PTR, unsigned long);
+    static void __stdcall MultimediaProc(unsigned int, unsigned int, DWORD_PTR, DWORD_PTR, DWORD_PTR);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Time) == 48, "Time: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(Time) == 48, "Time: PDB size 0x30");

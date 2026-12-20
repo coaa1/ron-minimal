@@ -135,4 +135,4 @@ public:
     // compiler-generated: ScenarioData & operator=(ScenarioData &&)
     // compiler-generated: ScenarioData & operator=(const ScenarioData &)
 };
-static_assert(sizeof(ScenarioData) == 8, "ScenarioData: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioData) == 8, "ScenarioData: PDB size 0x8");

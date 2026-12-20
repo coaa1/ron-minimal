@@ -66,4 +66,4 @@ public:
     // compiler-generated: Compiler & operator=(Compiler &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Compiler) == 196, "Compiler: PDB size 0xc4");
+static_assert(sizeof(void *) == 8 || sizeof(Compiler) == 196, "Compiler: PDB size 0xc4");

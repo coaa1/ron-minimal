@@ -27,4 +27,4 @@ public:
     // compiler-generated: LinkList<String,int> & operator=(const LinkList<String,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkList<String,int>) == 40, "LinkList<String,int>: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(LinkList<String,int>) == 40, "LinkList<String,int>: PDB size 0x28");

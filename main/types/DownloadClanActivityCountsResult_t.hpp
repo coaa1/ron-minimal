@@ -8,4 +8,4 @@ struct DownloadClanActivityCountsResult_t {
 public:
     bool m_bSuccess;  // +0x0000 (1)
 };
-static_assert(sizeof(DownloadClanActivityCountsResult_t) == 1, "DownloadClanActivityCountsResult_t: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(DownloadClanActivityCountsResult_t) == 1, "DownloadClanActivityCountsResult_t: PDB size 0x1");

@@ -36,9 +36,14 @@ static __forceinline void recycle_queue_node(QueueNode *node)
 {
     auto &pool = Recycler<QueueNode>::temp_pool;
     if (pool.length >= pool.size) {
+#if defined(_WIN64)
+        // Use the real receiver instead of fabricating this from a 32-bit count.
+        pool.increase_size(static_cast<signed char>(pool.increment));
+#else
         // The original passes length as the unused this argument. The callee
         // always grows Recycler<QueueNode>::temp_pool (an LTCG specialization).
         reinterpret_cast<Stack<QueueNode *> *>(pool.length)->increase_size(static_cast<signed char>(pool.increment));
+#endif
     }
     pool.list[pool.length] = node;
     ++pool.length;
@@ -222,7 +227,8 @@ LLNode<QueueItem *, int> *Recycler<LLNode<QueueItem *, int>>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(LLNode<QueueItem *, int>) + sizeof(unsigned int))) LLNode<QueueItem *, int>[1];
+        // MSVC's array cookie holds a size_t, including for placement array new.
+        node = new (malloc(sizeof(LLNode<QueueItem *, int>) + sizeof(size_t))) LLNode<QueueItem *, int>[1];
     node->metric = 0;
     node->prev = 0;
     node->next = 0;
@@ -261,7 +267,12 @@ int Stack<LLNode<QueueItem *, int> *>::increase_size(int amount)
     unsigned __int64 allocation_size =
         static_cast<unsigned __int64>(static_cast<unsigned int>(pool.size + amount)) * sizeof(QueueNode *);
     QueueNode **new_list = static_cast<QueueNode **>(
+#if defined(_WIN64)
+        // A pointer pool may exceed the x86 size_t limit without overflowing x64.
+        malloc(static_cast<size_t>(allocation_size)));
+#else
         malloc(allocation_size > 0xffffffffui64 ? static_cast<size_t>(-1) : static_cast<size_t>(allocation_size)));
+#endif
     pool.size += amount;
     if (pool.list) {
         memcpy(new_list, pool.list, pool.length * sizeof(QueueNode *));

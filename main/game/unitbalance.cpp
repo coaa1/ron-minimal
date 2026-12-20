@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 8 (game 8)
 #include "unitbalance.hpp"
+#include <stdint.h>
 #include "../types/ObjectType.hpp"
 #include "../types/Tribes.hpp"
 #include "../types/Leaders.hpp"
@@ -255,7 +256,8 @@ void UnitBalance::write_screen_details()
         message_win.next_message_color = WHITE;
         Coord nowhere;
         nowhere.value = -1;
-        message_win.add_message(msg, nowhere, nowhere, 0, RED, -1, reinterpret_cast<int>(&message_win), 0, 0, reinterpret_cast<int>(&message_win));
+        // add_message ignores its delta_time and doober arguments; no pointer is retained.
+        message_win.add_message(msg, nowhere, nowhere, 0, RED, -1, (int)(intptr_t)&message_win, 0, 0, (int)(intptr_t)&message_win);
     }
 }
 
@@ -620,10 +622,11 @@ int UnitBalance::init()
 
         Coord position;
         position.value = -1;
+        // add_message ignores its delta_time and doober arguments; truncation is harmless.
         message_win.add_message(
             msg, position, position, 0, RED, -1,
-            reinterpret_cast<int>(&msg), 0, 0,
-            reinterpret_cast<int>(&msg));
+            (int)(intptr_t)&msg, 0, 0,
+            (int)(intptr_t)&msg);
 
         sound_global.play(
             static_cast<SoundGlobalCat>(0x156));
@@ -772,9 +775,10 @@ void UnitBalance::write_results()
             msg += loc_str_array_orig.list[3726];
             message_win.next_message_color = WHITE;
             int none = -1;
+            // add_message ignores its delta_time and doober arguments; no pointer is retained.
             message_win.add_message(msg, *reinterpret_cast<Coord *>(&none),
                 *reinterpret_cast<Coord *>(&none), 0, RED, -1,
-                (int)&message_win, 0, 0, (int)&message_win);
+                (int)(intptr_t)&message_win, 0, 0, (int)(intptr_t)&message_win);
             msg = loc_str_array_orig.list[187];
             msg += count1;
             msg += L" ";
@@ -793,9 +797,10 @@ void UnitBalance::write_results()
                 msg += hits[1] * 100 / attacks[1];
             msg += loc_str_array_orig.list[3726];
             message_win.next_message_color = WHITE;
+            // As above, these address-derived integer arguments are unused.
             message_win.add_message(msg, *reinterpret_cast<Coord *>(&none),
                 *reinterpret_cast<Coord *>(&none), 0, RED, -1,
-                (int)&message_win, 0, 0, (int)&message_win);
+                (int)(intptr_t)&message_win, 0, 0, (int)(intptr_t)&message_win);
         }
         msg = loc_str_array_orig.list[3727];
         msg += loc_str_array_orig.list[3727];
@@ -1130,11 +1135,16 @@ int UnitBalance::next()
             XMLElement block;
             XMLElement section;
 
+#if defined(_WIN64)
+            // Let the compiler pass/return String using the x64 ABI, not x86 stack words.
+            String path = player_profile.get_app_directory(EMPTY_STRING);
+#else
             String path(EMPTY_STRING);
             (static_cast<PlayerProfile *>(nullptr)->*reinterpret_cast<
                 void (PlayerProfile::*)(String *, unsigned int, unsigned int,
                                         unsigned int, unsigned int, unsigned int)
             >(&PlayerProfile::get_app_directory))(&path, 0, 0, ~0u, 0, 0);
+#endif
 
             path += "\\";
             path += int_str_array->list[6203];
@@ -1335,6 +1345,8 @@ int UnitBalance::next()
                         String filename(L"unitbalance.cpp", 15);
                         String message(
                             "Unable to create type t--out of slots with improper close()?");
+                        // Preserve the original diagnostic line and x86 instruction bytes.
+#line 1338
                         if (::error.report(1, message, __LINE__, filename, &ignore, 1))
                             __debugbreak();
                     }

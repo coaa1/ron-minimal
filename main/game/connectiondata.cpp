@@ -118,11 +118,11 @@ static const int kLogAddPlayerStarted = 735;
 static const int kLogAddPlayerFinished = 738;
 
 // Keep the original out-of-line wstring::assign call when emptying IDs.
-using WideAssign = std::wstring& (std::wstring::*)(const wchar_t*, unsigned int);
+using WideAssign = std::wstring& (std::wstring::*)(const wchar_t*, size_t);
 static __forceinline void clear_player_id(std::wstring& id)
 {
     WideAssign assign = &std::wstring::assign;
-    (id.*assign)(L"", 0u);
+    (id.*assign)(L"", size_t(0));
 }
 
 // String::str() was inlined here in the executable; preserve its null result.
@@ -1077,7 +1077,7 @@ void ConnectionData::delete_player(std::wstring player_id)
         for (int i = 0; i < kPlayerSlots; ++i) {
             if (connection_data.player_data_server[i].player_id == player_id ||
                 connection_data.allocated_slots[i].compare(player_id) == 0) {
-                connection_data.allocated_slots[i].assign(L"", 0u);
+                connection_data.allocated_slots[i].assign(L"", size_t(0));
                 // Original byte reset includes both wstring objects.
                 memset(&connection_data.player_data_server[i], 0, sizeof(PlayerConnectionData));
                 connection_data.player_data_server[i].slot_type = kOpenSlot;

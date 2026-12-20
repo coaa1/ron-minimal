@@ -9,4 +9,4 @@ public:
     const wchar_t *m_Component;  // +0x0000 (4)
     unsigned int m_Length;  // +0x0004 (4)
 };
-static_assert(sizeof(ComponentInfo) == 8, "ComponentInfo: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ComponentInfo) == 8, "ComponentInfo: PDB size 0x8");

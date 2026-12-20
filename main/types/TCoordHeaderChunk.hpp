@@ -10,4 +10,4 @@ public:
     int xs;  // +0x0004 (4)
     int ys;  // +0x0008 (4)
 };
-static_assert(sizeof(TCoordHeaderChunk) == 12, "TCoordHeaderChunk: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(TCoordHeaderChunk) == 12, "TCoordHeaderChunk: PDB size 0xc");

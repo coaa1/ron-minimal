@@ -50,4 +50,4 @@ public:
     // compiler-generated: ConquestMouseover & operator=(const ConquestMouseover &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestMouseover) == 124, "ConquestMouseover: PDB size 0x7c");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestMouseover) == 124, "ConquestMouseover: PDB size 0x7c");

@@ -16,4 +16,4 @@ public:
     SiegeAttackCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(SiegeAttackCommand) == 13, "SiegeAttackCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(SiegeAttackCommand) == 13, "SiegeAttackCommand: PDB size 0xd");

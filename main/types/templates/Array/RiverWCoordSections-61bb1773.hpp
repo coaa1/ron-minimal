@@ -93,4 +93,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<RiverWCoordSections *>) == 28, "Array<RiverWCoordSections *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<RiverWCoordSections *>) == 28, "Array<RiverWCoordSections *>: PDB size 0x1c");

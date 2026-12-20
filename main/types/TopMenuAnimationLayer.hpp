@@ -26,4 +26,4 @@ public:
     // compiler-generated: TopMenuAnimationLayer & operator=(const TopMenuAnimationLayer &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TopMenuAnimationLayer) == 44, "TopMenuAnimationLayer: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(TopMenuAnimationLayer) == 44, "TopMenuAnimationLayer: PDB size 0x2c");

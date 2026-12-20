@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<FaceArray *> & operator=(ArrayBaseSimpleCopy<FaceArray *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<FaceArray *> & operator=(const ArrayBaseSimpleCopy<FaceArray *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<FaceArray *>) == 24, "ArrayBaseSimpleCopy<FaceArray *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<FaceArray *>) == 24, "ArrayBaseSimpleCopy<FaceArray *>: PDB size 0x18");

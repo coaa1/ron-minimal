@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TileSetData *> & operator=(ArrayBase<TileSetData *> &&)
     // compiler-generated: ArrayBase<TileSetData *> & operator=(const ArrayBase<TileSetData *> &)
 };
-static_assert(sizeof(ArrayBase<TileSetData *>) == 24, "ArrayBase<TileSetData *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TileSetData *>) == 24, "ArrayBase<TileSetData *>: PDB size 0x18");

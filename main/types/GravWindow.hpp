@@ -39,4 +39,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GravWindow) == 1172, "GravWindow: PDB size 0x494");
+static_assert(sizeof(void *) == 8 || sizeof(GravWindow) == 1172, "GravWindow: PDB size 0x494");

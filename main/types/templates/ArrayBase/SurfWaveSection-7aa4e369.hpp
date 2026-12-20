@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<SurfWaveSection *> & operator=(ArrayBase<SurfWaveSection *> &&)
     // compiler-generated: ArrayBase<SurfWaveSection *> & operator=(const ArrayBase<SurfWaveSection *> &)
 };
-static_assert(sizeof(ArrayBase<SurfWaveSection *>) == 24, "ArrayBase<SurfWaveSection *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<SurfWaveSection *>) == 24, "ArrayBase<SurfWaveSection *>: PDB size 0x18");

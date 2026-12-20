@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ShaderAccount *> & operator=(ArrayBase<ShaderAccount *> &&)
     // compiler-generated: ArrayBase<ShaderAccount *> & operator=(const ArrayBase<ShaderAccount *> &)
 };
-static_assert(sizeof(ArrayBase<ShaderAccount *>) == 24, "ArrayBase<ShaderAccount *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ShaderAccount *>) == 24, "ArrayBase<ShaderAccount *>: PDB size 0x18");

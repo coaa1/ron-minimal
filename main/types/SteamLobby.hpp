@@ -29,7 +29,7 @@ public:
         // compiler-generated: void __local_vftable_ctor_closure()
         // compiler-generated: virtual void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(SteamLobbyData) == 184, "SteamLobby::SteamLobbyData: PDB size 0xb8");
+    static_assert(sizeof(void *) == 8 || sizeof(SteamLobbyData) == 184, "SteamLobby::SteamLobbyData: PDB size 0xb8");
     typedef ObjectArray<BHG::RiseUser> SteamUserArray;
 private:
     SteamLobby::SteamLobbyData m_data;  // +0x00bc (184)
@@ -44,4 +44,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamLobby) == 372, "SteamLobby: PDB size 0x174");
+static_assert(sizeof(void *) == 8 || sizeof(SteamLobby) == 372, "SteamLobby: PDB size 0x174");

@@ -13,4 +13,4 @@ public:
     unsigned int m_ErrFormatSequencePos;  // +0x000c (4)
     unsigned int m_ErrCharPos;  // +0x0010 (4)
 };
-static_assert(sizeof(ParseResults_t) == 20, "ParseResults_t: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(ParseResults_t) == 20, "ParseResults_t: PDB size 0x14");

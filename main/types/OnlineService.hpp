@@ -31,10 +31,15 @@ public:
         int value;  // +0x0080 (4)
         bool is_stat;  // +0x0084 (1)
     };
-    static_assert(sizeof(StatItem) == 136, "OnlineService::StatItem: PDB size 0x88");
+    static_assert(sizeof(void *) == 8 || sizeof(StatItem) == 136, "OnlineService::StatItem: PDB size 0x88");
 protected:
     const Lobby *m_current_lobby;  // +0x0004 (4)
+#if defined(_WIN64)
+    // x64: the Array<OnlineService::StatItem> placement-constructed here is 48 bytes, 8-aligned
+    alignas(void *) unsigned char m_stat_achieve_queue[48];
+#else
     unsigned char m_stat_achieve_queue[28];  // +0x0008 (28)  (placeholder: Array<OnlineService::StatItem> not definable here)
+#endif
     bool m_is_setting_stat;  // +0x0024 (1)
     bool m_is_setting_achieve;  // +0x0025 (1)
     bool m_is_requesting_stats;  // +0x0026 (1)
@@ -108,4 +113,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OnlineService) == 108, "OnlineService: PDB size 0x6c");
+static_assert(sizeof(void *) == 8 || sizeof(OnlineService) == 108, "OnlineService: PDB size 0x6c");

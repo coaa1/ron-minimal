@@ -25,4 +25,4 @@ public:
     // compiler-generated: ScriptSimpleTypeArray<ScriptInt,int> & operator=(const ScriptSimpleTypeArray<ScriptInt,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptSimpleTypeArray<ScriptInt,int>) == 48, "ScriptSimpleTypeArray<ScriptInt,int>: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptSimpleTypeArray<ScriptInt,int>) == 48, "ScriptSimpleTypeArray<ScriptInt,int>: PDB size 0x30");

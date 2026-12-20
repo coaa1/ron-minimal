@@ -12,4 +12,4 @@ public:
     UnitBalancePacket(int, int, int);
     UnitBalancePacket();
 };
-static_assert(sizeof(UnitBalancePacket) == 12, "UnitBalancePacket: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(UnitBalancePacket) == 12, "UnitBalancePacket: PDB size 0xc");

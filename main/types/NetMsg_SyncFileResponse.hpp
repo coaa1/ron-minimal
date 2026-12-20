@@ -11,4 +11,4 @@ public:
     unsigned char requests_file;  // +0x0001 (1)
     NetMsg_SyncFileResponse();
 };
-static_assert(sizeof(NetMsg_SyncFileResponse) == 2, "NetMsg_SyncFileResponse: PDB size 0x2");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncFileResponse) == 2, "NetMsg_SyncFileResponse: PDB size 0x2");

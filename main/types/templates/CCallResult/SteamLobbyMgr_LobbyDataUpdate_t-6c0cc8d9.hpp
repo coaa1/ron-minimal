@@ -10,6 +10,9 @@ struct __single_inheritance LobbyDataUpdate_t;
 
 // DEFINED: e:\agent\_work\2\s\main\basic\steamlobbymgr.h:128
 template <> class CCallResult<SteamLobbyMgr,LobbyDataUpdate_t> : private CCallbackBase {
+#if defined(_WIN64)
+    friend class SteamLobbyMgr;  // initialises the call-result fields by name
+#endif
     // base CCallbackBase at +0x0000
 public:
     typedef void (__thiscall SteamLobbyMgr::*func_t)(LobbyDataUpdate_t *, bool);
@@ -31,4 +34,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallResult<SteamLobbyMgr,LobbyDataUpdate_t>) == 32, "CCallResult<SteamLobbyMgr,LobbyDataUpdate_t>: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(CCallResult<SteamLobbyMgr,LobbyDataUpdate_t>) == 32, "CCallResult<SteamLobbyMgr,LobbyDataUpdate_t>: PDB size 0x20");

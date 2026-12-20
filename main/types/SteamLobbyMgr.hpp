@@ -46,7 +46,7 @@ public:
         // compiler-generated: ~CCallbackInternal_OnSteamLobbyCreated()
         // compiler-generated: void * __vecDelDtor(unsigned int)
     };
-    static_assert(sizeof(CCallbackInternal_OnSteamLobbyCreated) == 12, "SteamLobbyMgr::CCallbackInternal_OnSteamLobbyCreated: PDB size 0xc");
+    static_assert(sizeof(void *) == 8 || sizeof(CCallbackInternal_OnSteamLobbyCreated) == 12, "SteamLobbyMgr::CCallbackInternal_OnSteamLobbyCreated: PDB size 0xc");
 private:
     SteamLobbyMgr::CCallbackInternal_OnSteamLobbyCreated m_steamcallback_OnSteamLobbyCreated;  // +0x0120 (12)
     CCallback<SteamLobbyMgr,LobbyChatMsg_t,0> m_CallbackLobbyChatReceived;  // +0x012c (20)
@@ -111,4 +111,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamLobbyMgr) == 552, "SteamLobbyMgr: PDB size 0x228");
+static_assert(sizeof(void *) == 8 || sizeof(SteamLobbyMgr) == 552, "SteamLobbyMgr: PDB size 0x228");

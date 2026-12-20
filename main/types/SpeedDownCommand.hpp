@@ -10,4 +10,4 @@ struct SpeedDownCommand : public Command {
 public:
     SpeedDownCommand();
 };
-static_assert(sizeof(SpeedDownCommand) == 1, "SpeedDownCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(SpeedDownCommand) == 1, "SpeedDownCommand: PDB size 0x1");

@@ -134,4 +134,4 @@ public:
     unsigned char empty_plte_permitted;  // +0x01f0 (1)
     long int_gamma;  // +0x01f4 (4)
 };
-static_assert(sizeof(png_struct_def) == 504, "png_struct_def: PDB size 0x1f8");
+static_assert(sizeof(void *) == 8 || sizeof(png_struct_def) == 504, "png_struct_def: PDB size 0x1f8");

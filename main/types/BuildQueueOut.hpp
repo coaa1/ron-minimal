@@ -16,4 +16,4 @@ public:
     // compiler-generated: BuildQueueOut & operator=(BuildQueueOut &&)
     // compiler-generated: BuildQueueOut & operator=(const BuildQueueOut &)
 };
-static_assert(sizeof(BuildQueueOut) == 12, "BuildQueueOut: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(BuildQueueOut) == 12, "BuildQueueOut: PDB size 0xc");

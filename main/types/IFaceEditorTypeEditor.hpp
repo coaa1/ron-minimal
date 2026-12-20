@@ -41,4 +41,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceEditorTypeEditor) == 1188, "IFaceEditorTypeEditor: PDB size 0x4a4");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceEditorTypeEditor) == 1188, "IFaceEditorTypeEditor: PDB size 0x4a4");

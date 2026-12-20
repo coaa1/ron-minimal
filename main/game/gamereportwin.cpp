@@ -41,6 +41,7 @@
 #include "../types/IFaceBorder.hpp"
 #include "saytimer.hpp"
 #include <ctime>
+#include <stdint.h>
 #include "../globals/game/gameaccess.hpp"
 #include "../globals/game/miscaccess.hpp"
 
@@ -492,8 +493,8 @@ int GameReportWin::on_button_redraw(Button *button, int id)
     else
     {
         button->gs_buffer->get_rect(&rect); // slot 0xcc
-        // The original forwards the buffer pointer as draw_expander's integer argument.
-        buffer_argument = reinterpret_cast<int>(button->gs_buffer);
+        // Truncation is harmless: draw_expander ignores its fifth argument.
+        buffer_argument = (int)(intptr_t)button->gs_buffer;
     }
     iface_render_manager.draw_expander(&rect, textures, WHITE, IFACERENDERTYPE_ALPHA, buffer_argument, 0);
     if (button->state & BUTTON_DOWN)

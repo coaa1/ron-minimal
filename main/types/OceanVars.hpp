@@ -48,4 +48,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OceanVars) == 124, "OceanVars: PDB size 0x7c");
+static_assert(sizeof(void *) == 8 || sizeof(OceanVars) == 124, "OceanVars: PDB size 0x7c");

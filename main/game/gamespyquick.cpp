@@ -1125,8 +1125,9 @@ void GameSpyQuick::draw_invites(GraphicWin *win, const RectTemplate<short> *rect
                     break;
                 default:
                     if (tribe < 24)
+                        // get_name ignores this integer argument; truncation is harmless.
                         tribe_name = tribes.list.list[tribe].get_name(
-                            (int)&tribes.list.list[tribe]);
+                            (int)(intptr_t)&tribes.list.list[tribe]);
                     break;
                 }
 
@@ -1932,8 +1933,13 @@ int GameSpyQuick::on_combobox_select(const String &name, int value)
         String tribe;
         tribe = value;
 
+#if defined(_WIN64)
+        // play uses sound_global; the recovered x86 receiver was a stale register.
+        const SoundGlobal *sound = &sound_global;
+#else
         const SoundGlobal *sound =
             reinterpret_cast<const SoundGlobal *>(gamespy.local_player.profile_id);
+#endif
 
         if (teammates.length != 0 &&
             (static_cast<volatile GameSpyQuickTeamMate *>(teammates.list)[0].profile_id != gamespy.local_player.profile_id ||
@@ -1946,7 +1952,9 @@ int GameSpyQuick::on_combobox_select(const String &name, int value)
 
             Log *volatile logging = &gamespy.logging;
             logging->say(msg, EMPTY_STRING, 0, 0, 0, 0, 0, 0, 0, 0);
+#if !defined(_WIN64)
             sound = reinterpret_cast<const SoundGlobal *>(&gamespy.logging);
+#endif
         }
 
         settings.tribe = value;
@@ -1974,7 +1982,9 @@ int GameSpyQuick::on_combobox_select(const String &name, int value)
             }
 
             settings.min_rating = value;
+#if !defined(_WIN64)
             state = reinterpret_cast<const String *>(minimum);
+#endif
         } else if (name == int_str_array->list[ISTR_MAX_RATING_3345]) {
             int limit = constants.RATINGS_INTERVAL + settings.min_rating;
             int maximum = constants.MAX_RATING;
@@ -1986,9 +1996,13 @@ int GameSpyQuick::on_combobox_select(const String &name, int value)
             }
 
             settings.max_rating = value;
+#if !defined(_WIN64)
             state = reinterpret_cast<const String *>(maximum);
+#endif
         }
 
+        // On x64 retain &name: update_game_state ignores its argument, and ratings
+        // are integers rather than String addresses (recovered register artifacts).
         update_game_state(*state);
         sound_global.play(S_SETUPWIN_COMBO);
     }

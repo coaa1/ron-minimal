@@ -11,4 +11,4 @@ public:
     CSteamID m_OwnerSteamID;  // +0x0008 (8)
     // compiler-generated: GSClientApprove_t()
 };
-static_assert(sizeof(GSClientApprove_t) == 16, "GSClientApprove_t: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(GSClientApprove_t) == 16, "GSClientApprove_t: PDB size 0x10");

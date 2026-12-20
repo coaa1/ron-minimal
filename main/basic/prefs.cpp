@@ -349,8 +349,9 @@ void Prefs::init(const String &file, const String &section, int)
             File destination;
             source.open(local, 0);
             destination.open(prefs_file, 2);
+            // Only address bits 24..31 seed this byte; no pointer is reconstructed.
             unsigned char byte = static_cast<unsigned char>(
-                reinterpret_cast<unsigned int>(&file) >> 24);
+                reinterpret_cast<UINT_PTR>(&file) >> 24);
             for (;;) {
                 if (source.file) {
                     if (feof(source.file))

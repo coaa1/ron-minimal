@@ -77,7 +77,7 @@ public:
         char m_persona_name[64];  // +0x0018 (64)
         ClientConnectionData_t();
     };
-    static_assert(sizeof(ClientConnectionData_t) == 88, "Steam::ClientConnectionData_t: PDB size 0x58");
+    static_assert(sizeof(void *) == 8 || sizeof(ClientConnectionData_t) == 88, "Steam::ClientConnectionData_t: PDB size 0x58");
 private:
     CCallback<Steam,SteamServersConnected_t,1> m_CallbackSteamServersConnected;  // +0x0070 (24)
     CCallback<Steam,SteamServersDisconnected_t,1> m_CallbackSteamServersDisconnected;  // +0x0088 (24)
@@ -244,4 +244,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Steam) == 529856, "Steam: PDB size 0x815c0");
+static_assert(sizeof(void *) == 8 || sizeof(Steam) == 529856, "Steam: PDB size 0x815c0");

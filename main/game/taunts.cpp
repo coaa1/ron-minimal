@@ -269,7 +269,7 @@ void Taunts::init()
         XMLElement *taunt_element = elements.list;
         for (int remaining = elements.length; remaining > 0; --remaining, ++taunt_element) {
             // One-element array, including its count cookie: close() uses delete[].
-            void *memory = malloc(sizeof(Taunt) + sizeof(unsigned int));
+            void *memory = malloc(sizeof(Taunt) + sizeof(size_t));
             Taunt *taunt = memory == 0 ? 0 : new (memory) Taunt[1];
             if (taunt == 0)
                 continue;

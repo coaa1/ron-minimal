@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 1190 (crt-or-library 324, game 602, template-instantiation 264)
+#include "../basic/arraygrow.hpp"
 #include "game.hpp"
 #include "../types/Game.hpp"
 #include "../types/Category.hpp"
@@ -62,6 +63,10 @@
 #include "../types/ObjectTypeBak.hpp"
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include <typeinfo>
 #include "../types/NetSys.hpp"
 #include "../types/Random.hpp"
@@ -664,63 +669,6 @@ extern "C" unsigned long __cdecl adler32(unsigned long, const unsigned char *, u
 #include "../types/templates/TreeNode/Item_const_int-47a99e37.hpp"
 #include "../types/templates/TreeNode/PathNode_int-ce1c8a95.hpp"
 #include "../types/templates/TreeNode/RenderObject_int-08ec5ab2.hpp"
-#include "../types/templates/BRTree/PathNode_unsigned_long-1f2eea90.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/BRTree/TreeNode_PathNode_int_unsigned_long-e7987040.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/BRTree/int_unsigned_long-ca65e17c.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/LLNode/EditorGroup_int-a809e766.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/LLNode/ScenarioMessage_int-dd2a58c8.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/LLNode/XMLElement_int-37f1ce30.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/NamedObjectArray/IFaceTexPacket-32ba2090.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/GameSpyQuickPlayer-e240571e.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/GameSpyQuickTeamMate-7148bcbc.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/GamespyQuickMatchPlayerUTM-7a9eac3f.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/IFaceButton-a6cff921.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/ObjectArray_String-55c181b3.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/RandomLogEntry-516390c7.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/SimpleArray_int-782c6e89.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/String-8641a5b9.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/ObjectArray/unsigned_short-e9d39945.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/BRTreeNode_PathNode_unsigned_long-946e2784.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/BRTreeNode_TreeNode_PathNode_int_unsigned_long-7e071d83.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/BRTreeNode_int_unsigned_long-c385fbc8.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/BRTree_PathNode_unsigned_long-ef009577.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/BRTree_TreeNode_PathNode_int_unsigned_long-c2d5b65c.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/Guy-5ed2a6b9.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_BreakInfo_unsigned_short-364af568.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_ConquestBonusCard_int-8583372c.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_EditorGroup_int-e8e097f0.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_EditorOrder_int-3c5d16de.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_GatherPoint_unsigned_char-8797bc35.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_MouseOverScriptText_int-e6d122d4.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_QueueItem_int-dde23009.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_ScenarioObjective_int-a2eb871c.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_Vector_float_int-56538c5f.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_int_char-a4acfda3.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_int_short-51ac5f38.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_int_unsigned_char-5bf96148.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_short_int-8d55e701.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_unsigned_char_unsigned_short-0e465e65.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/RecycledOrderNode-d0c4f62c.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_CollBlock_int-fa9f4540.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_DeathObj_const_int-73607e13.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_Good_const_int-a22b9e9d.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_Guy_const_float-73c25fc8.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_Item_const_int-b0e00d72.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_PathNode_int-e0f10296.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/TreeNode_RenderObject_int-6e2816b3.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/Tree_CollBlock_int-76c5dd0a.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/Tree_PathNode_int-1b7ae3ac.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/BRTreeNode_PathNode_unsigned_long-4cd549bc.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/BRTreeNode_TreeNode_PathNode_int_unsigned_long-dabe70f8.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/BRTreeNode_int_unsigned_long-aee53944.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/LLNode_String_unsigned_char-f7e9979c.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/LLNode_UndoEvent_unsigned_char-ef2f6ab8.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/LLNode_unsigned_char_unsigned_short-b62e4ebb.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/ScriptFile-933ac56f.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/TreeNode_CollBlock_int-b0d3ef53.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/TreeNode_PathNode_int-143b660c.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Tree/CollBlock_int-3f6bd257.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Tree/PathNode_int-cbab557b.game.emit.bodies.hpp"  // elem_bodies.py
 
 
 
@@ -1007,9 +955,7 @@ static __forceinline void grow_to_source_capacity(Array &destination, int source
     if (source_capacity > destination.size) {
         int amount = source_capacity - destination.size;
         if (amount >= 1) {
-            int minimum = destination.increment < 0 ? destination.size : destination.increment;
-            if (amount <= minimum)
-                amount = minimum;
+            amount = grow_amount(destination, amount);
             destination.increase_size(amount);
         }
     }
@@ -7587,10 +7533,10 @@ ObjectArray<StringList>::~ObjectArray()
 {
     if (list != 0)
     {
-        if (reinterpret_cast<unsigned int *>(list)[-1] == 0)
+        if (reinterpret_cast<size_t *>(list)[-1] == 0)
         {
-            if (reinterpret_cast<unsigned int *>(list) - 1 != 0)
-                free(reinterpret_cast<unsigned int *>(list) - 1);
+            if (reinterpret_cast<size_t *>(list) - 1 != 0)
+                free(reinterpret_cast<size_t *>(list) - 1);
         }
         else
             ::delete[] list;
@@ -8770,7 +8716,7 @@ template std::shared_ptr<ELOHelper> & std::shared_ptr<ELOHelper>::operator=<Stea
 // template instantiation: emitted by src/bulk/game/0044e4b0.cpp (tools/compgen_check.py)
 // template instantiation from the real <vector> (v140): the explicit instantiation makes this TU emit the
 // function (its own uses are inlined).
-template bool std::vector<std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >, std::allocator<std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > > >::_Buy(unsigned int);
+template bool std::vector<std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >, std::allocator<std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > > >::_Buy(size_t);
 
 // FUNCTION: riseofnations 0x0044e520 66
 // SYMBOL: std::_List_buy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > const ,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > const ,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > > >::~_List_buy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > const ,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > const ,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > > > >
@@ -9127,8 +9073,12 @@ int ArrayBaseSimpleCopy<IFaceTex>::increase_size(int amount)
 
     unsigned int count = size + amount;
     unsigned __int64 product = static_cast<unsigned __int64>(count) * sizeof(IFaceTex);
+#if defined(_WIN64)
+    size_t bytes = static_cast<size_t>(product);
+#else
     size_t bytes = -static_cast<unsigned int>((product >> 32) != 0) |
         static_cast<unsigned int>(product);
+#endif
     IFaceTex *new_list;
     try {
         new_list = static_cast<IFaceTex *>(malloc(bytes));
@@ -9210,7 +9160,11 @@ int ArrayBaseSimpleCopy<IFaceRenderManagerIndexing>::increase_size(int amount)
     IFaceRenderManagerIndexing *new_list;
     try {
         new_list = static_cast<IFaceRenderManagerIndexing *>(
+#if defined(_WIN64)
+            malloc(static_cast<size_t>(bytes)));
+#else
             malloc((bytes >> 32) ? 0xffffffffu : static_cast<unsigned int>(bytes)));
+#endif
     } catch (...) {
         throw;
     }
@@ -9638,8 +9592,12 @@ int ObjectArray<IFaceButton>::increase_size(int amount)
     } else if (amount < 0)
         amount = size ? size : 4;
     unsigned int count = size + amount;
-    unsigned __int64 bytes = (unsigned __int64)count * sizeof(IFaceButton) + sizeof(unsigned int);
+    unsigned __int64 bytes = (unsigned __int64)count * sizeof(IFaceButton) + sizeof(size_t);
+#if defined(_WIN64)
+    void *memory = malloc(static_cast<size_t>(bytes));
+#else
     void *memory = malloc(bytes > 0xffffffffui64 ? 0xffffffffu : (unsigned int)bytes);
+#endif
     IFaceButton *new_list = memory ? new (memory) IFaceButton[count] : 0;
     size += amount;
     if (flags & 0x80)
@@ -9792,8 +9750,12 @@ int ObjectArray<GameSpyQuickPlayer>::increase_size(int amount)
         amount = size ? size : 4;
 
     unsigned int count = size + amount;
-    unsigned __int64 bytes = static_cast<unsigned __int64>(count) * sizeof(GameSpyQuickPlayer) + sizeof(unsigned int);
+    unsigned __int64 bytes = static_cast<unsigned __int64>(count) * sizeof(GameSpyQuickPlayer) + sizeof(size_t);
+#if defined(_WIN64)
+    GameSpyQuickPlayer *new_list = new (malloc(static_cast<size_t>(bytes))) GameSpyQuickPlayer[count];
+#else
     GameSpyQuickPlayer *new_list = new (malloc(bytes > 0xffffffffui64 ? 0xffffffffu : static_cast<unsigned int>(bytes))) GameSpyQuickPlayer[count];
+#endif
 
     size += amount;
     if (flags & 0x80)
@@ -9892,7 +9854,7 @@ int ObjectArray<ObjectArray<String> >::increase_size(int amount)
             return 0;
     } else if (amount < 0)
         amount = size ? size : 4;
-    ObjectArray<String> *new_list = new (malloc(sizeof(ObjectArray<String>) * (size + amount) + sizeof(unsigned int))) ObjectArray<String>[size + amount];
+    ObjectArray<String> *new_list = new (malloc(sizeof(ObjectArray<String>) * (size + amount) + sizeof(size_t))) ObjectArray<String>[size + amount];
     size += amount;
     if (flags & 0x80)
         length = size;
@@ -9920,7 +9882,7 @@ int ObjectArray<StringList>::increase_size(int amount)
             return 0;
     } else if (amount < 0)
         amount = size ? size : 4;
-    StringList *new_list = new (malloc(sizeof(StringList) * (size + amount) + sizeof(unsigned int))) StringList[size + amount];
+    StringList *new_list = new (malloc(sizeof(StringList) * (size + amount) + sizeof(size_t))) StringList[size + amount];
     size += amount;
     if (flags & 0x80)
         length = size;
@@ -15332,26 +15294,31 @@ void Game::solo_checks()
 {
     int start_console;
     int setting;
-    // Preserve the original dead constructor argument, including its carried values.
+    // Prefs ignores its format argument; these legacy pointer bits are never dereferenced.
     int legacy_argument;
     unsigned long autosave;
 
     if ((semaphore.ptr[0] & 4) == 0) {
         {
-            Prefs prefs(prefs2_file, prefs2_key, (int)this);
+            // Safe truncation: Prefs discards the legacy format argument.
+            Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)this);
             start_console = prefs.get(int_str_array->list[ISTR_STARTCONSOLE], 0, 1, 0);
-            legacy_argument = (int)&prefs;
+            legacy_argument = (int)(intptr_t)&prefs;
         }
         if (start_console != 0) {
+#if defined(_WIN64)
+            MiscAccess::console_win->show(0);
+#else
             (*(void (__thiscall **)(ConsoleWin *, int))(*(int *)MiscAccess::console_win + 0x18))(
                 MiscAccess::console_win, 0);
-            legacy_argument = (int)MiscAccess::console_win;
+#endif
+            legacy_argument = (int)(intptr_t)MiscAccess::console_win;
         }
 
         {
             Prefs prefs(prefs2_file, prefs2_key, legacy_argument);
             setting = prefs.get(int_str_array->list[ISTR_STARTREVEAL], 0, 1, 0);
-            legacy_argument = (int)&prefs;
+            legacy_argument = (int)(intptr_t)&prefs;
         }
         if (setting != 0) {
             semaphore.ptr[0] = semaphore.ptr[0] | 2;
@@ -15361,7 +15328,7 @@ void Game::solo_checks()
         {
             Prefs prefs(prefs2_file, prefs2_key, legacy_argument);
             setting = prefs.get(int_str_array->list[ISTR_STARTPAUSED], 0, 1, 0);
-            legacy_argument = (int)&prefs;
+            legacy_argument = (int)(intptr_t)&prefs;
         }
         if ((player_profile.prefs.prefs & 0x10000U) != 0 ||
             setting != 0 ||
@@ -15371,21 +15338,21 @@ void Game::solo_checks()
             legacy_argument = 0;
             if (soundsys != 0) {
                 soundsys->pause_static_sounds();
-                legacy_argument = (int)soundsys;
+                legacy_argument = (int)(intptr_t)soundsys;
             }
         }
 
         {
             Prefs prefs(prefs_file, prefs_key, legacy_argument);
             autosave = prefs.get(int_str_array->list[ISTR_AUTOSAVELOAD], 0, 1, 0);
-            legacy_argument = (int)&prefs;
+            legacy_argument = (int)(intptr_t)&prefs;
         }
         auto_save_load = autosave;
 
         {
             Prefs prefs(prefs2_file, prefs2_key, legacy_argument);
             setting = prefs.get(int_str_array->list[ISTR_HELPTEXTDETAIL], 0, 0, 0);
-            legacy_argument = (int)&prefs;
+            legacy_argument = (int)(intptr_t)&prefs;
         }
         if (0 < setting) {
             player_profile.prefs.verbosity = setting - 1;
@@ -15528,11 +15495,16 @@ void Game::log_rules_data(Log *log) const
     log->set_detail(3);
     reinterpret_cast<Balance &>(::combat_table).log_data(log);
     log->set_detail(4);
+#if defined(_WIN64)
+    for (int tribe = 0; tribe < 24; ++tribe)
+        tribes.list.list[tribe].log_data(log);
+#else
     int tribe_offset = 0;
     do {
         tribes.list.list[tribe_offset / sizeof(Tribe)].log_data(log);
         tribe_offset += 0x5f0;
     } while (tribe_offset < 0x8e80);
+#endif
 }
 
 // FUNCTION: riseofnations 0x005888b0 1601
@@ -15872,15 +15844,16 @@ void Game::init_type_backup()
         typesbak.length = 0;
         typesbak.increment = -1;
         typesbak.flags = 0;
+        // Safe truncation: Array<TypeBak *>::init ignores its second argument.
         if (typesbak.size < length)
-            typesbak.init(length, (int)this);
+            typesbak.init(length, (int)(intptr_t)this);
 
         PtrArray<TypeBak> *bak = &typesbak;
         bak->length = ::types.list.length;
         TypeBak **list = bak->list;
         int i = 0;
-        if ((unsigned int)list > (unsigned int)&bak->list ||
-            (unsigned int)(list + 805) < (unsigned int)&bak->list) {
+        if ((uintptr_t)list > (uintptr_t)&bak->list ||
+            (uintptr_t)(list + 805) < (uintptr_t)&bak->list) {
             for (; i < 804; ++i)
                 list[i] = 0;
         }
@@ -17126,18 +17099,29 @@ void Game::init_random_colors()
 
 
 
+#if defined(_WIN64)
+// Recovered inline accessor, also defined locally by the other leaderboard users.
+inline void SteamLeaderboards::SetListener(ILeaderboardsListener *listener)
+{
+    m_pLeaderboardsListener = listener;
+}
+#endif
+
 int Game::init(int skip_build, int make_scenario, int fast_for_balance)
 {
     {
-        Prefs prefs(prefs2_file, prefs2_key, (int)this);
+        // Safe truncation: Prefs discards the legacy format argument.
+        Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)this);
         test_delay_min = prefs.get(int_str_array->list[ISTR_GAMEFRAMETESTDELAYMIN], 0, 1, 0);
     }
     {
-        Prefs prefs(prefs2_file, prefs2_key, (int)this);
+        // Safe truncation: Prefs discards the legacy format argument.
+        Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)this);
         test_delay_max = prefs.get(int_str_array->list[ISTR_GAMEFRAMETESTDELAYMAX], 0, 1, 0);
     }
     {
-        Prefs prefs(prefs2_file, prefs2_key, (int)this);
+        // Safe truncation: Prefs discards the legacy format argument.
+        Prefs prefs(prefs2_file, prefs2_key, (int)(intptr_t)this);
         mem_log_frames = prefs.get(int_str_array->list[ISTR_MEMLOGFRAMES], 0, 0, 0);
     }
 
@@ -17537,7 +17521,11 @@ int Game::init(int skip_build, int make_scenario, int fast_for_balance)
     if (!info.is_ranked)
         return 0;
 
+#if defined(_WIN64)
+    m_steamLeaderboards.SetListener(this);
+#else
     reinterpret_cast<ILeaderboardsListener **>(&m_steamLeaderboards)[4] = this;
+#endif
     m_steamLeaderboards.FindLeaderboard(GameSpy::GetLeaderboardFromGameMode(info.game_rules));
     return 0;
 }
@@ -17880,7 +17868,11 @@ void Game::close_categories(void)
 
 void Game::close_common_data()
 {
+#if defined(_WIN64)
+    alignas(ProfileLog) unsigned char storage[sizeof(ProfileLog)];
+#else
     __int64 storage[4];
+#endif
     ProfileLog &log = reinterpret_cast<ProfileLog &>(storage);
     log.name.hash_value = 0;
     log.name.hash_value_insensitive = 0;
@@ -18647,7 +18639,7 @@ int Game::init_console()
     scene.last_line = 1;
     bool initialize_editor = true;
     if ((semaphore.ptr[1] & 8) == 0) {
-        void *storage = malloc(0xb040);
+        void *storage = malloc(sizeof(IFaceMain) + sizeof(size_t));
         IFaceMain *main = 0;
         if (storage) {
             main = new (storage) IFaceMain[1];
@@ -18658,12 +18650,13 @@ int Game::init_console()
     }
     if (initialize_editor) {
     {
-        void *storage = malloc(0x208);
+        void *storage = malloc(sizeof(ScenarioEditor) + sizeof(size_t));
         MiscAccess::scenario_editor = storage ? new (storage) ScenarioEditor[1] : 0;
-        ((ScenarioEditor *)&::scenario_editor)->init((int)&scene.info_last);
+        // Safe truncation: ScenarioEditor::init ignores this legacy argument.
+        ((ScenarioEditor *)&::scenario_editor)->init((int)(intptr_t)&scene.info_last);
     }
     {
-        void *storage = malloc(0xba6c);
+        void *storage = malloc(sizeof(IFaceEditorMain) + sizeof(size_t));
         IFaceEditorMain *editor = 0;
         if (storage) {
             editor = new (storage) IFaceEditorMain[1];
@@ -18680,7 +18673,7 @@ int Game::init_console()
     cursor_obj->set(0);
     cursor_obj->set(-1);
     {
-        void *storage = malloc(0xe18);
+        void *storage = malloc(sizeof(ParamRegisterWindow) + sizeof(size_t));
         MiscAccess::param_register_win = storage ? new (storage) ParamRegisterWindow[1] : 0;
     }
     if (MiscAccess::console.gs_buffer == 0)
@@ -18888,7 +18881,7 @@ int Game::init_light()
         xml.node = 0;
     }
 
-    Light *light = new (malloc(sizeof(Light) + sizeof(unsigned int))) Light[1];
+    Light *light = new (malloc(sizeof(Light) + sizeof(size_t))) Light[1];
     if (lights.size <= lights.length)
         lights.ArrayBaseSimpleCopy<Light *>::increase_size(lights.increment);
     lights.list[lights.length++] = light;
@@ -19346,6 +19339,63 @@ void Game::process_end_game()
 // STATIC-LOCAL: player_prompted
 
 #include "../globals/basic/random.hpp"
+#include "../types/templates/BRTree/PathNode_unsigned_long-1f2eea90.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/BRTree/TreeNode_PathNode_int_unsigned_long-e7987040.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/BRTree/int_unsigned_long-ca65e17c.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/LLNode/EditorGroup_int-a809e766.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/LLNode/ScenarioMessage_int-dd2a58c8.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/LLNode/XMLElement_int-37f1ce30.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/NamedObjectArray/IFaceTexPacket-32ba2090.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/GameSpyQuickPlayer-e240571e.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/GameSpyQuickTeamMate-7148bcbc.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/GamespyQuickMatchPlayerUTM-7a9eac3f.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/IFaceButton-a6cff921.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/ObjectArray_String-55c181b3.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/RandomLogEntry-516390c7.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/SimpleArray_int-782c6e89.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/String-8641a5b9.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/ObjectArray/unsigned_short-e9d39945.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/BRTreeNode_PathNode_unsigned_long-946e2784.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/BRTreeNode_TreeNode_PathNode_int_unsigned_long-7e071d83.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/BRTreeNode_int_unsigned_long-c385fbc8.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/BRTree_PathNode_unsigned_long-ef009577.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/BRTree_TreeNode_PathNode_int_unsigned_long-c2d5b65c.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/Guy-5ed2a6b9.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_BreakInfo_unsigned_short-364af568.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_ConquestBonusCard_int-8583372c.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_EditorGroup_int-e8e097f0.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_EditorOrder_int-3c5d16de.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_GatherPoint_unsigned_char-8797bc35.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_MouseOverScriptText_int-e6d122d4.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_QueueItem_int-dde23009.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_ScenarioObjective_int-a2eb871c.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_Vector_float_int-56538c5f.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_int_char-a4acfda3.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_int_short-51ac5f38.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_int_unsigned_char-5bf96148.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_short_int-8d55e701.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_unsigned_char_unsigned_short-0e465e65.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/RecycledOrderNode-d0c4f62c.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_CollBlock_int-fa9f4540.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_DeathObj_const_int-73607e13.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_Good_const_int-a22b9e9d.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_Guy_const_float-73c25fc8.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_Item_const_int-b0e00d72.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_PathNode_int-e0f10296.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/TreeNode_RenderObject_int-6e2816b3.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/Tree_CollBlock_int-76c5dd0a.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/Tree_PathNode_int-1b7ae3ac.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/BRTreeNode_PathNode_unsigned_long-4cd549bc.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/BRTreeNode_TreeNode_PathNode_int_unsigned_long-dabe70f8.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/BRTreeNode_int_unsigned_long-aee53944.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/LLNode_String_unsigned_char-f7e9979c.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/LLNode_UndoEvent_unsigned_char-ef2f6ab8.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/LLNode_unsigned_char_unsigned_short-b62e4ebb.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/ScriptFile-933ac56f.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/TreeNode_CollBlock_int-b0d3ef53.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/TreeNode_PathNode_int-143b660c.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Tree/CollBlock_int-3f6bd257.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Tree/PathNode_int-cbab557b.game.emit.bodies.hpp"  // elem_bodies.py
 
 
 void Game::do_frame()
@@ -19612,8 +19662,8 @@ void Game::check_victory()
             Leader *l = &leaders.list[i];
             if ((l->leader_flags & 0x43) == 3 &&
                 ((g->semaphore.ptr[1] & 2) == 0 ||
-                 reinterpret_cast<int *>(&l->leader_flags)[0x24f] != 0 ||
-                 reinterpret_cast<int *>(&l->leader_flags)[0x255] != 0)) {
+                 l->active != 0 ||
+                 l->defense != 0)) {
                 if (first < 0)
                     first = i;
                 else if (first != l->who) {
@@ -19750,7 +19800,7 @@ void Game::defeat_all(int)
             leader->compute_score(1);
         }
         ++leader;
-    } while ((int)leader < (int)(::leaders.list + 8));
+    } while ((intptr_t)leader < (intptr_t)(::leaders.list + 8));
 }
 
 // FUNCTION: riseofnations 0x00592b00 214
@@ -19811,7 +19861,11 @@ void Game::action_cheat_view_all(int who)
     unsigned char *flags;
     Game *current_game;
     Camera *camera;
+#if defined(_WIN64)
+    ArrayBaseSimpleCopy<HierObj *> *update_array;
+#else
     ArrayBaseSimpleCopy<int> *update_array;
+#endif
 
     current_game = &GameAccess::game;
     if ((~(current_game->semaphore.ptr[0] >> 1) & 1) == 0) {
@@ -19827,12 +19881,19 @@ void Game::action_cheat_view_all(int who)
     MiscAccess::scene.recalc_borders = '\x01';
     camera->camera_changed = 1;
 
+#if defined(_WIN64)
+    update_array = &HierObj::update_array;
+    if (update_array->length >= update_array->size)
+        array_grow(*update_array, (int)(short)update_array->increment);
+    update_array->list[update_array->length] = camera;
+#else
     update_array = (ArrayBaseSimpleCopy<int> *)&HierObj::update_array;
     if (update_array->length >= update_array->size) {
         update_array->ArrayBaseSimpleCopy<int>::increase_size(
             (int)(short)update_array->increment);
     }
     *(Camera **)(update_array->list + update_array->length) = camera;
+#endif
     update_array->length = update_array->length + 1;
     camera->up_to_date = 0;
     current_game->action_cheat_warning(who);

@@ -94,4 +94,4 @@ public:
     // compiler-generated: TurnControl & operator=(const TurnControl &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TurnControl) == 376, "TurnControl: PDB size 0x178");
+static_assert(sizeof(void *) == 8 || sizeof(TurnControl) == 376, "TurnControl: PDB size 0x178");

@@ -249,7 +249,7 @@ int FontFamily::add(const String &filename, const String &name, int size, int te
 
     spec.size = size;
     spec.style = style;
-    void *storage = malloc(sizeof(unsigned int) + sizeof(Font));
+    void *storage = malloc(sizeof(size_t) + sizeof(Font));
     spec.font = storage ? new (storage) Font[1] : 0;
     spec.name = name;
     spec.ttf_file = filename;

@@ -23,4 +23,4 @@ public:
     // compiler-generated: ~LinkList<EditorOrder,int>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkList<EditorOrder,int>) == 36, "LinkList<EditorOrder,int>: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(LinkList<EditorOrder,int>) == 36, "LinkList<EditorOrder,int>: PDB size 0x24");

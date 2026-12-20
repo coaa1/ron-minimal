@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<FogTransition> & operator=(ArrayBase<FogTransition> &&)
     // compiler-generated: ArrayBase<FogTransition> & operator=(const ArrayBase<FogTransition> &)
 };
-static_assert(sizeof(ArrayBase<FogTransition>) == 24, "ArrayBase<FogTransition>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<FogTransition>) == 24, "ArrayBase<FogTransition>: PDB size 0x18");

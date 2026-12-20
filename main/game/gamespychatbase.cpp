@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 36 (crt-or-library 2, game 34)
 #include "gamespychatbase.hpp"
+#include <stdint.h>
 #include "../types/IFaceButton.hpp"
 #include "../types/Spot.hpp"
 #include "../types/XML.hpp"
@@ -949,7 +950,7 @@ int GameSpyChatBase::on_button_redraw(IFaceButton *button, const String &id)
             rect.left = rect.right = rect.top = rect.bottom = 0;
         iface_render_manager.draw_expander(
             &rect, texs, WHITE, IFACERENDERTYPE_ALPHA,
-            reinterpret_cast<int>(button->gs_buffer), 0);
+            (int)(intptr_t)button->gs_buffer, 0); // Safe truncation: draw_expander ignores this argument.
         if (button->string.curr_len)
             button->write_cent_l(button->string, &rect, button->string.curr_len);
     } else {
@@ -995,7 +996,7 @@ int GameSpyChatBase::on_button_redraw(IFaceButton *button, const String &id)
             rect.left = rect.right = rect.top = rect.bottom = 0;
         iface_render_manager.draw_expander(
             &rect, texs, color, IFACERENDERTYPE_ALPHAHIGHLIGHT,
-            reinterpret_cast<int>(button->gs_buffer), 0);
+            (int)(intptr_t)button->gs_buffer, 0); // Safe truncation: draw_expander ignores this argument.
         if (button->state & 1) {
             rect.left += 2;
             rect.right += 2;

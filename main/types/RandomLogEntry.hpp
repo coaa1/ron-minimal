@@ -19,4 +19,4 @@ public:
     // compiler-generated: RandomLogEntry & operator=(const RandomLogEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RandomLogEntry) == 32, "RandomLogEntry: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(RandomLogEntry) == 32, "RandomLogEntry: PDB size 0x20");

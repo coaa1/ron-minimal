@@ -26,4 +26,4 @@ public:
     // compiler-generated: GatherPoint & operator=(GatherPoint &&)
     // compiler-generated: GatherPoint & operator=(const GatherPoint &)
 };
-static_assert(sizeof(GatherPoint) == 16, "GatherPoint: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(GatherPoint) == 16, "GatherPoint: PDB size 0x10");

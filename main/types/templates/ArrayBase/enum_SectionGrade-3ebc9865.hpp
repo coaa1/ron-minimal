@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<enum SectionGrade> & operator=(ArrayBase<enum SectionGrade> &&)
     // compiler-generated: ArrayBase<enum SectionGrade> & operator=(const ArrayBase<enum SectionGrade> &)
 };
-static_assert(sizeof(ArrayBase<enum SectionGrade>) == 24, "ArrayBase<enum SectionGrade>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<enum SectionGrade>) == 24, "ArrayBase<enum SectionGrade>: PDB size 0x18");

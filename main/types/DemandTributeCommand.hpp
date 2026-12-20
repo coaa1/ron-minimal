@@ -16,4 +16,4 @@ public:
     DemandTributeCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(DemandTributeCommand) == 17, "DemandTributeCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(DemandTributeCommand) == 17, "DemandTributeCommand: PDB size 0x11");

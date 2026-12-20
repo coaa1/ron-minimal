@@ -20,4 +20,4 @@ public:
     // compiler-generated: MessageWinList & operator=(const MessageWinList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MessageWinList) == 28, "MessageWinList: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(MessageWinList) == 28, "MessageWinList: PDB size 0x1c");

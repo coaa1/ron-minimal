@@ -73,7 +73,8 @@ static __forceinline IFaceButton *make_garrison_button(
     button->o = -1;
     button->who = -1;
     button->t = GameAccessConst::leadersc.list[garrison->who].current_upgrade(aircraft_type);
-    button->Window::set_id((int)button);
+    // This id carries the button address; Window's id/accessors must be pointer-sized.
+    button->Window::set_id((intptr_t)button);
     button->number = (short)count;
     button->index = category;
     return button;
@@ -381,6 +382,21 @@ void IFaceAirGarrison::on_button_right_clicked(Button *p)
 // STATUS: unowned
 void IFaceAirGarrison::on_button_clicked(Button *button)
 {
+#if defined(_WIN64)
+    if ((turn_control.semaphore.ptr[0] & 1) == 0) {
+        if ((GameAccessConst::leadersc.list[MiscAccess::console.who].leader_flags & 2) != 0) {
+            unsigned short flags = GameAccessConst::gamec.info.player[MiscAccess::console.play].flags;
+            if (((flags & 0x100) == 0) &&
+                ((flags & 0xd0) == 0) &&
+                ((GameAccessConst::gamec.semaphore.ptr[0] & 0x40) == 0) &&
+                (command_manager.message_set == 0)) {
+                const_cast<Game &>(GameAccessConst::gamec).info.player[MiscAccess::console.play].accum_clicks++;
+            }
+        }
+    }
+    // The x86 LTCG receiver is arbitrary; use the real singleton on x64.
+    ::sound_global.play(S_FEEDBACK);
+#else
     SoundGlobal *sound = (SoundGlobal *)this;
     if ((turn_control.semaphore.ptr[0] & 1) == 0) {
         sound = (SoundGlobal *)(MiscAccess::console.who * 0x6eec);
@@ -397,6 +413,7 @@ void IFaceAirGarrison::on_button_clicked(Button *button)
     }
     // The original leaves an arbitrary receiver in ecx for this constant-this call.
     sound->play(S_FEEDBACK);
+#endif
     IFaceButton *aircraft_button = static_cast<IFaceButton *>(button);
     if (aircraft_button->type == IFACEBUTTON_UNIT) {
         Type *type = types.list.list[aircraft_button->t];

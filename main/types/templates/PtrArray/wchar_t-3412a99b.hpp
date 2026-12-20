@@ -26,4 +26,4 @@ public:
     // compiler-generated: PtrArray<wchar_t> & operator=(const PtrArray<wchar_t> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<wchar_t>) == 28, "PtrArray<wchar_t>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<wchar_t>) == 28, "PtrArray<wchar_t>: PDB size 0x1c");

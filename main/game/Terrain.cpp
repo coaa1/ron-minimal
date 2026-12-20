@@ -9,6 +9,7 @@
 #include "../types/Scene.hpp"
 #include "../types/Error.hpp"
 #include <string.h>
+#include <stdint.h>
 #include "../types/WData.hpp"
 #include "../types/World.hpp"
 #include "../types/TileSet.hpp"
@@ -467,11 +468,12 @@ void ObjectArray<SimpleArray<int>>::walk_data(DataWalk *walk, int)
             length = len;
         }
     }
-    int context = reinterpret_cast<int>(walk);
+    // SimpleArray<int>::walk_data ignores its second argument; no pointer is recovered.
+    int context = (int)(intptr_t)walk;
     for (int i = 0; i < len; ++i) {
         SimpleArray<int> *item = &list[i];
         item->walk_data(walk, context);
-        context = reinterpret_cast<int>(item);
+        context = (int)(intptr_t)item; // Same ignored argument on the next iteration.
     }
 }
 
@@ -523,9 +525,15 @@ int ObjectArray<SimpleArray<int>>::init(int requested_size, int inc)
     delete[] list;
     size = requested_size;
     if (0 < requested_size) {
+#if defined(_WIN64)
+        // MSVC's nontrivial array cookie is size_t-sized on x64.
+        size_t bytes = (size_t)(unsigned int)requested_size * sizeof(SimpleArray<int>) + sizeof(size_t);
+        list = new (malloc(bytes)) SimpleArray<int>[requested_size];
+#else
         unsigned long long bytes = (unsigned long long)(unsigned int)requested_size * sizeof(SimpleArray<int>);
         unsigned int allocation = -(unsigned int)((bytes >> 32) != 0) | (unsigned int)bytes;
-        list = new (malloc(-(unsigned int)(0xfffffffb < allocation) | (allocation + 4))) SimpleArray<int>[requested_size];
+        list = new (malloc(-(unsigned int)(0xfffffffb < allocation) | (allocation + sizeof(size_t)))) SimpleArray<int>[requested_size];
+#endif
     }
     return 0;
 }
@@ -993,7 +1001,7 @@ void TerrainList::add_new_coord_info(int texture, unsigned char subtype,
     void *allocation;
 
     if (current == 0) {
-        allocation = malloc(sizeof(CoordInfo) + sizeof(unsigned int));
+        allocation = malloc(sizeof(CoordInfo) + sizeof(size_t)); // Array cookie.
         if (allocation == 0)
             coord = 0;
         else
@@ -1005,7 +1013,7 @@ void TerrainList::add_new_coord_info(int texture, unsigned char subtype,
         while (current->pNext != 0)
             current = current->pNext;
 
-        allocation = malloc(sizeof(CoordInfo) + sizeof(unsigned int));
+        allocation = malloc(sizeof(CoordInfo) + sizeof(size_t)); // Array cookie.
         if (allocation == 0)
             coord = 0;
         else
@@ -1037,7 +1045,7 @@ void TerrainList::add_new_coord_info(int texture, unsigned char subtype,
              GameAccessConst::worldc.xs * yw + xw].flags & 0x400) != 0) {
         coord->flags |= 4;
 
-        allocation = malloc(sizeof(FaceArray) + sizeof(unsigned int));
+        allocation = malloc(sizeof(FaceArray) + sizeof(size_t)); // Array cookie.
         FaceArray *faces;
         if (allocation == 0)
             faces = 0;
@@ -1094,7 +1102,7 @@ void TerrainList::add_new_coord_info(int texture, unsigned char subtype,
 
     coord->flags |= 0x80;
 
-    allocation = malloc(sizeof(FaceArray) + sizeof(unsigned int));
+    allocation = malloc(sizeof(FaceArray) + sizeof(size_t)); // Array cookie.
     if (allocation == 0) {
         coord->shallow_faces = 0;
         return;
@@ -1147,8 +1155,12 @@ TerrainList::~TerrainList()
 // STATUS: unowned
 TerrainList::TerrainList()
 {
+#if defined(_WIN64)
+    pCoords = (CoordInfo **)malloc((size_t)(unsigned int)::tilesets.cur_tileset->num_base_textures * sizeof(CoordInfo *));
+#else
     unsigned __int64 size = (unsigned __int64)(unsigned int)::tilesets.cur_tileset->num_base_textures * sizeof(CoordInfo *);
     pCoords = (CoordInfo **)malloc(size > 0xffffffffui64 ? 0xffffffffu : (unsigned int)size);
+#endif
     int i = 0;
     if ((int)::tilesets.cur_tileset->num_base_textures < 1) {
         pLinearCoords = 0;
@@ -2069,8 +2081,8 @@ void Terrain::check_and_set_halfland_wcoord(const WCoord &x, const WCoord &y, Si
         ++i;
     } while (i < 25);
     // These fallback values occupy unused oldbase/oldsub arguments of spot_update_land.
-    int last_region = (int)&x;
-    int last_other = (int)&y;
+    int last_region = (int)(intptr_t)&x; // spot_update_land ignores oldbase/oldsub.
+    int last_other = (int)(intptr_t)&y; // No pointer is recovered from these values.
     int count = 0;
     int dy = 0;
     do {
@@ -2443,8 +2455,9 @@ void Terrain::check_and_set_halfland(int is_from_load)
 // STATUS: unowned
 void TerrainData::log_data(Log* log) const
 {
-    master_land_heights.log_data(log, (int)this);
-    sorted_waterline_tcoords.log_data(log, (int)this);
+    // Both array log_data implementations ignore their second argument.
+    master_land_heights.log_data(log, (int)(intptr_t)this);
+    sorted_waterline_tcoords.log_data(log, (int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x0084ece0 1396
@@ -3381,9 +3394,13 @@ int Terrain::init(int is_from_load, int fast_balance_build, int remake_weatherin
     }
     {
         unsigned int count = (unsigned int)tilesets.cur_tileset->num_decoration_types;
+#if defined(_WIN64)
+        size_t total = (size_t)count * sizeof(RenderHelper) + sizeof(size_t);
+#else
         unsigned long long bytes = (unsigned long long)count * sizeof(RenderHelper);
         unsigned int total = (bytes >> 32) ? 0xffffffffu : (unsigned int)bytes;
-        total = (total > 0xfffffffbu) ? 0xffffffffu : total + 4;
+        total = (total > 0xfffffffbu) ? 0xffffffffu : total + sizeof(size_t);
+#endif
         terrain.scene_deco = new (malloc(total)) RenderHelper[count];
     }
     terrain.wcoord_wasseen_checked.init(GameAccess::world.ys * GameAccess::world.xs);
@@ -3831,8 +3848,9 @@ int Terrain::init(int is_from_load, int fast_balance_build, int remake_weatherin
 void Terrain::walk_data(DataWalk *walk, int height_only)
 {
     Terrain *terrain = &MiscAccess::terrain;
-    terrain->master_land_heights.walk_data(walk, (int)this);
-    terrain->sorted_waterline_tcoords.walk_data(walk, (int)&terrain->master_land_heights);
+    // Both array walk_data implementations ignore their second argument.
+    terrain->master_land_heights.walk_data(walk, (int)(intptr_t)this);
+    terrain->sorted_waterline_tcoords.walk_data(walk, (int)(intptr_t)&terrain->master_land_heights);
 
     if (walk->input != 0) {
         Surf::init_class();
@@ -3873,7 +3891,11 @@ void Terrain::walk_roads(DataWalk *walk)
                 }
             } else if (coord->num_roads) {
                 if (walk->input && !coord->roads_in_wcoord)
+#if defined(_WIN64)
+                    coord->roads_in_wcoord = new (malloc(16 * sizeof(RoadElementCandidate) + sizeof(size_t))) RoadElementCandidate[16];
+#else
                     coord->roads_in_wcoord = new (malloc(0x104)) RoadElementCandidate[16];
+#endif
                 for (int slot = 0; slot < 16; ++slot) {
                     RoadElementCandidate *candidate = coord->roads_in_wcoord + slot;
                     walk->walk_function(candidate, candidate + 1);

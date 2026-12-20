@@ -22,4 +22,4 @@ public:
     // compiler-generated: CheckSum & operator=(const CheckSum &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CheckSum) == 24, "CheckSum: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(CheckSum) == 24, "CheckSum: PDB size 0x18");

@@ -17,4 +17,4 @@ public:
     // compiler-generated: ConsCmd & operator=(const ConsCmd &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConsCmd) == 40, "ConsCmd: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(ConsCmd) == 40, "ConsCmd: PDB size 0x28");

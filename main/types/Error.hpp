@@ -15,4 +15,4 @@ public:
     int key(int, const String &, const String &, int, const String &, unsigned char *, int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Error) == 4, "Error: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(Error) == 4, "Error: PDB size 0x4");

@@ -231,4 +231,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainOut) == 27328, "TerrainOut: PDB size 0x6ac0");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainOut) == 27328, "TerrainOut: PDB size 0x6ac0");

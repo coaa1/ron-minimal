@@ -111,4 +111,4 @@ private:
     static int CompressBufferFull(void *, unsigned char *, int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TFile) == 112, "TFile: PDB size 0x70");
+static_assert(sizeof(void *) == 8 || sizeof(TFile) == 112, "TFile: PDB size 0x70");

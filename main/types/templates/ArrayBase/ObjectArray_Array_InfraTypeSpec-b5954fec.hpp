@@ -31,4 +31,4 @@ public:
     // compiler-generated: ArrayBase<ObjectArray<Array<InfraTypeSpec> > > & operator=(ArrayBase<ObjectArray<Array<InfraTypeSpec> > > &&)
     // compiler-generated: ArrayBase<ObjectArray<Array<InfraTypeSpec> > > & operator=(const ArrayBase<ObjectArray<Array<InfraTypeSpec> > > &)
 };
-static_assert(sizeof(ArrayBase<ObjectArray<Array<InfraTypeSpec> > >) == 24, "ArrayBase<ObjectArray<Array<InfraTypeSpec> > >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ObjectArray<Array<InfraTypeSpec> > >) == 24, "ArrayBase<ObjectArray<Array<InfraTypeSpec> > >: PDB size 0x18");

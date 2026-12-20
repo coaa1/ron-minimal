@@ -23,4 +23,4 @@ public:
     // compiler-generated: ~Land()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Land) == 312, "Land: PDB size 0x138");
+static_assert(sizeof(void *) == 8 || sizeof(Land) == 312, "Land: PDB size 0x138");

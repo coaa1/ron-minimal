@@ -35,4 +35,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ReplayWin) == 1200, "ReplayWin: PDB size 0x4b0");
+static_assert(sizeof(void *) == 8 || sizeof(ReplayWin) == 1200, "ReplayWin: PDB size 0x4b0");

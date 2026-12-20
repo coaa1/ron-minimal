@@ -59,4 +59,4 @@ public:
     // compiler-generated: LexerFileEntry & operator=(const LexerFileEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LexerFileEntry) == 256, "LexerFileEntry: PDB size 0x100");
+static_assert(sizeof(void *) == 8 || sizeof(LexerFileEntry) == 256, "LexerFileEntry: PDB size 0x100");

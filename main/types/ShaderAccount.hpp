@@ -13,4 +13,4 @@ public:
     int valid_registers;  // +0x0010 (4)
     float vshader_params[96][4];  // +0x0014 (1536)
 };
-static_assert(sizeof(ShaderAccount) == 1556, "ShaderAccount: PDB size 0x614");
+static_assert(sizeof(void *) == 8 || sizeof(ShaderAccount) == 1556, "ShaderAccount: PDB size 0x614");

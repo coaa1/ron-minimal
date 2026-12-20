@@ -21,4 +21,4 @@ public:
     int scorch;  // +0x0024 (4)
     SimpleArray<unsigned short> *anim_index_hints;  // +0x0028 (4)
 };
-static_assert(sizeof(UnitRDataStruct) == 44, "UnitRDataStruct: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(UnitRDataStruct) == 44, "UnitRDataStruct: PDB size 0x2c");

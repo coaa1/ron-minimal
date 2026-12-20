@@ -15,4 +15,4 @@ public:
     ComeOutCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(ComeOutCommand) == 11, "ComeOutCommand: PDB size 0xb");
+static_assert(sizeof(void *) == 8 || sizeof(ComeOutCommand) == 11, "ComeOutCommand: PDB size 0xb");

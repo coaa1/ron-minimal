@@ -10,4 +10,4 @@ public:
     EResult m_eResult;  // +0x0000 (4)
     unsigned __int64 m_nPublishedFileId;  // +0x0008 (8)
 };
-static_assert(sizeof(RemoteStorageUnsubscribePublishedFileResult_t) == 16, "RemoteStorageUnsubscribePublishedFileResult_t: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(RemoteStorageUnsubscribePublishedFileResult_t) == 16, "RemoteStorageUnsubscribePublishedFileResult_t: PDB size 0x10");

@@ -19,4 +19,4 @@ public:
     // compiler-generated: IFaceRenderIndexing & operator=(const IFaceRenderIndexing &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceRenderIndexing) == 28, "IFaceRenderIndexing: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceRenderIndexing) == 28, "IFaceRenderIndexing: PDB size 0x1c");

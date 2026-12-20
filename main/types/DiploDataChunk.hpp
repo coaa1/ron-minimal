@@ -10,4 +10,4 @@ public:
     int diplo;  // +0x0004 (4)
     int treaty;  // +0x0008 (4)
 };
-static_assert(sizeof(DiploDataChunk) == 12, "DiploDataChunk: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(DiploDataChunk) == 12, "DiploDataChunk: PDB size 0xc");

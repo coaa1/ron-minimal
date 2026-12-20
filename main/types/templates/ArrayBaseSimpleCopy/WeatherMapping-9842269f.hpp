@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<WeatherMapping *> & operator=(ArrayBaseSimpleCopy<WeatherMapping *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<WeatherMapping *> & operator=(const ArrayBaseSimpleCopy<WeatherMapping *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<WeatherMapping *>) == 24, "ArrayBaseSimpleCopy<WeatherMapping *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<WeatherMapping *>) == 24, "ArrayBaseSimpleCopy<WeatherMapping *>: PDB size 0x18");

@@ -21,4 +21,4 @@ public:
     // compiler-generated: SafeRecycler<UnitOrder> & operator=(SafeRecycler<UnitOrder> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SafeRecycler<UnitOrder>) == 32, "SafeRecycler<UnitOrder>: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(SafeRecycler<UnitOrder>) == 32, "SafeRecycler<UnitOrder>: PDB size 0x20");

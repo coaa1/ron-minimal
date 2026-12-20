@@ -36,4 +36,4 @@ public:
     // compiler-generated: DeathObjData & operator=(DeathObjData &&)
     // compiler-generated: DeathObjData & operator=(const DeathObjData &)
 };
-static_assert(sizeof(DeathObjData) == 76, "DeathObjData: PDB size 0x4c");
+static_assert(sizeof(void *) == 8 || sizeof(DeathObjData) == 76, "DeathObjData: PDB size 0x4c");

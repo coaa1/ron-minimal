@@ -34,4 +34,4 @@ public:
     // compiler-generated: ArrowSpline & operator=(ArrowSpline &&)
     // compiler-generated: ArrowSpline & operator=(const ArrowSpline &)
 };
-static_assert(sizeof(ArrowSpline) == 4, "ArrowSpline: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ArrowSpline) == 4, "ArrowSpline: PDB size 0x4");

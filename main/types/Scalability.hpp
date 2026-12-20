@@ -35,4 +35,4 @@ public:
     // compiler-generated: Scalability & operator=(const Scalability &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Scalability) == 128, "Scalability: PDB size 0x80");
+static_assert(sizeof(void *) == 8 || sizeof(Scalability) == 128, "Scalability: PDB size 0x80");

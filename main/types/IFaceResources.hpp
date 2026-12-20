@@ -78,10 +78,10 @@ public:
     void adjust_buttons();
     int get_who();
     virtual int check_mouse_accept(int, int);
-    virtual void on_button_move(int);
+    virtual void on_button_move(intptr_t);
     virtual void on_button_up(int);
     virtual void on_button_down(int);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     virtual void on_button_toggled(int, int);
     virtual int on_spot_move(int, int, RectTemplate<short> *);
     virtual void on_redraw();
@@ -109,4 +109,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceResources) == 16512, "IFaceResources: PDB size 0x4080");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceResources) == 16512, "IFaceResources: PDB size 0x4080");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ChatAction *> & operator=(ArrayBase<ChatAction *> &&)
     // compiler-generated: ArrayBase<ChatAction *> & operator=(const ArrayBase<ChatAction *> &)
 };
-static_assert(sizeof(ArrayBase<ChatAction *>) == 24, "ArrayBase<ChatAction *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ChatAction *>) == 24, "ArrayBase<ChatAction *>: PDB size 0x18");

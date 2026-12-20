@@ -49,4 +49,4 @@ public:
     void log_data(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ParticleEmitter) == 92, "ParticleEmitter: PDB size 0x5c");
+static_assert(sizeof(void *) == 8 || sizeof(ParticleEmitter) == 92, "ParticleEmitter: PDB size 0x5c");

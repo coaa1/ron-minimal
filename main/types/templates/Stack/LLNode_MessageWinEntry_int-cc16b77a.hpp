@@ -53,4 +53,4 @@ public:
     void invert();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Stack<LLNode<MessageWinEntry *,int> *>) == 16, "Stack<LLNode<MessageWinEntry *,int> *>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Stack<LLNode<MessageWinEntry *,int> *>) == 16, "Stack<LLNode<MessageWinEntry *,int> *>: PDB size 0x10");

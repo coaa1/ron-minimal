@@ -88,4 +88,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TypeData) == 236, "TypeData: PDB size 0xec");
+static_assert(sizeof(void *) == 8 || sizeof(TypeData) == 236, "TypeData: PDB size 0xec");

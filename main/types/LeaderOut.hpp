@@ -37,4 +37,4 @@ public:
     // compiler-generated: LeaderOut & operator=(const LeaderOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LeaderOut) == 28392, "LeaderOut: PDB size 0x6ee8");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderOut) == 28392, "LeaderOut: PDB size 0x6ee8");

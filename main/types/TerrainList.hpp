@@ -25,4 +25,4 @@ public:
     // compiler-generated: TerrainList & operator=(const TerrainList &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainList) == 12, "TerrainList: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainList) == 12, "TerrainList: PDB size 0xc");

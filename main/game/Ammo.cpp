@@ -20,6 +20,7 @@
 #include <math.h>
 #include "../types/Wall.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Random.hpp"
 #include "../types/Underlays.hpp"
 #include "../types/ParticleSourceDesc.hpp"
@@ -150,7 +151,8 @@ Spline *Recycler<Spline>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(Spline) + sizeof(int))) Spline[1];
+        // MSVC's array cookie is size_t-sized (four bytes on x86, eight on x64).
+        node = new (malloc(sizeof(Spline) + sizeof(size_t))) Spline[1];
     node->clear();
     return node;
 }
@@ -177,7 +179,12 @@ int Stack<Spline *>::increase_size(int amount)
         amount = Recycler<Spline>::temp_pool.size ? Recycler<Spline>::temp_pool.size : 1;
 
     unsigned __int64 allocation_size = (unsigned __int64)(unsigned int)(Recycler<Spline>::temp_pool.size + amount) * sizeof(Spline *);
+#if defined(_WIN64)
+    // A 32-bit element count times sizeof(Spline *) fits in a 64-bit size_t.
+    Spline **new_list = (Spline **)malloc((size_t)allocation_size);
+#else
     Spline **new_list = (Spline **)malloc((allocation_size >> 32) ? (size_t)-1 : (size_t)allocation_size);
+#endif
     Recycler<Spline>::temp_pool.size += amount;
 
     if (Recycler<Spline>::temp_pool.list) {
@@ -344,10 +351,11 @@ int Ammo::do_damage()
                         Coord cx, cy;
                         cx.value = center_x * 768 + 384;
                         cy.value = center_y * 768 + 384;
+                        // add_message ignores delta_time and doober; truncation is harmless.
                         message_win.add_message(
                             loc_str_array_orig.list[kMissileShieldAttackerMessage], cx, cy, 1,
                             team_colors.list[leaders.list[who].team_color].get_neon(),
-                            -1, (int)&console, 0, 0, (int)&console);
+                            -1, (int)(intptr_t)&console, 0, 0, (int)(intptr_t)&console);
                         ::sound_global.play(S_MISSILE_SHIELD);
                     }
                     if (owner == console.who)
@@ -355,10 +363,11 @@ int Ammo::do_damage()
                         Coord cx, cy;
                         cx.value = center_x * 768 + 384;
                         cy.value = center_y * 768 + 384;
+                        // add_message ignores delta_time and doober; truncation is harmless.
                         message_win.add_message(
                             loc_str_array_orig.list[kMissileShieldDefenderMessage], cx, cy, 1,
                             team_colors.list[leaders.list[who].team_color].get_neon(),
-                            -1, (int)&console, 0, 0, (int)&console);
+                            -1, (int)(intptr_t)&console, 0, 0, (int)(intptr_t)&console);
                         ::sound_global.play(S_MISSILE_SHIELD);
                     }
                     close();
@@ -592,9 +601,10 @@ int Ammo::check_hit(DomainIndex domain)
             TCoord tile_x(div_3_table[x.value >> 6]);
             TCoord tile_y(div_3_table[y.value >> 6]);
 
+            // find_building_at ignores filter_data2; truncation is harmless.
             value = pObjects->find_building_at(
                 tile_x, tile_y, SEARCH_INDEX_SEARCH_ALL, -1,
-                FILTER_ALL, 0, (int)&GameAccess::world);
+                FILTER_ALL, 0, (int)(intptr_t)&GameAccess::world);
 
             pObjects = &GameAccess::objects;
             ox = value;
@@ -1612,6 +1622,10 @@ void Ammo::init(GameDataPackage &package, int ammo_index, int graphic_index)
     ox = package.ox;
 
     if (ammo_path) {
+#if defined(_WIN64)
+        // Typed recycling lets the compiler locate the Recycler base on x64.
+        ammo_path->push();
+#else
         Spline *path = ammo_path;
         // Preserve the original null-adjustment for the Recycler base (+0x3c).
         if ((unsigned long)path == 0xffffffc4)
@@ -1621,6 +1635,7 @@ void Ammo::init(GameDataPackage &package, int ammo_index, int graphic_index)
             Recycler<Spline>::temp_pool.increase_size(Recycler<Spline>::temp_pool.increment);
         Recycler<Spline>::temp_pool.list[Recycler<Spline>::temp_pool.length] = path;
         ++Recycler<Spline>::temp_pool.length;
+#endif
         ammo_path = 0;
     }
 

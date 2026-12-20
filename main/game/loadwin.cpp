@@ -212,6 +212,15 @@ static __forceinline void finish_selection(LoadWin &dialog)
         if (save_game.SaveGame::save_game(dialog.result, 0) != 3)
             dialog.pending_close();
         else {
+#if defined(_WIN64)
+            int player = dialog.console.play;
+            if (dialog.gamec.info.player[player].net_player != 0)
+                dialog.pending_close();
+            else
+                // Window::set_modal(Window *) discards its argument (game.cpp).
+                // The recovered player * 0x8c value is not a window address.
+                dialog.set_modal(nullptr);
+#else
             int player = dialog.console.play;
             // Original 0x0083e500/0x0083e51d passes player * 0x8c as the modal parent.
             Window *modal_parent = reinterpret_cast<Window *>(player * 0x8c);
@@ -219,6 +228,7 @@ static __forceinline void finish_selection(LoadWin &dialog)
                 dialog.pending_close();
             else
                 dialog.set_modal(modal_parent);
+#endif
         }
     }
 }

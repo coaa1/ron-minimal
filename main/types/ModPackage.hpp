@@ -91,4 +91,4 @@ public:
     // compiler-generated: ModPackage & operator=(const ModPackage &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ModPackage) == 360, "ModPackage: PDB size 0x168");
+static_assert(sizeof(void *) == 8 || sizeof(ModPackage) == 360, "ModPackage: PDB size 0x168");

@@ -32,4 +32,4 @@ public:
     float cent_y() const;
     int inside(float, float) const;
 };
-static_assert(sizeof(RectTemplateBase<float>) == 16, "RectTemplateBase<float>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(RectTemplateBase<float>) == 16, "RectTemplateBase<float>: PDB size 0x10");

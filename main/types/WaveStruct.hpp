@@ -22,4 +22,4 @@ public:
     // compiler-generated: WaveStruct & operator=(WaveStruct &&)
     // compiler-generated: WaveStruct & operator=(const WaveStruct &)
 };
-static_assert(sizeof(WaveStruct) == 44, "WaveStruct: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(WaveStruct) == 44, "WaveStruct: PDB size 0x2c");

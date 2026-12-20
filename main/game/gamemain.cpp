@@ -6,6 +6,7 @@
 // FUNCTIONS: 222 (crt-or-library 34, game 116, template-instantiation 72)
 #include "gamemain.hpp"
 #include "gamemain.h"
+#include "../basic/arraygrow.hpp"
 #include <stdlib.h>
 #include <string.h>
 #include "../basic/str.hpp"
@@ -247,8 +248,7 @@ inline int Array<InfraTypeSpec>::increase_to_size(int n)
     if (size < n) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -267,8 +267,7 @@ inline int ObjectArray<HotSpot>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return ObjectArray<HotSpot>::increase_size(grow);
         }
     }
@@ -835,7 +834,7 @@ template struct std::char_traits<wchar_t>;
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_gamemain.obj_9c02859c/0041e730.c
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/xmemory0:48
 // KIND: crt-or-library
-void * (__cdecl *__forced_fa98247549f426c4)(unsigned int,unsigned int,bool) = &std::_Allocate;
+void * (__cdecl *__forced_fa98247549f426c4)(size_t,size_t,bool) = &std::_Allocate;
 
 // FUNCTION: riseofnations 0x0041e7a0 103
 // STATUS: residue
@@ -7531,8 +7530,7 @@ int Array<Window *>::increase_to_size(int n)
     int grow = n - size;
     if (grow < 1)
         return 0;
-    if (grow <= (increment < 0 ? size : increment))
-        grow = increment < 0 ? size : increment;
+    grow = grow_amount(*this, grow);
     return ArrayBaseSimpleCopy<Window *>::increase_size(grow);
 }
 
@@ -7967,3 +7965,26 @@ int Array<WCoordData>::remove(WCoordData value)
 inline TCoordData::TCoordData()
 {
 }
+
+#if defined(_WIN64)
+// x64: callers that grow a pointer array through the ICF-shared integer-array body cast to
+// ArrayBaseSimpleCopy<intptr_t> (int on x86, the same function); on x64 the element is 8 bytes.
+int ArrayBaseSimpleCopy<intptr_t>::increase_size(int amount)
+{
+    if (amount == 0) {
+        if (size == 0)
+            return 0;
+    } else if (amount < 0)
+        amount = size ? size : 4;
+    intptr_t *new_list = new intptr_t[size + amount];
+    size += amount;
+    if (list && length) {
+        memcpy(new_list, list, length * sizeof(intptr_t));
+        delete[] list;
+    }
+    list = new_list;
+    if (flags & 0x80)
+        length = size;
+    return 0;
+}
+#endif

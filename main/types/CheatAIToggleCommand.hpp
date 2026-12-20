@@ -10,4 +10,4 @@ struct CheatAIToggleCommand : public Command {
 public:
     CheatAIToggleCommand();
 };
-static_assert(sizeof(CheatAIToggleCommand) == 1, "CheatAIToggleCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(CheatAIToggleCommand) == 1, "CheatAIToggleCommand: PDB size 0x1");

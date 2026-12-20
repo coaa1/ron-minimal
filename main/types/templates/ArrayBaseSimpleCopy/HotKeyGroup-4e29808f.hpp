@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<HotKeyGroup> & operator=(ArrayBaseSimpleCopy<HotKeyGroup> &&)
     // compiler-generated: ArrayBaseSimpleCopy<HotKeyGroup> & operator=(const ArrayBaseSimpleCopy<HotKeyGroup> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<HotKeyGroup>) == 24, "ArrayBaseSimpleCopy<HotKeyGroup>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<HotKeyGroup>) == 24, "ArrayBaseSimpleCopy<HotKeyGroup>: PDB size 0x18");

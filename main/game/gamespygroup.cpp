@@ -534,7 +534,7 @@ template std::wstring_convert<std::codecvt_utf8<wchar_t> >::~wstring_convert();
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_gamespygroup.obj_654599da/004c13f0.c
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/codecvt:184
 // KIND: crt-or-library
-template int std::codecvt_utf8<wchar_t>::do_length(::_Mbstatet &, const char *, const char *, unsigned int) const noexcept;
+template int std::codecvt_utf8<wchar_t>::do_length(::_Mbstatet &, const char *, const char *, size_t) const noexcept;
 
 // FUNCTION: riseofnations 0x004c1570 17
 // SYMBOL: std::codecvt_utf8<wchar_t,1114111,0>::do_unshift
@@ -1509,7 +1509,7 @@ template Crossplay::Lobby::DTO::LobbyMemberDTO *std::_Uninitialized_move_al_unch
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/vector:1601
 // KIND: crt-or-library
 // FUNCLET: 0x004c33e8 25 Catch@004c33e8
-template void std::vector<Crossplay::Lobby::DTO::LobbyMemberDTO>::_Reallocate(unsigned int);
+template void std::vector<Crossplay::Lobby::DTO::LobbyMemberDTO>::_Reallocate(size_t);
 
 // FUNCTION: riseofnations 0x004c3410 138
 // STATUS: residue
@@ -1519,7 +1519,7 @@ template void std::vector<Crossplay::Lobby::DTO::LobbyMemberDTO>::_Reallocate(un
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_gamespygroup.obj_654599da/004c3410.c
 // SOURCE: /c:/program files (x86)/microsoft visual studio 14.0/vc/include/vector:1626
 // KIND: crt-or-library
-template void std::vector<Crossplay::Lobby::DTO::LobbyMemberDTO>::_Reserve(unsigned int);
+template void std::vector<Crossplay::Lobby::DTO::LobbyMemberDTO>::_Reserve(size_t);
 
 // FUNCTION: riseofnations 0x004c34a0 182
 // STATUS: residue
@@ -1721,7 +1721,7 @@ void GameSpyGroup::update_lobbies()
 
             if (sessions_listbox->parent != 0) {
                 ListBox2::current_qsort_listbox = sessions_listbox;
-                qsort(sessions_listbox->entries.list, sessions_listbox->entries.length, 4,
+                qsort(sessions_listbox->entries.list, sessions_listbox->entries.length, sizeof(ListBoxEntry *),
                       ListBox2::qsort_custom_compare);
                 ListBox2::current_qsort_listbox = 0;
                 sessions_listbox->flags |= 1;
@@ -1757,7 +1757,7 @@ std::wstring GameSpyGroup::GetLobbyIdFromEntry(ListBoxEntry *entry)
     if (entry == nullptr) {
         return std::wstring(L"");
     }
-    int lobbyId = (int)entry->extra_data;
+    int lobbyId = (int)(INT_PTR)entry->extra_data; // An int token from AddLobbyIdEntry, not an object address.
     if (mLobbyIdMap.count(lobbyId) == 0) {
         return std::wstring(L"");
     }
@@ -1780,7 +1780,7 @@ void GameSpyGroup::AddLobbyIdEntry(ListBoxEntry *entry, const std::wstring &lobb
         auto inserted = mLobbyIdMap.try_emplace(key);
         if (&inserted.first->second != &lobbyId)
             inserted.first->second.assign(lobbyId, 0, 0xffffffff);
-        entry->extra_data = reinterpret_cast<void *>(entry_id);
+        entry->extra_data = reinterpret_cast<void *>(static_cast<INT_PTR>(entry_id));
         ++entry_id;
     }
 }
@@ -2331,7 +2331,7 @@ void GameSpyGroup::ProcessChatDTO(const Crossplay::Lobby::DTO::LobbyChatMessageD
 
 
     const Crossplay::Lobby::DTO::LobbyMemberDTO &chatUser = message.GetChatUser();
-    String line(const_cast<wchar_t *>((&chatUser.GetUserId())[1].c_str()), (int)this);
+    String line(const_cast<wchar_t *>((&chatUser.GetUserId())[1].c_str()), (int)(INT_PTR)this); // String ignores the second argument; no address is retained.
 
     if (chatUser.GetPlatform().compare(L"XboxLive") == 0)
         line = operator+(L"\xE000", line);

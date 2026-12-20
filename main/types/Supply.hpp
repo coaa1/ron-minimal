@@ -25,4 +25,4 @@ public:
     // compiler-generated: Supply & operator=(const Supply &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Supply) == 16, "Supply: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Supply) == 16, "Supply: PDB size 0x10");

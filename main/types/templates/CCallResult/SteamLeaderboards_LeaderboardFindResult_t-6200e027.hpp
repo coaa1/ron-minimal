@@ -19,6 +19,9 @@ private:
     void (__thiscall SteamLeaderboards::*m_Func)(LeaderboardFindResult_t *, bool);  // +0x001c (4)
 public:
     // member template instantiation: CCallResult<SteamLeaderboards,LeaderboardFindResult_t>()
+#if defined(_WIN64)
+    CCallResult();  // x64: defined in SteamLeaderboards.cpp (fields by name)
+#endif
     ~CCallResult();  // Steamworks SDK 1.38a steam_api_internal.h:248 (gc31: row 004fb140)
     void Set(unsigned __int64, SteamLeaderboards *, void (__thiscall SteamLeaderboards::*)(LeaderboardFindResult_t *, bool));
     bool IsActive() const;
@@ -31,4 +34,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallResult<SteamLeaderboards,LeaderboardFindResult_t>) == 32, "CCallResult<SteamLeaderboards,LeaderboardFindResult_t>: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(CCallResult<SteamLeaderboards,LeaderboardFindResult_t>) == 32, "CCallResult<SteamLeaderboards,LeaderboardFindResult_t>: PDB size 0x20");

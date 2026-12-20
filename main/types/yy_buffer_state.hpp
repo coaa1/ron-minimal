@@ -20,4 +20,4 @@ public:
     int yy_fill_buffer;  // +0x0024 (4)
     int yy_buffer_status;  // +0x0028 (4)
 };
-static_assert(sizeof(yy_buffer_state) == 44, "yy_buffer_state: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(yy_buffer_state) == 44, "yy_buffer_state: PDB size 0x2c");

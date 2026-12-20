@@ -18,7 +18,7 @@ inline PathNode * Recycler<PathNode>::pop()
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(PathNode) + (__has_trivial_destructor(PathNode) ? 0 : sizeof(unsigned int)))) PathNode[1];
+        node = new (malloc(sizeof(PathNode) + (__has_trivial_destructor(PathNode) ? 0 : sizeof(size_t)))) PathNode[1];
     node->y.value = 0;
     node->x.value = 0;
     node->length = 0;

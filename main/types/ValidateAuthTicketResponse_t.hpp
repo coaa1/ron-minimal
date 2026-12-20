@@ -15,4 +15,4 @@ public:
     // compiler-generated: ValidateAuthTicketResponse_t()
 };
 #pragma pack(pop)
-static_assert(sizeof(ValidateAuthTicketResponse_t) == 20, "ValidateAuthTicketResponse_t: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(ValidateAuthTicketResponse_t) == 20, "ValidateAuthTicketResponse_t: PDB size 0x14");

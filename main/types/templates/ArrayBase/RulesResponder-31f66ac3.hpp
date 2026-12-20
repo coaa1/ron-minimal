@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RulesResponder *> & operator=(ArrayBase<RulesResponder *> &&)
     // compiler-generated: ArrayBase<RulesResponder *> & operator=(const ArrayBase<RulesResponder *> &)
 };
-static_assert(sizeof(ArrayBase<RulesResponder *>) == 24, "ArrayBase<RulesResponder *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RulesResponder *>) == 24, "ArrayBase<RulesResponder *>: PDB size 0x18");

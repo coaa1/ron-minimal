@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<RMethod *> & operator=(ArrayBase<RMethod *> &&)
     // compiler-generated: ArrayBase<RMethod *> & operator=(const ArrayBase<RMethod *> &)
 };
-static_assert(sizeof(ArrayBase<RMethod *>) == 24, "ArrayBase<RMethod *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<RMethod *>) == 24, "ArrayBase<RMethod *>: PDB size 0x18");

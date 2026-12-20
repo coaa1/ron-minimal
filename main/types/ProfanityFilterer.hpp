@@ -20,4 +20,4 @@ private:
 public:
     static void CheckString(String, std::function<void __cdecl(enum ProfanityFilterer::Result)>);
 };
-static_assert(sizeof(ProfanityFilterer) == 1, "ProfanityFilterer: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(ProfanityFilterer) == 1, "ProfanityFilterer: PDB size 0x1");

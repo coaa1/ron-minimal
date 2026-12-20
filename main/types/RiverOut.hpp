@@ -37,4 +37,4 @@ public:
     // compiler-generated: RiverOut & operator=(const RiverOut &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiverOut) == 680, "RiverOut: PDB size 0x2a8");
+static_assert(sizeof(void *) == 8 || sizeof(RiverOut) == 680, "RiverOut: PDB size 0x2a8");

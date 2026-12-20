@@ -31,4 +31,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallResult<Steam,NumberOfCurrentPlayers_t>) == 40, "CCallResult<Steam,NumberOfCurrentPlayers_t>: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(CCallResult<Steam,NumberOfCurrentPlayers_t>) == 40, "CCallResult<Steam,NumberOfCurrentPlayers_t>: PDB size 0x28");

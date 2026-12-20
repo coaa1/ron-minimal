@@ -71,8 +71,8 @@ static __forceinline void invalidate_camera_integer_growth(Camera *camera)
 {
     camera->camera_changed = 1;
     if (HierObj::update_array.length >= HierObj::update_array.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> &>(HierObj::update_array)
-            .ArrayBaseSimpleCopy<int>::increase_size(HierObj::update_array.increment);
+        reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(HierObj::update_array)
+            .ArrayBaseSimpleCopy<intptr_t>::increase_size(HierObj::update_array.increment);
     HierObj::update_array.list[HierObj::update_array.length] = camera;
     ++HierObj::update_array.length;
     camera->up_to_date = 0;

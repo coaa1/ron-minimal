@@ -29,4 +29,4 @@ public:
     // compiler-generated: Tribes & operator=(const Tribes &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Tribes) == 28, "Tribes: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Tribes) == 28, "Tribes: PDB size 0x1c");

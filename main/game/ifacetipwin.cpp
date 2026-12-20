@@ -354,8 +354,9 @@ int IFaceTipWin::on_button_redraw(Button *button, const String &)
 
     RectTemplate<short> rect;
     button->get_rect(&rect);
+    // draw_expander ignores its fifth argument; no pointer is recovered from it.
     iface_render_manager.draw_expander(&rect, textures, WHITE, IFACERENDERTYPE_ALPHA,
-                          reinterpret_cast<int>(button->gs_buffer), 0);
+                          static_cast<int>(reinterpret_cast<intptr_t>(button->gs_buffer)), 0);
 
     if ((button->state & BUTTON_PRESSED) != 0)
     {

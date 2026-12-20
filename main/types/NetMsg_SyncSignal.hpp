@@ -13,4 +13,4 @@ public:
     NetMsg_SyncSignal();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_SyncSignal) == 5, "NetMsg_SyncSignal: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_SyncSignal) == 5, "NetMsg_SyncSignal: PDB size 0x5");

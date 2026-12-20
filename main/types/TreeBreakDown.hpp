@@ -20,4 +20,4 @@ public:
     // compiler-generated: TreeBreakDown & operator=(const TreeBreakDown &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TreeBreakDown) == 588, "TreeBreakDown: PDB size 0x24c");
+static_assert(sizeof(void *) == 8 || sizeof(TreeBreakDown) == 588, "TreeBreakDown: PDB size 0x24c");

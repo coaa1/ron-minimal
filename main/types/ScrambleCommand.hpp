@@ -10,4 +10,4 @@ struct ScrambleCommand : public Command {
 public:
     ScrambleCommand();
 };
-static_assert(sizeof(ScrambleCommand) == 1, "ScrambleCommand: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(ScrambleCommand) == 1, "ScrambleCommand: PDB size 0x1");

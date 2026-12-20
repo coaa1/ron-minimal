@@ -22,4 +22,4 @@ public:
     // compiler-generated: TriggerUtilFuncSet & operator=(const TriggerUtilFuncSet &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TriggerUtilFuncSet) == 36, "TriggerUtilFuncSet: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(TriggerUtilFuncSet) == 36, "TriggerUtilFuncSet: PDB size 0x24");

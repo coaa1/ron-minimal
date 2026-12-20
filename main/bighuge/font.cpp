@@ -336,7 +336,7 @@ String Font::find_line_break_l(const String &text, int *width, int length, int f
         left = text.curr_len;
 
     remaining = text;
-    int advance = reinterpret_cast<int>(&text);
+    int advance = (int)reinterpret_cast<intptr_t>(&text);
 
     while (left != 0) {
         int index = remaining.find_index(int_str_array->list[304]);
@@ -380,10 +380,9 @@ String Font::find_line_break_l(const String &text, int *width, int length, int f
             } while (quotient != 0);
 
             if (-1 < value && value < Buffer::icon_texs.length) {
-                const short *bounds =
-                    reinterpret_cast<const short *>(&Buffer::icon_texs.list[value]);
-                int icon_width = static_cast<short>(bounds[3] - bounds[2]);
-                short icon_height = static_cast<short>(bounds[5] - bounds[4]);
+                const IFaceTex &tex = Buffer::icon_texs.list[value];
+                int icon_width = static_cast<short>(tex.rect.right - tex.rect.left);
+                short icon_height = static_cast<short>(tex.rect.bottom - tex.rect.top);
 
                 if (icon_width != 0 && icon_height != 0) {
                     available += -4 - icon_width;

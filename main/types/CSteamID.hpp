@@ -24,11 +24,11 @@ public:
             unsigned int m_EAccountType : 4;  // +0x0004 (4) bits 20..23
             EUniverse m_EUniverse : 8;  // +0x0004 (4) bits 24..31
         };
-        static_assert(sizeof(SteamIDComponent_t) == 8, "CSteamID::SteamID_t::SteamIDComponent_t: PDB size 0x8");
+        static_assert(sizeof(void *) == 8 || sizeof(SteamIDComponent_t) == 8, "CSteamID::SteamID_t::SteamIDComponent_t: PDB size 0x8");
         CSteamID::SteamID_t::SteamIDComponent_t m_comp;  // +0x0000 (8)
         unsigned __int64 m_unAll64Bits;  // +0x0000 (8)
     };
-    static_assert(sizeof(SteamID_t) == 8, "CSteamID::SteamID_t: PDB size 0x8");
+    static_assert(sizeof(void *) == 8 || sizeof(SteamID_t) == 8, "CSteamID::SteamID_t: PDB size 0x8");
 private:
     CSteamID::SteamID_t m_steamid;  // +0x0000 (8)
     CSteamID(int);
@@ -85,4 +85,4 @@ public:
     bool BValidExternalSteamID() const;
 };
 #pragma pack(pop)
-static_assert(sizeof(CSteamID) == 8, "CSteamID: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(CSteamID) == 8, "CSteamID: PDB size 0x8");

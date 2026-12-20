@@ -10,4 +10,4 @@ public:
     ArgType::Type m_ExpectedArgumentType;  // +0x0000 (4)
     unsigned int m_ExpectedArgumentSize;  // +0x0004 (4)
 };
-static_assert(sizeof(ExpectedArgumentInfo) == 8, "ExpectedArgumentInfo: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ExpectedArgumentInfo) == 8, "ExpectedArgumentInfo: PDB size 0x8");

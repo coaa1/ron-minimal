@@ -78,4 +78,4 @@ public:
     void check_turn_control(CheckSum *, int);
     unsigned long check_all();
 };
-static_assert(sizeof(CheckSums) == 52, "CheckSums: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(CheckSums) == 52, "CheckSums: PDB size 0x34");

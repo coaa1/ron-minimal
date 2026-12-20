@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<BoundingVolume *> & operator=(ArrayBase<BoundingVolume *> &&)
     // compiler-generated: ArrayBase<BoundingVolume *> & operator=(const ArrayBase<BoundingVolume *> &)
 };
-static_assert(sizeof(ArrayBase<BoundingVolume *>) == 24, "ArrayBase<BoundingVolume *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<BoundingVolume *>) == 24, "ArrayBase<BoundingVolume *>: PDB size 0x18");

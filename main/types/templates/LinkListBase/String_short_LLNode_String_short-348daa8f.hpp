@@ -50,4 +50,4 @@ public:
     // compiler-generated: LinkListBase<String,short,LLNode<String,short> > & operator=(const LinkListBase<String,short,LLNode<String,short> > &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkListBase<String,short,LLNode<String,short> >) == 40, "LinkListBase<String,short,LLNode<String,short> >: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(LinkListBase<String,short,LLNode<String,short> >) == 40, "LinkListBase<String,short,LLNode<String,short> >: PDB size 0x28");

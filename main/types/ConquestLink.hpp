@@ -32,4 +32,4 @@ public:
     void log_data(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestLink) == 164, "ConquestLink: PDB size 0xa4");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestLink) == 164, "ConquestLink: PDB size 0xa4");

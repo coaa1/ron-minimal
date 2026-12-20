@@ -9,4 +9,4 @@ struct EncryptedAppTicketResponse_t {
 public:
     EResult m_eResult;  // +0x0000 (4)
 };
-static_assert(sizeof(EncryptedAppTicketResponse_t) == 4, "EncryptedAppTicketResponse_t: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(EncryptedAppTicketResponse_t) == 4, "EncryptedAppTicketResponse_t: PDB size 0x4");

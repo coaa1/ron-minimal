@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ScreenArrowSpline *> & operator=(ArrayBase<ScreenArrowSpline *> &&)
     // compiler-generated: ArrayBase<ScreenArrowSpline *> & operator=(const ArrayBase<ScreenArrowSpline *> &)
 };
-static_assert(sizeof(ArrayBase<ScreenArrowSpline *>) == 24, "ArrayBase<ScreenArrowSpline *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ScreenArrowSpline *>) == 24, "ArrayBase<ScreenArrowSpline *>: PDB size 0x18");

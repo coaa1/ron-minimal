@@ -20,4 +20,4 @@ public:
     // compiler-generated: SyncLoggerKeyInfoForFilenameGeneration & operator=(const SyncLoggerKeyInfoForFilenameGeneration &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SyncLoggerKeyInfoForFilenameGeneration) == 64, "SyncLoggerKeyInfoForFilenameGeneration: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(SyncLoggerKeyInfoForFilenameGeneration) == 64, "SyncLoggerKeyInfoForFilenameGeneration: PDB size 0x40");

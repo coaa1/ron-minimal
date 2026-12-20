@@ -210,4 +210,4 @@ public:
     static IFaceMain * get_scary_iface_main();
     static ScenarioEditor * get_scary_scenario_editor();
 };
-static_assert(sizeof(GameAccessConst) == 1, "GameAccessConst: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(GameAccessConst) == 1, "GameAccessConst: PDB size 0x1");

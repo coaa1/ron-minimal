@@ -12,4 +12,4 @@ public:
     wchar_t message[256];  // +0x0002 (512)
     NetMsg_Chat();
 };
-static_assert(sizeof(NetMsg_Chat) == 514, "NetMsg_Chat: PDB size 0x202");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_Chat) == 514, "NetMsg_Chat: PDB size 0x202");

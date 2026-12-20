@@ -34,4 +34,4 @@ public:
     // compiler-generated: TerrainOil & operator=(const TerrainOil &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainOil) == 36, "TerrainOil: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainOil) == 36, "TerrainOil: PDB size 0x24");

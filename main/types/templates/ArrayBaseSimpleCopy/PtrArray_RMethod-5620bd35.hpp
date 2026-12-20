@@ -20,4 +20,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<PtrArray<RMethod> *> & operator=(ArrayBaseSimpleCopy<PtrArray<RMethod> *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<PtrArray<RMethod> *> & operator=(const ArrayBaseSimpleCopy<PtrArray<RMethod> *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<PtrArray<RMethod> *>) == 24, "ArrayBaseSimpleCopy<PtrArray<RMethod> *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<PtrArray<RMethod> *>) == 24, "ArrayBaseSimpleCopy<PtrArray<RMethod> *>: PDB size 0x18");

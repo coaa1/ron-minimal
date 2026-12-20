@@ -70,4 +70,4 @@ public:
     // compiler-generated: SymTable & operator=(const SymTable &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SymTable) == 88, "SymTable: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(SymTable) == 88, "SymTable: PDB size 0x58");

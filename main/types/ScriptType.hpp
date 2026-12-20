@@ -46,4 +46,4 @@ public:
     // compiler-generated: ScriptType & operator=(ScriptType &&)
     // compiler-generated: ScriptType & operator=(const ScriptType &)
 };
-static_assert(sizeof(ScriptType) == 16, "ScriptType: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptType) == 16, "ScriptType: PDB size 0x10");

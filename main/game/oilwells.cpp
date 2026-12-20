@@ -11,6 +11,7 @@
 #include "../types/StringTable.hpp"
 #include "../basic/stringtable.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Error.hpp"
 
 inline void *operator new[](size_t size)
@@ -185,7 +186,8 @@ int OilWells::init_oil_well(int who, int o)
 
 void OilWells::walk_data(DataWalk *walk)
 {
-    unsigned char present = (unsigned int)walk >> 24;
+    // Only a scratch byte, overwritten before use; no address survives this truncation.
+    unsigned char present = (unsigned int)(uintptr_t)walk >> 24;
     walk->walk_test(int_str_array->list[5071]);
     for (int n = 0; n < 8; ++n) {
         PtrArray<OilWell> &a = oil_wells.lists[n];
@@ -246,8 +248,12 @@ void OilWells::walk_data(DataWalk *walk)
                     a.flags = 0;
                     if (size > 0) {
                         a.size = size;
+#if defined(_WIN64)
+                        a.list = (OilWell **)malloc((size_t)(unsigned int)size * sizeof(*a.list));
+#else
                         unsigned long long bytes = (unsigned long long)(unsigned int)size * 4;
                         a.list = (OilWell **)malloc(bytes > 0xffffffffu ? 0xffffffffu : (unsigned int)bytes);
+#endif
                     }
                 }
                 a.flags = flags;
@@ -277,7 +283,8 @@ void OilWells::walk_data(DataWalk *walk)
             } else {
                 for (; j < length; ++j) {
                     walk->walk_function(&present, &present + 1);
-                    a.list[j] = (OilWell *)(unsigned int)present;
+                    // Presence marker only; replaced with an allocation before any dereference.
+                    a.list[j] = (OilWell *)(uintptr_t)present;
                 }
             }
             if (walk->input) {

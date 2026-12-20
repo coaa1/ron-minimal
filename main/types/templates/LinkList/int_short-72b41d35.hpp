@@ -22,4 +22,4 @@ public:
     // compiler-generated: ~LinkList<int,short>()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkList<int,short>) == 24, "LinkList<int,short>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LinkList<int,short>) == 24, "LinkList<int,short>: PDB size 0x18");

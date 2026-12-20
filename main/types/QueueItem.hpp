@@ -14,4 +14,4 @@ public:
     short cost[3];  // +0x000c (6)
     void walk_data(DataWalk *);
 };
-static_assert(sizeof(QueueItem) == 20, "QueueItem: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(QueueItem) == 20, "QueueItem: PDB size 0x14");

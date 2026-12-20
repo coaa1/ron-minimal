@@ -29,4 +29,4 @@ public:
     // compiler-generated: PtrArray<BorderSplineRender> & operator=(const PtrArray<BorderSplineRender> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrArray<BorderSplineRender>) == 28, "PtrArray<BorderSplineRender>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrArray<BorderSplineRender>) == 28, "PtrArray<BorderSplineRender>: PDB size 0x1c");

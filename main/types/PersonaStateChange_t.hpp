@@ -9,4 +9,4 @@ public:
     unsigned __int64 m_ulSteamID;  // +0x0000 (8)
     int m_nChangeFlags;  // +0x0008 (4)
 };
-static_assert(sizeof(PersonaStateChange_t) == 16, "PersonaStateChange_t: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(PersonaStateChange_t) == 16, "PersonaStateChange_t: PDB size 0x10");

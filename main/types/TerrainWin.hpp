@@ -43,4 +43,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TerrainWin) == 1528, "TerrainWin: PDB size 0x5f8");
+static_assert(sizeof(void *) == 8 || sizeof(TerrainWin) == 1528, "TerrainWin: PDB size 0x5f8");

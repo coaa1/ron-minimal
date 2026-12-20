@@ -29,4 +29,4 @@ public:
     // compiler-generated: IFaceTexPacket & operator=(const IFaceTexPacket &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceTexPacket) == 2268, "IFaceTexPacket: PDB size 0x8dc");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceTexPacket) == 2268, "IFaceTexPacket: PDB size 0x8dc");

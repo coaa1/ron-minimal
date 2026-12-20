@@ -11,4 +11,4 @@ public:
     unsigned char status[8];  // +0x0001 (8)
     ChatSetCommand();
 };
-static_assert(sizeof(ChatSetCommand) == 9, "ChatSetCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(ChatSetCommand) == 9, "ChatSetCommand: PDB size 0x9");

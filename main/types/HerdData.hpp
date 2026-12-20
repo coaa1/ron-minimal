@@ -26,4 +26,4 @@ public:
     // compiler-generated: HerdData & operator=(HerdData &&)
     // compiler-generated: HerdData & operator=(const HerdData &)
 };
-static_assert(sizeof(HerdData) == 28, "HerdData: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(HerdData) == 28, "HerdData: PDB size 0x1c");

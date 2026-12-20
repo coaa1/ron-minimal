@@ -45,7 +45,7 @@ public:
     void setup_rects();
     void setup_sizes();
     void setup_selected();
-    virtual void on_button_move(int);
+    virtual void on_button_move(intptr_t);
     virtual void on_button_up(int);
     virtual void on_button_down(int);
     virtual void on_button_clicked(const String &);
@@ -56,4 +56,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceEditorUnit) == 9980, "IFaceEditorUnit: PDB size 0x26fc");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceEditorUnit) == 9980, "IFaceEditorUnit: PDB size 0x26fc");

@@ -18,6 +18,6 @@ inline Script * Recycler<Script>::pop()
         --temp_pool.length;
         node = temp_pool.list[temp_pool.length];
     } else
-        node = new (malloc(sizeof(Script) + (__has_trivial_destructor(Script) ? 0 : sizeof(unsigned int)))) Script[1];
+        node = new (malloc(sizeof(Script) + (__has_trivial_destructor(Script) ? 0 : sizeof(size_t)))) Script[1];
     return node;
 }

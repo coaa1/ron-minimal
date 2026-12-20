@@ -28,6 +28,7 @@
 #include "../types/IFaceBorder.hpp"
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 #include <string.h>
+#include <stdint.h>
 
 #include "../globals/basic/stringtable.hpp"
 #include "../globals/game/game.hpp"
@@ -209,6 +210,12 @@ int Stack<CardNode *>::increase_size(int amount)
             amount = pool.size;
     }
 
+#if defined(_WIN64)
+    // Pointer-array allocations may exceed the original 32-bit byte limit.
+    const size_t allocation_size =
+        static_cast<size_t>(static_cast<unsigned int>(pool.size + amount))
+        * sizeof(CardNode *);
+#else
     const unsigned __int64 bytes =
         static_cast<unsigned __int64>(static_cast<unsigned int>(pool.size + amount))
         * sizeof(CardNode *);
@@ -216,10 +223,11 @@ int Stack<CardNode *>::increase_size(int amount)
     const unsigned int allocation_size =
         -static_cast<unsigned int>(static_cast<int>(bytes >> 32) != 0)
         | static_cast<unsigned int>(bytes);
+#endif
     CardNode **new_list = static_cast<CardNode **>(malloc(allocation_size));
     pool.size += amount;
     if (pool.list) {
-        memcpy(new_list, pool.list, pool.length << 2);
+        memcpy(new_list, pool.list, static_cast<size_t>(pool.length) * sizeof(CardNode *));
         if (pool.list)
             free(pool.list);
     }
@@ -263,18 +271,19 @@ int ConquestPickCardWin::on_button_redraw(Button *button, const String &id)
 
     // The first offset is a dead ECX value in the original. Keep the recovered
     // arguments: draw_expander ignores this offset, but consumes the second.
-    int unused_offset = reinterpret_cast<int>(button);
+    // Truncation is safe: this argument is ignored and never converted back to a pointer.
+    int unused_offset = static_cast<int>(reinterpret_cast<intptr_t>(button));
     int texture_shift = 0;
     if ((button->state & 1) == 0) {
         unused_offset = 0;
         bool parent_disabled = false;
         if (button->parent) {
-            unused_offset = reinterpret_cast<int>(button->parent);
+            unused_offset = static_cast<int>(reinterpret_cast<intptr_t>(button->parent));
             parent_disabled = button->parent->is_enabled() == 0;
         }
         if (!parent_disabled) {
             if ((button->Window::flags & 0x18) == 0) {
-                unused_offset = reinterpret_cast<int>(button);
+                unused_offset = static_cast<int>(reinterpret_cast<intptr_t>(button));
                 if (button->is_mouse_over() == 0)
                     texture_shift = static_cast<short>(textures[0].rect.bottom - textures[0].rect.top) + 1;
             } else {

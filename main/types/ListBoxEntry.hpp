@@ -21,4 +21,4 @@ public:
     // compiler-generated: ListBoxEntry & operator=(const ListBoxEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ListBoxEntry) == 72, "ListBoxEntry: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(ListBoxEntry) == 72, "ListBoxEntry: PDB size 0x48");

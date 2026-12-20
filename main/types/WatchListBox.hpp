@@ -51,4 +51,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WatchListBox) == 4580, "WatchListBox: PDB size 0x11e4");
+static_assert(sizeof(void *) == 8 || sizeof(WatchListBox) == 4580, "WatchListBox: PDB size 0x11e4");

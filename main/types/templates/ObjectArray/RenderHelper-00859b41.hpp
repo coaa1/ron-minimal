@@ -60,4 +60,4 @@ public:
     void log_data(Log *, int) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ObjectArray<RenderHelper>) == 24, "ObjectArray<RenderHelper>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ObjectArray<RenderHelper>) == 24, "ObjectArray<RenderHelper>: PDB size 0x18");

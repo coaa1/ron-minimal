@@ -16,4 +16,4 @@ public:
     EjectAllCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(EjectAllCommand) == 17, "EjectAllCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(EjectAllCommand) == 17, "EjectAllCommand: PDB size 0x11");

@@ -330,7 +330,8 @@ int ObjectArray<Array<LinkInfo>>::init(int count, int len_eq_size)
     delete[] list;
     size = count;
     if (0 < count) {
-        list = new (malloc(sizeof(Array<LinkInfo>) * count + sizeof(unsigned int))) Array<LinkInfo>[count];
+        // MSVC's nontrivial-array cookie is size_t-sized on both targets.
+        list = new (malloc(sizeof(Array<LinkInfo>) * count + sizeof(size_t))) Array<LinkInfo>[count];
     }
     return 0;
 }
@@ -440,7 +441,8 @@ int ObjectArray<SimpleArray<unsigned long>>::increase_size(int amount)
         amount = size ? size : 4;
 
     unsigned int count = size + amount;
-    SimpleArray<unsigned long>* new_list = new (malloc(count > (0xffffffffu - 4) / sizeof(SimpleArray<unsigned long>) ? 0xffffffffu : count * sizeof(SimpleArray<unsigned long>) + 4)) SimpleArray<unsigned long>[count];
+    // Include the full size_t array cookie, not the recovered x86 four bytes.
+    SimpleArray<unsigned long>* new_list = new (malloc(count > (0xffffffffu - sizeof(size_t)) / sizeof(SimpleArray<unsigned long>) ? 0xffffffffu : count * sizeof(SimpleArray<unsigned long>) + sizeof(size_t))) SimpleArray<unsigned long>[count];
     size += amount;
     if (flags & 0x80)
         length = size;
@@ -1264,7 +1266,7 @@ void ConquestCountries::load_country_data(String &filename, XMLElement &root)
 
     msg = int_str_array->list[ISTR_CONQUEST];
     msg += GameAccess::conquest_game.map_file;
-    int index = msg.find_index_reverse(L'.', 1, reinterpret_cast<int>(&msg));
+    int index = msg.find_index_reverse(L'.', 1, (int)(INT_PTR)&msg); // Safe: the callee ignores len.
     if (-1 < index)
         msg.truncate(index);
     msg += int_str_array->list[ISTR_STRINGS_XML];
@@ -1315,7 +1317,7 @@ void ConquestCountries::load_country_data(String &filename, XMLElement &root)
 
     if (GameAccess::conquest_game.map_name.curr_len == 0) {
         msg = filename;
-        index = msg.find_index_reverse(L'.', 1, reinterpret_cast<int>(&msg));
+        index = msg.find_index_reverse(L'.', 1, (int)(INT_PTR)&msg); // Safe: the callee ignores len.
         if (-1 < index && msg.data) {
             wchar_t ch = 0;
             if (!(msg.flags & 1)) {
@@ -2116,7 +2118,7 @@ int ConquestCountries::init_countries(ConquestWin *win, XMLElement &root)
 
     for (int i = 0; i < colors.length; ++i) {
         ConquestCountry *country =
-            new (malloc(sizeof(ConquestCountry) + 4)) ConquestCountry[1];
+            new (malloc(sizeof(ConquestCountry) + sizeof(size_t))) ConquestCountry[1];
 
         if (conquest_game.conquest_win->create_data_file ||
             conquest_game.conquest_win->recreate_textures) {

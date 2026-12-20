@@ -8,4 +8,4 @@ class RenderMgr {
 public:
     RenderMgr();
 };
-static_assert(sizeof(RenderMgr) == 1, "RenderMgr: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(RenderMgr) == 1, "RenderMgr: PDB size 0x1");

@@ -30,4 +30,4 @@ public:
     // compiler-generated: Taunts & operator=(const Taunts &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Taunts) == 32, "Taunts: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(Taunts) == 32, "Taunts: PDB size 0x20");

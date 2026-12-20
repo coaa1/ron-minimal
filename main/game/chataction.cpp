@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 44 (game 44)
 #include "chataction.hpp"
+#include <stdint.h>
 #include "../basic/stringtable.hpp"
 #include "../types/String.hpp"
 #include "../types/TokenString.hpp"
@@ -562,7 +563,8 @@ void ChatWhisperAction::execute(TokenString &command, ChatSpace *context)
     String message;
     // Preserve the original dead receiver and unused integer argument identities.
     GameSpy &lookup = *reinterpret_cast<GameSpy *>(&name);
-    int unused_argument = reinterpret_cast<int>(&message);
+    // Safe to truncate: activate_chat_win and add_chat both ignore this argument.
+    int unused_argument = static_cast<int>(reinterpret_cast<intptr_t>(&message));
     int profile_id = find_chat_profile_id(name, lookup);
     ChatMessageType type;
     if (!find_chat_profile_id(name, lookup)) {

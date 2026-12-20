@@ -54,4 +54,4 @@ public:
     // compiler-generated: SysProfile & operator=(const SysProfile &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SysProfile) == 8, "SysProfile: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(SysProfile) == 8, "SysProfile: PDB size 0x8");

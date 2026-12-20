@@ -89,4 +89,4 @@ public:
     // compiler-generated: ChatSpace & operator=(const ChatSpace &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ChatSpace) == 2040, "ChatSpace: PDB size 0x7f8");
+static_assert(sizeof(void *) == 8 || sizeof(ChatSpace) == 2040, "ChatSpace: PDB size 0x7f8");

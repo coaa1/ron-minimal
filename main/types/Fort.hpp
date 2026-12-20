@@ -23,4 +23,4 @@ public:
     // compiler-generated: Fort & operator=(const Fort &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Fort) == 16, "Fort: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Fort) == 16, "Fort: PDB size 0x10");

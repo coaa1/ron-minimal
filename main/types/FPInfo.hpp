@@ -36,4 +36,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FPInfo) == 40, "FPInfo: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(FPInfo) == 40, "FPInfo: PDB size 0x28");

@@ -18,4 +18,4 @@ public:
     HotKeyCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(HotKeyCommand) == 25, "HotKeyCommand: PDB size 0x19");
+static_assert(sizeof(void *) == 8 || sizeof(HotKeyCommand) == 25, "HotKeyCommand: PDB size 0x19");

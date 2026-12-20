@@ -9,6 +9,7 @@
 #include "../types/Game.hpp"
 #include <new>
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/PlayerProfile.hpp"
 #include "../types/StringTable.hpp"
 #include "../types/ScenarioData.hpp"
@@ -189,7 +190,8 @@ void PtrLinkListAbstract<MessageWinEntry,int>::walk_data(DataWalk* dw)
         if (dw->input) clear();
         return;
     }
-    int type = reinterpret_cast<int>(dw);
+    // Only a serialized 32-bit type seed: input overwrites it, output resets it to zero.
+    int type = (int)(intptr_t)dw;
     if (dw->input) {
         clear();
         for (int i = 0; i < count; ++i) {
@@ -1178,7 +1180,7 @@ void MessageWin::add_scen_objective(const String &newmsg, const String &id, unsi
 {
     // The original ignores the ping options and duration.
     if (newmsg.curr_len != 0) {
-        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
         MessageWinEntry *entry = storage ? new (storage) MessageWinEntry[1] : 0;
         entry->str = newmsg;
         entry->sound = EMPTY_STRING;
@@ -1191,9 +1193,15 @@ void MessageWin::add_scen_objective(const String &newmsg, const String &id, unsi
         entry->display_check = display_check;
         next_message_color = LIGHT_GREY;
         next_message_color2 = COLOR_NONE;
+#if defined(_WIN64)
+        // Coord is passed by value on x64; the x86 indirection is an LTCG artifact.
+        entry->x = x;
+        entry->y = y;
+#else
         // LTCG's original passes these coordinates indirectly in their stack slots.
         entry->x.value = *reinterpret_cast<const int *>(x.value);
         entry->y.value = *reinterpret_cast<const int *>(y.value);
+#endif
         entry->frame = game->frame;
         int times = player_profile.prefs.message_length;
         entry->ping = 0;
@@ -1205,7 +1213,11 @@ void MessageWin::add_scen_objective(const String &newmsg, const String &id, unsi
         entry->doober = 0;
         entry->id = id;
         // A nonnegative x leaves loc_used as constructed.
+#if defined(_WIN64)
+        if (x.value < 0)
+#else
         if (*reinterpret_cast<const int *>(x.value) < 0)
+#endif
             entry->loc_used = 0;
         scen_objectives.add(entry, 0);
     }
@@ -1420,7 +1432,12 @@ void MessageWin::add_debug_messages(const String &message, Color &color, int dur
 
     if (message_win->freeze_debug == 0) {
         if ((message.ignore(int_str_array->list[ISTR_MP], 3) != 0) && (message.curr_len != 0)) {
+#if defined(_WIN64)
+            // The array cookie and MessageWinEntry both grow with pointer width.
+            void *allocation = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
+#else
             void *allocation = malloc(0x88);
+#endif
             MessageWinEntry *entry;
 
             if (allocation == nullptr) {
@@ -1502,7 +1519,7 @@ void MessageWin::add_ctw_objective(const String &str, const String &id, unsigned
     // Ping options and duration are ignored by the original CTW objective path.
     MessageWin *mw = &message_win;
     if (mw->tell && str.curr_len) {
-        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
         MessageWinEntry *entry = storage ? new (storage) MessageWinEntry[1] : 0;
         entry->str = str;
         entry->sound = EMPTY_STRING;
@@ -1660,8 +1677,8 @@ void MessageWin::set_message_color2(const Color &c)
 // STATUS: equivalent
 void MessageWin::add_simple_message(const String &text, int duration, int ping)
 {
-    // LTCG supplies this as two unused arguments; retain those values.
-    add_message(text, Coord(-1), Coord(-1), ping, RED, -1, (int)this, duration, (TextBubble *)0, (int)this);
+    // LTCG supplies this as two unused arguments; narrowing is safe: add_message ignores both.
+    add_message(text, Coord(-1), Coord(-1), ping, RED, -1, (int)(intptr_t)this, duration, (TextBubble *)0, (int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x007e9a90 30
@@ -1716,7 +1733,7 @@ void MessageWin::add_feedback(String feedback, int duration, Color &color)
 void MessageWin::add_event(Coord x, Coord y, int ping, Color& color, int ping_times, int ping_radius, int duration, TextBubble* bubble, int doober)
 {
     if (tell) {
-        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
         MessageWinEntry *e = storage ? ::new (storage) MessageWinEntry[1] : 0;
         const Game& g = GameAccessConst::gamec;
         if (ping_times < 0)
@@ -1832,7 +1849,7 @@ void MessageWin::log_data(Log *log) const
 void MessageWin::add_message(const String& text, Coord x, Coord y, int ping, Color& ping_color, int ping_times, int unused_delta_time, int duration, TextBubble* bubble, int unused_doober)
 {
     if (tell != 0 && text.curr_len != 0) {
-        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(MessageWinEntry) + sizeof(size_t));
         MessageWinEntry *entry = storage ? ::new (storage) MessageWinEntry[1] : 0;
         entry->str = text;
         entry->color = next_message_color;
@@ -2240,8 +2257,9 @@ void MessageWin::on_redraw()
         for (; index < length; ++index)
         {
             MessageWinEntry *entry = messages.current_data;
+            // draw_update ignores its second argument, so narrowing this pointer is safe.
             if (entry->bubble &&
-                entry->bubble->draw_update(entry->ping_stamp, (int)entry->bubble,
+                entry->bubble->draw_update(entry->ping_stamp, (int)(intptr_t)entry->bubble,
                                            entry->x, entry->y))
             {
                 TextBubble *bubble = messages.current_data->bubble;
@@ -2336,8 +2354,9 @@ void MessageWin::on_redraw()
     for (int n = events.length; n > 0; --n)
     {
         MessageWinEntry *entry = events.current_data;
+        // draw_update ignores its second argument, so narrowing this pointer is safe.
         if (entry->bubble &&
-            entry->bubble->draw_update(entry->ping_stamp, (int)entry->bubble,
+            entry->bubble->draw_update(entry->ping_stamp, (int)(intptr_t)entry->bubble,
                                        entry->x, entry->y))
         {
             TextBubble *bubble = events.current_data->bubble;
@@ -2345,6 +2364,11 @@ void MessageWin::on_redraw()
             if (Recycler<TextBubble>::temp_pool.length >=
                 Recycler<TextBubble>::temp_pool.size)
             {
+#if defined(_WIN64)
+                // The stack's own grow method allocates and copies whole TextBubble pointers.
+                Recycler<TextBubble>::temp_pool.increase_size(
+                    Recycler<TextBubble>::temp_pool.increment);
+#else
                 int increment = Recycler<TextBubble>::temp_pool.increment;
                 if (increment < 0)
                 {
@@ -2365,6 +2389,7 @@ void MessageWin::on_redraw()
                         free(Recycler<TextBubble>::temp_pool.list);
                 }
                 Recycler<TextBubble>::temp_pool.list = list;
+#endif
             }
 
             Recycler<TextBubble>::temp_pool.list[

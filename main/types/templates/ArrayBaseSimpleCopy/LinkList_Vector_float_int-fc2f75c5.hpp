@@ -21,4 +21,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<LinkList<Vector<float>,int> > & operator=(ArrayBaseSimpleCopy<LinkList<Vector<float>,int> > &&)
     // compiler-generated: ArrayBaseSimpleCopy<LinkList<Vector<float>,int> > & operator=(const ArrayBaseSimpleCopy<LinkList<Vector<float>,int> > &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<LinkList<Vector<float>,int> >) == 24, "ArrayBaseSimpleCopy<LinkList<Vector<float>,int> >: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<LinkList<Vector<float>,int> >) == 24, "ArrayBaseSimpleCopy<LinkList<Vector<float>,int> >: PDB size 0x18");

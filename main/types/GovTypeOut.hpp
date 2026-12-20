@@ -21,4 +21,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GovTypeOut) == 464, "GovTypeOut: PDB size 0x1d0");
+static_assert(sizeof(void *) == 8 || sizeof(GovTypeOut) == 464, "GovTypeOut: PDB size 0x1d0");

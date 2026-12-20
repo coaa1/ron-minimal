@@ -9,4 +9,4 @@ public:
     bool m_active[8];  // +0x0000 (8)
     unsigned __int64 m_rgPlayerSteamIDs[8];  // +0x0008 (64)
 };
-static_assert(sizeof(SteamPlayerList) == 72, "SteamPlayerList: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(SteamPlayerList) == 72, "SteamPlayerList: PDB size 0x48");

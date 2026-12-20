@@ -6,6 +6,7 @@
 // FUNCTIONS: 21 (game 18, template-instantiation 3)
 #include "runtimeenv.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include <stdarg.h>
 #include "game.hpp"
 #include "../basic/str.hpp"
@@ -800,8 +801,8 @@ int RunTimeEnv::run_script(const String &name, const String &filename, ScriptRun
 // SOURCE: main/game/script/runtimeenv.cpp:42
 void RunTimeEnv::clear()
 {
-    // The original passes this in the unused start argument; retain the call ABI.
-    clear_run_stack((int)this);
+    // Truncation is harmless: clear_run_stack ignores start; retain the x86 call ABI.
+    clear_run_stack((int)(intptr_t)this);
     breakpoint.curr_break_op = -1;
     breakpoint.curr_break_line = 0;
     breakpoint.curr_break_file = 0;
@@ -826,6 +827,11 @@ void RunTimeEnv::clear()
         VirtualMachine *vm = stack_frames.list[stack_frames.length];
         vm->clear();
 
+#if defined(_WIN64)
+        // Stack's own growth method allocates and copies sizeof(VirtualMachine *) per slot.
+        if (Recycler<VirtualMachine>::temp_pool.size <= Recycler<VirtualMachine>::temp_pool.length)
+            Recycler<VirtualMachine>::temp_pool.increase_size(Recycler<VirtualMachine>::temp_pool.increment);
+#else
         VirtualMachine **pool_storage = Recycler<VirtualMachine>::temp_pool.list;
         if (Recycler<VirtualMachine>::temp_pool.size <= Recycler<VirtualMachine>::temp_pool.length) {
             frame_count = (int)Recycler<VirtualMachine>::temp_pool.increment;
@@ -848,6 +854,7 @@ void RunTimeEnv::clear()
             }
             Recycler<VirtualMachine>::temp_pool.list = pool_storage;
         }
+#endif
         Recycler<VirtualMachine>::temp_pool.list[Recycler<VirtualMachine>::temp_pool.length] = vm;
         ++Recycler<VirtualMachine>::temp_pool.length;
         frame_count = stack_frames.length;

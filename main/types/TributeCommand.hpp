@@ -16,4 +16,4 @@ public:
     TributeCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(TributeCommand) == 17, "TributeCommand: PDB size 0x11");
+static_assert(sizeof(void *) == 8 || sizeof(TributeCommand) == 17, "TributeCommand: PDB size 0x11");

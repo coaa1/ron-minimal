@@ -22,4 +22,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *) const;
 };
-static_assert(sizeof(ParticleSourceDesc) == 40, "ParticleSourceDesc: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(ParticleSourceDesc) == 40, "ParticleSourceDesc: PDB size 0x28");

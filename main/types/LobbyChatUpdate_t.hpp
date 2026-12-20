@@ -11,4 +11,4 @@ public:
     unsigned __int64 m_ulSteamIDMakingChange;  // +0x0010 (8)
     unsigned int m_rgfChatMemberStateChange;  // +0x0018 (4)
 };
-static_assert(sizeof(LobbyChatUpdate_t) == 32, "LobbyChatUpdate_t: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(LobbyChatUpdate_t) == 32, "LobbyChatUpdate_t: PDB size 0x20");

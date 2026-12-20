@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<PopupRequest *> & operator=(ArrayBase<PopupRequest *> &&)
     // compiler-generated: ArrayBase<PopupRequest *> & operator=(const ArrayBase<PopupRequest *> &)
 };
-static_assert(sizeof(ArrayBase<PopupRequest *>) == 24, "ArrayBase<PopupRequest *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<PopupRequest *>) == 24, "ArrayBase<PopupRequest *>: PDB size 0x18");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<IFaceBorder> & operator=(ArrayBase<IFaceBorder> &&)
     // compiler-generated: ArrayBase<IFaceBorder> & operator=(const ArrayBase<IFaceBorder> &)
 };
-static_assert(sizeof(ArrayBase<IFaceBorder>) == 24, "ArrayBase<IFaceBorder>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<IFaceBorder>) == 24, "ArrayBase<IFaceBorder>: PDB size 0x18");

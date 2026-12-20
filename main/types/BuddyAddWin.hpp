@@ -38,4 +38,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BuddyAddWin) == 7812, "BuddyAddWin: PDB size 0x1e84");
+static_assert(sizeof(void *) == 8 || sizeof(BuddyAddWin) == 7812, "BuddyAddWin: PDB size 0x1e84");

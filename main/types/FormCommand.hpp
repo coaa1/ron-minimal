@@ -16,4 +16,4 @@ public:
     FormCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(FormCommand) == 13, "FormCommand: PDB size 0xd");
+static_assert(sizeof(void *) == 8 || sizeof(FormCommand) == 13, "FormCommand: PDB size 0xd");

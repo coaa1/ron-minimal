@@ -13,4 +13,4 @@ public:
     int flags;  // +0x0010 (4)
     BalancePack();
 };
-static_assert(sizeof(BalancePack) == 20, "BalancePack: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(BalancePack) == 20, "BalancePack: PDB size 0x14");

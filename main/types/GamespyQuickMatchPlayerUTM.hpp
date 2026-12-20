@@ -19,4 +19,4 @@ public:
     // compiler-generated: GamespyQuickMatchPlayerUTM & operator=(const GamespyQuickMatchPlayerUTM &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GamespyQuickMatchPlayerUTM) == 64, "GamespyQuickMatchPlayerUTM: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(GamespyQuickMatchPlayerUTM) == 64, "GamespyQuickMatchPlayerUTM: PDB size 0x40");

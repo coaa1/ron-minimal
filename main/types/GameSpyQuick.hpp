@@ -41,7 +41,7 @@ public:
         int MAX_RATING;  // +0x0004 (4)
         int RATINGS_INTERVAL;  // +0x0008 (4)
     };
-    static_assert(sizeof(QMConstants) == 12, "GameSpyQuick::QMConstants: PDB size 0xc");
+    static_assert(sizeof(void *) == 8 || sizeof(QMConstants) == 12, "GameSpyQuick::QMConstants: PDB size 0xc");
     struct Weights {
     public:
         int map;  // +0x0000 (4)
@@ -50,7 +50,7 @@ public:
         int max_players;  // +0x000c (4)
         int ratings;  // +0x0010 (4)
     };
-    static_assert(sizeof(Weights) == 20, "GameSpyQuick::Weights: PDB size 0x14");
+    static_assert(sizeof(void *) == 8 || sizeof(Weights) == 20, "GameSpyQuick::Weights: PDB size 0x14");
     struct RateMap {
     public:
         int map[23][23];  // +0x0000 (2116)
@@ -58,7 +58,7 @@ public:
         int rules[5][5];  // +0x0908 (100)
         int max_players[8][8];  // +0x096c (256)
     };
-    static_assert(sizeof(RateMap) == 2668, "GameSpyQuick::RateMap: PDB size 0xa6c");
+    static_assert(sizeof(void *) == 8 || sizeof(RateMap) == 2668, "GameSpyQuick::RateMap: PDB size 0xa6c");
     bool m_create_room_result;  // +0x0500 (1)
     String capacity_display_string;  // +0x0504 (20)
     ObjectArray<GameSpyQuickPlayer> players;  // +0x0518 (24)
@@ -154,4 +154,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyQuick) == 11960, "GameSpyQuick: PDB size 0x2eb8");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyQuick) == 11960, "GameSpyQuick: PDB size 0x2eb8");

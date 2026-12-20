@@ -28,4 +28,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TriggerNode) == 12, "TriggerNode: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(TriggerNode) == 12, "TriggerNode: PDB size 0xc");

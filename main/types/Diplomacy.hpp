@@ -35,4 +35,4 @@ public:
     int num_offers() const;
     int num_attacks() const;
 };
-static_assert(sizeof(Diplomacy) == 92, "Diplomacy: PDB size 0x5c");
+static_assert(sizeof(void *) == 8 || sizeof(Diplomacy) == 92, "Diplomacy: PDB size 0x5c");

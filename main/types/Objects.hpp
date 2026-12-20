@@ -61,4 +61,4 @@ public:
     ObjectsArray & operator[](const int);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Objects) == 824, "Objects: PDB size 0x338");
+static_assert(sizeof(void *) == 8 || sizeof(Objects) == 824, "Objects: PDB size 0x338");

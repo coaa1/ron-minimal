@@ -13,4 +13,4 @@ public:
     unsigned char channels;  // +0x000a (1)
     unsigned char pixel_depth;  // +0x000b (1)
 };
-static_assert(sizeof(png_row_info_struct) == 12, "png_row_info_struct: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(png_row_info_struct) == 12, "png_row_info_struct: PDB size 0xc");

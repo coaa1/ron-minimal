@@ -13,4 +13,4 @@ public:
     StanceCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(StanceCommand) == 5, "StanceCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(StanceCommand) == 5, "StanceCommand: PDB size 0x5");

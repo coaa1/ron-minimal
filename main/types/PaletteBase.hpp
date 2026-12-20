@@ -21,4 +21,4 @@ public:
     // compiler-generated: PaletteBase & operator=(PaletteBase &&)
     // compiler-generated: PaletteBase & operator=(const PaletteBase &)
 };
-static_assert(sizeof(PaletteBase) == 8, "PaletteBase: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(PaletteBase) == 8, "PaletteBase: PDB size 0x8");

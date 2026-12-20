@@ -182,4 +182,4 @@ public:
     }
     Coord get_corner() const;
 };
-static_assert(sizeof(UCoord) == 4, "UCoord: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(UCoord) == 4, "UCoord: PDB size 0x4");

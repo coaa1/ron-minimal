@@ -76,6 +76,7 @@ extern XMLElement global_cur_element;
 #include "../types/String.hpp"
 #include <intrin.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/GSTexture.hpp"
 #include "../types/GSIndexBuffer.hpp"
 #include "../types/Vert3Array.hpp"
@@ -311,7 +312,8 @@ LLNode<int, unsigned char>* Recycler<LLNode<int, unsigned char>>::pop()
     }
     else
     {
-        node = new (malloc(sizeof(LLNode<int, unsigned char>) + sizeof(int))) LLNode<int, unsigned char>[1];
+        // The compiler's nontrivial array cookie is size_t-sized on each target.
+        node = new (malloc(sizeof(LLNode<int, unsigned char>) + sizeof(size_t))) LLNode<int, unsigned char>[1];
     }
     node->metric = 0;
     node->prev = 0;
@@ -884,7 +886,8 @@ int Mountains::add_range(String &mask_file_name, String &mountain_alpha_name, St
         slot++;
     } while (range_index < 16);
     if (range_index < ::mountains.ranges.length) {
-        MountainRange *range = new (malloc(sizeof(MountainRange) + sizeof(int))) MountainRange[1];
+        // Reserve the compiler's native array cookie as well as the element.
+        MountainRange *range = new (malloc(sizeof(MountainRange) + sizeof(size_t))) MountainRange[1];
         range->init(mask_file_name, mountain_alpha_name, ring_alpha_name);
         ::mountains.ranges.list[range_index] = range;
         return range_index;
@@ -2095,10 +2098,11 @@ void Mountains::walk_data(DataWalk *walk)
 {
     walk->walk_test(int_str_array->list[ISTR_MOUNTAINS]);
     // The second arguments are dead LTCG register values, retained for call compatibility.
-    mountains.mountain_loc_wcoords_x.walk_data(walk, (int)walk);
-    mountains.mountain_loc_wcoords_y.walk_data(walk, (int)&mountains.mountain_loc_wcoords_x);
-    mountains.mountain_locs.walk_data(walk, (int)&mountains.mountain_loc_wcoords_y);
-    mountains.mountain_types.walk_data(walk, (int)&mountains.mountain_locs);
+    // Truncation is safe: each callee ignores this argument; no pointer is recovered.
+    mountains.mountain_loc_wcoords_x.walk_data(walk, (int)(intptr_t)walk);
+    mountains.mountain_loc_wcoords_y.walk_data(walk, (int)(intptr_t)&mountains.mountain_loc_wcoords_x);
+    mountains.mountain_locs.walk_data(walk, (int)(intptr_t)&mountains.mountain_loc_wcoords_y);
+    mountains.mountain_types.walk_data(walk, (int)(intptr_t)&mountains.mountain_locs);
 }
 
 // FUNCTION: riseofnations 0x0089d3a0 3
@@ -2127,6 +2131,10 @@ Liberr Mountains::close()
         do {
             MountainRange *p = ranges.list[i];
             if (p != 0) {
+#if defined(_WIN64)
+                // Match the native cookie and destructor ABI of MountainRange[1].
+                delete[] p;
+#else
                 // Recovered allocator uses an array cookie and deleting-destructor flags 7.
                 int *q = (int *)p - 1;
                 if (*q == 0) {
@@ -2134,6 +2142,7 @@ Liberr Mountains::close()
                 } else {
                     (*(void (__thiscall ***)(void *, int))p)[0](p, 7);
                 }
+#endif
                 ranges.list[i] = 0;
             }
             i++;

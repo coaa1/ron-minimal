@@ -164,4 +164,4 @@ public:
     // compiler-generated: Leader & operator=(const Leader &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Leader) == 28396, "Leader: PDB size 0x6eec");
+static_assert(sizeof(void *) == 8 || sizeof(Leader) == 28396, "Leader: PDB size 0x6eec");

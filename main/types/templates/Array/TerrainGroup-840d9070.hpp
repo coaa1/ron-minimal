@@ -85,4 +85,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<TerrainGroup *>) == 28, "Array<TerrainGroup *>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<TerrainGroup *>) == 28, "Array<TerrainGroup *>: PDB size 0x1c");

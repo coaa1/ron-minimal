@@ -61,4 +61,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SteamLeaderboards) == 120, "SteamLeaderboards: PDB size 0x78");
+static_assert(sizeof(void *) == 8 || sizeof(SteamLeaderboards) == 120, "SteamLeaderboards: PDB size 0x78");

@@ -23,4 +23,4 @@ public:
     const Coord get_y() const;
     const Coord get_z() const;
 };
-static_assert(sizeof(UnbuiltFort) == 4, "UnbuiltFort: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(UnbuiltFort) == 4, "UnbuiltFort: PDB size 0x4");

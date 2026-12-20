@@ -1653,7 +1653,11 @@ Liberr GraphicEvents::execute_game_events(GameDataPackage &pack)
                 units.lists[launch_who].list[launch]->set_angle(
                     degrees_to_angle(static_cast<int>(event->color)) +
                         units.lists[launch_who].list[o]->angle,
+#if defined(_WIN64)
+                    0, 0); // Unit::set_angle ignores its second argument.
+#else
                     (int)units.lists[launch_who].list, 0);
+#endif
 
                 guy = units.lists[launch_who].list[launch]->guys.list[0];
                 guy->last_pitch = guy->pitch;
@@ -1704,6 +1708,77 @@ Liberr GraphicEvents::clear_local_data()
 
 void GraphicEvents::walk_data(DataWalk *walk)
 {
+#if defined(_WIN64)
+    // All array walk_data overloads used below ignore argument 2. The recovered
+    // pointer values and delete[] cookie arithmetic only supplied that argument.
+    // Keep the serialized fields, byte ranges, and traversal order unchanged.
+    walk->walk_test(int_str_array->list[ISTR_GRAPHIC_EVENTS]);
+    unsigned char exists = 0;
+    for (int i = 0; i < ::graphic_events.events.length; i++) {
+        if (walk->input == 0) {
+            EventGroup *group = ::graphic_events.events.list[i];
+            exists = group != 0;
+            walk->walk_function(&exists, &exists + 1);
+            while (group != 0) {
+                for (int k = 0; k < 38; k++) {
+                    group->events[k].walk_data(walk, 0);
+                }
+                walk->walk_function(&group->civ, &group->age + 1);
+                group = group->next;
+                exists = group != 0;
+                walk->walk_function(&exists, &exists + 1);
+            }
+        } else {
+            walk->walk_function(&exists, &exists + 1);
+            if (!exists) {
+                if (walk->checksum == 0)
+                    ::graphic_events.loaded.list[i] = 0;
+                EventGroup *tail = ::graphic_events.events.list[i];
+                if (tail != 0) {
+                    delete[] tail;
+                    ::graphic_events.events.list[i] = 0;
+                }
+            } else {
+                if (walk->checksum == 0)
+                    ::graphic_events.loaded.list[i] = 1;
+                EventGroup *group = ::graphic_events.events.list[i];
+                if (group == 0) {
+                    group = new EventGroup[1];
+                    ::graphic_events.events.list[i] = group;
+                    if (group == 0)
+                        continue;
+                }
+                do {
+                    for (int k = 0; k < 38; k++) {
+                        group->events[k].walk_data(walk, 0);
+                    }
+                    walk->walk_function(&group->civ, &group->age + 1);
+                    walk->walk_function(&exists, &exists + 1);
+                    if (!exists) {
+                        if (group->next != 0) {
+                            EventGroup *tail = group->next;
+                            group->next = 0;
+                            do {
+                                EventGroup *next_group = tail->next;
+                                delete[] tail;
+                                tail = next_group;
+                            } while (tail != 0);
+                        }
+                        break;
+                    }
+                    if (group->next == 0)
+                        group->next = new EventGroup[1];
+                    group = group->next;
+                } while (group != 0);
+            }
+        }
+    }
+    ::graphic_events.entrench_who.walk_data(walk, 0);
+    ::graphic_events.entrench_o.walk_data(walk, 0);
+    ::graphic_events.entrench_angle.walk_data(walk, 0);
+    ::graphic_events.ambience_structs.walk_data(walk, 0);
+    walk->walk_function(&::graphic_events.missile_offset_x, &::graphic_events.missile_offset_z + 1);
+#else
     walk->walk_test(int_str_array->list[ISTR_GRAPHIC_EVENTS]);
     int walk_arg = (int)walk;
     unsigned char exists = (unsigned int)walk >> 24;
@@ -1780,6 +1855,7 @@ void GraphicEvents::walk_data(DataWalk *walk)
     ::graphic_events.entrench_angle.walk_data(walk, (int)&::graphic_events.entrench_o);
     ::graphic_events.ambience_structs.walk_data(walk, (int)&::graphic_events.entrench_angle);
     walk->walk_function(&::graphic_events.missile_offset_x, &::graphic_events.missile_offset_z + 1);
+#endif
 }
 
 // FUNCTION: riseofnations 0x008e50a0 379
@@ -1882,10 +1958,15 @@ Liberr GraphicEvents::init()
         ::graphic_events.events.size = count;
         if (0 < count)
         {
+#if defined(_WIN64)
+            ::graphic_events.events.list = (EventGroup **)malloc(
+                (size_t)count * sizeof(*::graphic_events.events.list));
+#else
             // Preserve the original overflow-to-UINT_MAX allocation request.
             unsigned __int64 bytes = (unsigned __int64)(unsigned int)count * 4;
             ::graphic_events.events.list = (EventGroup **)malloc(
                 (unsigned int)bytes | -(unsigned int)((bytes >> 32) != 0));
+#endif
         }
     }
 

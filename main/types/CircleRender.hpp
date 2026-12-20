@@ -51,4 +51,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CircleRender) == 1196, "CircleRender: PDB size 0x4ac");
+static_assert(sizeof(void *) == 8 || sizeof(CircleRender) == 1196, "CircleRender: PDB size 0x4ac");

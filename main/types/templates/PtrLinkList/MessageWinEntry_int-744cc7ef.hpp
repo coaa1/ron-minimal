@@ -21,4 +21,4 @@ public:
     // compiler-generated: PtrLinkList<MessageWinEntry,int> & operator=(const PtrLinkList<MessageWinEntry,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrLinkList<MessageWinEntry,int>) == 28, "PtrLinkList<MessageWinEntry,int>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrLinkList<MessageWinEntry,int>) == 28, "PtrLinkList<MessageWinEntry,int>: PDB size 0x1c");

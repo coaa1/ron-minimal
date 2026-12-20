@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 130 (game 83, template-instantiation 47)
+#include "../basic/arraygrow.hpp"
 #include "Borders.hpp"
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
@@ -93,8 +94,7 @@ inline int SimpleArray<BorderWData>::increase_to_size(int n)
     if (size < n) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return SimpleArray<BorderWData>::increase_size(grow);
         }
     }
@@ -117,8 +117,7 @@ inline int Array<BytePair>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return ArrayBaseSimpleCopy<BytePair>::increase_size(grow);
         }
     }
@@ -408,8 +407,7 @@ inline int Array<Vector<float> >::increase_to_size(int n)
     if (size < n) {
         int amount = n - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment))
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             return increase_size(amount);
         }
     }
@@ -523,8 +521,7 @@ inline int SimpleArray<unsigned long>::increase_to_size(int n)
     if (size < n) {
         int amount = n - size;
         if (amount >= 1) {
-            if (amount <= (increment < 0 ? size : increment))
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             return increase_size(amount);
         }
     }
@@ -1810,10 +1807,7 @@ void Border::generate_strip(Array<BytePair> &strip)
                 if (verts.size < n) {
                     int amount = n - verts.size;
                     if (0 < amount) {
-                        if (amount <= (verts.increment < 0
-                                           ? verts.size : verts.increment))
-                            amount = verts.increment < 0
-                                         ? verts.size : verts.increment;
+                        amount = grow_amount(verts, amount);
                         verts.increase_size(amount);
                     }
                 }
@@ -1865,8 +1859,8 @@ void Border::generate_strip(Array<BytePair> &strip)
 
     // Preserve the original ICF-shared int-array growth target.
     if (normal_border_renders.size <= normal_border_renders.length)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> &>(normal_border_renders)
-            .ArrayBaseSimpleCopy<int>::increase_size(
+        reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(normal_border_renders)
+            .ArrayBaseSimpleCopy<intptr_t>::increase_size(
                 normal_border_renders.increment);
 
     normal_border_renders.list[normal_border_renders.length] = render;
@@ -3270,9 +3264,7 @@ void BorderSplineRender::init_border_render(int who_1, int who_2, int render_fla
     if (capacity < vertex_count) {
         int amount = vertex_count - capacity;
         if (amount > 0) {
-            int minimum = colors.increment < 0 ? capacity : colors.increment;
-            if (amount <= minimum)
-                amount = minimum;
+            amount = grow_amount(colors, amount);
             colors.increase_size(amount);
         }
     }

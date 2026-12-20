@@ -704,8 +704,8 @@ void OnlineService::wipe_data()
     // The original discards this pointer without freeing it.
     m_userName = nullptr;
     m_is_player_invited = false;
-    m_invite_server_id.assign(L"", 0u);
-    m_inviter_name.assign(L"", 0u);
+    m_invite_server_id.assign(L"", size_t(0));
+    m_inviter_name.assign(L"", size_t(0));
     m_new_game_invite_notification = false;
 }
 #pragma inline_depth(255)
@@ -884,8 +884,8 @@ OnlineService::OnlineService()
     queue->clear();
     m_userName = nullptr;
     m_is_player_invited = false;
-    m_invite_server_id.assign(L"", 0u);
-    m_inviter_name.assign(L"", 0u);
+    m_invite_server_id.assign(L"", size_t(0));
+    m_inviter_name.assign(L"", size_t(0));
     m_new_game_invite_notification = false;
 }
 

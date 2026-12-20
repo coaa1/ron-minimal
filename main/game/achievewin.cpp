@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 36 (game 34, template-instantiation 2)
+#include "../basic/arraygrow.hpp"
 #include "achievewin.hpp"
 
 #include "../types/AchieveChartTab.hpp"
@@ -100,8 +101,7 @@ inline int Array<int>::append(const Array<int> &other) {
     if (size-length<other.length) {
         int more=other.length+length-size;
         if(more>0) {
-            int step=increment<0?size:increment;
-            if(more<=step) more=increment<0?size:increment;
+            more = grow_amount(*this, more);
             increase_size(more);
         }
     }
@@ -392,10 +392,15 @@ int ObjectArray<AchieveChartTab>::init(int new_size, int /*inc*/)
     size = new_size;
     if (0 < new_size)
     {
+#if defined(_WIN64)
+        // Let the compiler size the allocation and its pointer-sized array cookie.
+        list = new AchieveChartTab[new_size];
+#else
         unsigned long long bytes = (unsigned long long)(unsigned int)new_size * sizeof(AchieveChartTab);
         unsigned int allocation = (bytes > 0xffffffffULL) ? 0xffffffffU : (unsigned int)bytes;
-        allocation = allocation > 0xfffffffbU ? 0xffffffffU : allocation + 4;
+        allocation = allocation > 0xfffffffbU ? 0xffffffffU : allocation + sizeof(size_t);
         list = new (malloc(allocation)) AchieveChartTab[new_size];
+#endif
     }
     return 0;
 }
@@ -1927,9 +1932,14 @@ void AchieveChartPane::on_redraw()
         {
             if (!(leadersc.list[who].leader_flags & 1))
                 continue;
+#if defined(_WIN64)
+            // The recovered ECX values are x86 artifacts; use the actual pane on x64.
+            set_chart_data(achieve_win.cur_tab_index, chart_data[who], who);
+#else
             // Preserve the recovered ECX value at original call 0x007f747a.
             reinterpret_cast<AchieveChartPane*>(const_cast<Leaders*>(&leadersc))->set_chart_data(
                 achieve_win.cur_tab_index, chart_data[who], who);
+#endif
             for (int i = 0; i < chart_data[who].length; ++i)
             {
                 AchieveChartEntry &entry = chart_entries.list[base_entry + i];
@@ -1951,9 +1961,14 @@ void AchieveChartPane::on_redraw()
             int who = who_list.list[row];
             if (!(leadersc.list[who].leader_flags & 1))
                 continue;
+#if defined(_WIN64)
+            // A player count is not an object address.
+            set_chart_data(achieve_win.cur_tab_index, chart_data[who], who);
+#else
             // Preserve the recovered ECX value at original call 0x007f7633.
             reinterpret_cast<AchieveChartPane*>(who_list.length)->set_chart_data(
                 achieve_win.cur_tab_index, chart_data[who], who);
+#endif
             if (!headers_drawn)
             {
                 set_text_color(WHITE, BLACK, 1, 1);

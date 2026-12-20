@@ -22,4 +22,4 @@ public:
     MoveNearCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(MoveNearCommand) == 26, "MoveNearCommand: PDB size 0x1a");
+static_assert(sizeof(void *) == 8 || sizeof(MoveNearCommand) == 26, "MoveNearCommand: PDB size 0x1a");

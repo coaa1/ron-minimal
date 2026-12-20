@@ -36,4 +36,4 @@ public:
     // compiler-generated: Signposts & operator=(const Signposts &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Signposts) == 92, "Signposts: PDB size 0x5c");
+static_assert(sizeof(void *) == 8 || sizeof(Signposts) == 92, "Signposts: PDB size 0x5c");

@@ -183,9 +183,14 @@ void AboutBox::on_redraw()
     Buffer::set_font(fonts.get(VERSION_FONT_SIZE, -1), nullptr, nullptr);
     Buffer::set_text_color(WHITE, COLOR_NONE, 1, 1);
     version_text = loc_str_array_orig.list[LSTR_VERSION_PREFIX];
+#if defined(_WIN64)
+    // Version::get_string ignores string_flags; no pointer needs to be passed.
+    version_text += current_version.get_string(0);
+#else
     // Retain the recovered call's argument: Version's real header exposes this
     // unused LTCG argument as int, and changing headers is outside this cleanup.
     version_text += current_version.get_string(reinterpret_cast<int>(&version_text));
+#endif
     const RectTemplate<short> *version_rect = find_rect(int_str_array->list[ISTR_VERSION], -1, 0);
     write_cent(version_text, version_rect);
 }

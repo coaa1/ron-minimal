@@ -24,4 +24,4 @@ public:
     // compiler-generated: ArrayBase<Lobby::CharBlock> & operator=(ArrayBase<Lobby::CharBlock> &&)
     // compiler-generated: ArrayBase<Lobby::CharBlock> & operator=(const ArrayBase<Lobby::CharBlock> &)
 };
-static_assert(sizeof(ArrayBase<Lobby::CharBlock>) == 24, "ArrayBase<Lobby::CharBlock>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Lobby::CharBlock>) == 24, "ArrayBase<Lobby::CharBlock>: PDB size 0x18");

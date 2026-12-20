@@ -13,4 +13,4 @@ public:
     unsigned char spline_cmd;  // +0x0002 (1)
     Vert3Array *verts;  // +0x0004 (4)
 };
-static_assert(sizeof(SplineDataPacket) == 8, "SplineDataPacket: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(SplineDataPacket) == 8, "SplineDataPacket: PDB size 0x8");

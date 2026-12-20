@@ -126,4 +126,4 @@ public:
     // compiler-generated: IFaceRenderManager & operator=(IFaceRenderManager &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceRenderManager) == 4544, "IFaceRenderManager: PDB size 0x11c0");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceRenderManager) == 4544, "IFaceRenderManager: PDB size 0x11c0");

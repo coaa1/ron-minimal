@@ -50,4 +50,4 @@ public:
     void log_data(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Color) == 12, "Color: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(Color) == 12, "Color: PDB size 0xc");

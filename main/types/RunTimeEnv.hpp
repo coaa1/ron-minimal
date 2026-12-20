@@ -86,4 +86,4 @@ public:
     // compiler-generated: RunTimeEnv & operator=(RunTimeEnv &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RunTimeEnv) == 164, "RunTimeEnv: PDB size 0xa4");
+static_assert(sizeof(void *) == 8 || sizeof(RunTimeEnv) == 164, "RunTimeEnv: PDB size 0xa4");

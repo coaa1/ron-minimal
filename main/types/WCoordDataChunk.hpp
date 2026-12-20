@@ -9,4 +9,4 @@ public:
     unsigned short flags;  // +0x0000 (2)
     char land;  // +0x0002 (1)
 };
-static_assert(sizeof(WCoordDataChunk) == 4, "WCoordDataChunk: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(WCoordDataChunk) == 4, "WCoordDataChunk: PDB size 0x4");

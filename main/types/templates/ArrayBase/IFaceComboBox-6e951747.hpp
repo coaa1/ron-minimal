@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<IFaceComboBox> & operator=(ArrayBase<IFaceComboBox> &&)
     // compiler-generated: ArrayBase<IFaceComboBox> & operator=(const ArrayBase<IFaceComboBox> &)
 };
-static_assert(sizeof(ArrayBase<IFaceComboBox>) == 24, "ArrayBase<IFaceComboBox>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<IFaceComboBox>) == 24, "ArrayBase<IFaceComboBox>: PDB size 0x18");

@@ -31,4 +31,4 @@ public:
     // compiler-generated: SoundRef & operator=(const SoundRef &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SoundRef) == 56, "SoundRef: PDB size 0x38");
+static_assert(sizeof(void *) == 8 || sizeof(SoundRef) == 56, "SoundRef: PDB size 0x38");

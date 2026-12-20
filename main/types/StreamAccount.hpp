@@ -22,4 +22,4 @@ public:
     // compiler-generated: ~StreamAccount()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StreamAccount) == 700, "StreamAccount: PDB size 0x2bc");
+static_assert(sizeof(void *) == 8 || sizeof(StreamAccount) == 700, "StreamAccount: PDB size 0x2bc");

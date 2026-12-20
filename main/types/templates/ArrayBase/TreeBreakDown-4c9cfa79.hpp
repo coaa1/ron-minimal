@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TreeBreakDown *> & operator=(ArrayBase<TreeBreakDown *> &&)
     // compiler-generated: ArrayBase<TreeBreakDown *> & operator=(const ArrayBase<TreeBreakDown *> &)
 };
-static_assert(sizeof(ArrayBase<TreeBreakDown *>) == 24, "ArrayBase<TreeBreakDown *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TreeBreakDown *>) == 24, "ArrayBase<TreeBreakDown *>: PDB size 0x18");

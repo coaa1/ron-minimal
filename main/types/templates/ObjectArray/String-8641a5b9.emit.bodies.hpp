@@ -8,6 +8,7 @@
 #include "../../DataWalk.hpp"
 #include "../../Error.hpp"
 #include <stdlib.h>
+#include "../../../basic/arraygrow.hpp"
 #include <new>
 
 void ObjectArray<String>::operator=(const ObjectArray<String> & copy)
@@ -17,9 +18,7 @@ void ObjectArray<String>::operator=(const ObjectArray<String> & copy)
         int amount = copy.size - size;
         if (amount > 0)
         {
-            int step = increment < 0 ? size : increment;
-            if (amount <= step)
-                amount = increment < 0 ? size : increment;
+            amount = grow_amount(*this, amount);
             increase_size(amount);
         }
     }

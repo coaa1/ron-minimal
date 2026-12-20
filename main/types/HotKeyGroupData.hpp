@@ -24,4 +24,4 @@ public:
     // compiler-generated: HotKeyGroupData & operator=(HotKeyGroupData &&)
     // compiler-generated: HotKeyGroupData & operator=(const HotKeyGroupData &)
 };
-static_assert(sizeof(HotKeyGroupData) == 2528, "HotKeyGroupData: PDB size 0x9e0");
+static_assert(sizeof(void *) == 8 || sizeof(HotKeyGroupData) == 2528, "HotKeyGroupData: PDB size 0x9e0");

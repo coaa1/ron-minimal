@@ -27,6 +27,7 @@
 #include "../types/StringTable.hpp"
 #include "../basic/stringtable.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Error.hpp"
 
 inline void *operator new[](size_t size)
@@ -272,8 +273,8 @@ void ArmiesOut::select_army(int who, int army_index, int clear) const
 {
     if ((leadersc.list[who].leader_flags & 1) && (leadersc.list[who].leader_flags & 0xc) != 4) {
         if (army_index < armies.lists[who].length && armies.lists[who].list[army_index]->valid != 0) {
-            // Preserve the original address-valued selection argument.
-            armies.lists[who].list[army_index]->select((int)armies.lists[who].list[army_index]);
+            // ArmyData::select ignores this argument, so narrowing the address is harmless.
+            armies.lists[who].list[army_index]->select((int)(intptr_t)armies.lists[who].list[army_index]);
             if (select_groups.select_list.list[console.play].get_num()) {
                 // The original reuses its integer parameters for the Coord outputs.
                 select_groups.select_list.list[console.play].get_loc((Coord*)&army_index, (Coord*)&who, 0);
@@ -550,7 +551,8 @@ void Armies::walk_data(DataWalk *walk)
 {
     walk->walk_test(int_str_array->list[kArmiesCheckpoint]); // slot 0x04
     // Preserve the initial byte used by input walks that do not overwrite it.
-    unsigned char present = (unsigned int)walk >> 24;
+    // Only bits 24-31 seed the byte; this value is never converted back to an address.
+    unsigned char present = (unsigned int)(uintptr_t)walk >> 24;
     PtrArray<Army> *list = ::armies.lists;
     do {
         int length = list->length;
@@ -666,7 +668,7 @@ void Armies::walk_data(DataWalk *walk)
                 do {
                     walk->walk_function(&present, &present + 1);
                     // Serialized presence bytes temporarily occupy pointer slots until allocation below.
-                    list->list[index] = (Army *)(unsigned int)present;
+                    list->list[index] = (Army *)(uintptr_t)present;
                     ++index;
                 } while (index < length);
             }
@@ -772,8 +774,13 @@ int Armies::init(void)
         }
         int count = kArmiesPerLeader;
         do {
+#if defined(_WIN64)
+            // Let array new reserve the native cookie instead of assuming four bytes.
+            Army* army = new Army[1];
+#else
             // Keep the original array cookie allocation and placement construction.
-            Army* army = new (malloc(sizeof(Army) + sizeof(unsigned int))) Army[1];
+            Army* army = new (malloc(sizeof(Army) + sizeof(size_t))) Army[1];
+#endif
             if (list.size <= list.length) {
                 list.increase_size(list.increment);
             }

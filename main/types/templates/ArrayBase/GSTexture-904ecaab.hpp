@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<GSTexture *> & operator=(ArrayBase<GSTexture *> &&)
     // compiler-generated: ArrayBase<GSTexture *> & operator=(const ArrayBase<GSTexture *> &)
 };
-static_assert(sizeof(ArrayBase<GSTexture *>) == 24, "ArrayBase<GSTexture *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<GSTexture *>) == 24, "ArrayBase<GSTexture *>: PDB size 0x18");

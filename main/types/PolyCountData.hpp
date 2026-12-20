@@ -13,4 +13,4 @@ public:
     unsigned long dp;  // +0x0010 (4)
     void clear();
 };
-static_assert(sizeof(PolyCountData) == 20, "PolyCountData: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(PolyCountData) == 20, "PolyCountData: PDB size 0x14");

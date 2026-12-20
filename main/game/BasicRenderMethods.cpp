@@ -23,6 +23,9 @@
 #include "../types/StringTable.hpp"
 #include "../types/TransformPacket.hpp"
 #include "../types/templates/ArrayBaseSimpleCopy/int-0bb0f8c3.hpp"
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include "../types/BH3Method.hpp"
 #include "../types/Liberr.hpp"
 #include "../types/Vert3Packet.hpp"
@@ -591,7 +594,7 @@ Liberr MOTMethod::load_anim_header(ChunkRead &chunk, RData *data)
         if (data->packets[SLOT_ANIM_MESH] != nullptr)
             return LIBERR_INVALID_PARAM;
 
-        void *storage = malloc(sizeof(AnimMeshPacket) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(AnimMeshPacket) + sizeof(size_t));
         AnimMeshPacket *packet = nullptr;
         if (storage != nullptr)
             packet = new (storage) AnimMeshPacket[1];
@@ -640,9 +643,14 @@ Liberr MOTMethod::load_mot(ChunkRead &chunk, RData *rdata)
 
             if (ChunkRead::header_stack.length >= ChunkRead::header_stack.size)
             {
+#if defined(_WIN64)
+                array_grow(ChunkRead::header_stack,
+                           (int)(short)ChunkRead::header_stack.increment);
+#else
                 reinterpret_cast<ArrayBaseSimpleCopy<int> &>(ChunkRead::header_stack)
                     .ArrayBaseSimpleCopy<int>::increase_size(
                         (int)(short)ChunkRead::header_stack.increment);
+#endif
             }
 
             ChunkRead::header_stack.list[ChunkRead::header_stack.length] = header;
@@ -716,7 +724,7 @@ int BH3LightMethod::load_norms(ChunkRead &chunk, RData *rdata)
 Liberr BH3Method::load_faces(ChunkRead &chunk, RData *data)
 {
     if (data->packets[SLOT_FACES] == 0) {
-        void *memory = malloc(sizeof(FacePacket) + sizeof(unsigned int));
+        void *memory = malloc(sizeof(FacePacket) + sizeof(size_t));
         FacePacket *packet;
         if (memory == 0)
             packet = 0;
@@ -787,7 +795,7 @@ Liberr BH3Method::load_verts(ChunkRead &chunk, RData *data)
     static Vert4Array v;
 
     if (data->packets[SLOT_VERTICES] == 0) {
-        void *storage = malloc(sizeof(Vert3Packet) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(Vert3Packet) + sizeof(size_t));
         Vert3Packet *packet = storage ? new (storage) Vert3Packet[1] : 0;
         data->add_packet(packet);
 
@@ -884,14 +892,14 @@ int BH3Method::load_hier(ChunkRead &cr, RData *rdata, HierObj *hier)
     NodePacket *packet = static_cast<NodePacket *>(rdata->packets[SLOT_NODES]);
     if (!packet)
     {
-        packet = new (malloc(sizeof(NodePacket) + sizeof(unsigned int))) NodePacket[1];
+        packet = new (malloc(sizeof(NodePacket) + sizeof(size_t))) NodePacket[1];
         rdata->add_packet(packet);
     }
 
     if (rdata->get_param(int_str_array->list[ISTR_KEEPNAMES]))
     {
         result = 1;
-        hier->node_name = new (malloc(sizeof(String) + sizeof(unsigned int))) String[1];
+        hier->node_name = new (malloc(sizeof(String) + sizeof(size_t))) String[1];
         *hier->node_name = name;
         hier->node_name->to_upper();
     }
@@ -1012,7 +1020,7 @@ int BH3Method::load_hier(ChunkRead &cr, RData *rdata, HierObj *hier)
             break;
 
         cr.open_chunk();
-        HierObj *child = new (malloc(sizeof(HierObj) + sizeof(unsigned int))) HierObj[1];
+        HierObj *child = new (malloc(sizeof(HierObj) + sizeof(size_t))) HierObj[1];
         int loaded = load_hier(cr, rdata, child);
 
         if (!loaded)
@@ -1596,7 +1604,7 @@ Liberr IndexBufferSetMethod::load(RData *rdata)
     }
     else if (rdata->packets[SLOT_INDEX_STREAM] == 0)
     {
-        void *storage = malloc(sizeof(IStreamPacket) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(IStreamPacket) + sizeof(size_t));
         IStreamPacket *packet;
 
         if (storage == 0)
@@ -1780,7 +1788,12 @@ Liberr BH3Method::load(RData *rdata)
     else
         name = *rdata->get_param(int_str_array->list[ISTR_BH3_NAME])->str;
 
+#if defined(_WIN64)
+    // ChunkRead contains three pointers; use its native size and alignment.
+    alignas(ChunkRead) unsigned char chunk_storage[sizeof(ChunkRead)];
+#else
     int chunk_storage[5];
+#endif
     ChunkRead &chunk = *reinterpret_cast<ChunkRead *>(chunk_storage);
     chunk.data = 0;
     chunk.current_data = 0;

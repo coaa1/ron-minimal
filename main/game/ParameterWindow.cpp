@@ -760,7 +760,12 @@ Liberr ParamRegisterWindow::registration(BaseParamRegister *param, String catego
     }
 
     if (i == obj_cats.length)
-        obj_cats.add(category, new (malloc(sizeof(Array<BaseParamRegister *>) + sizeof(unsigned int))) Array<BaseParamRegister *>[1]);
+#if defined(_WIN64)
+        // Let new[] reserve the pointer-sized array cookie required by delete[].
+        obj_cats.add(category, new Array<BaseParamRegister *>[1]);
+#else
+        obj_cats.add(category, new (malloc(sizeof(Array<BaseParamRegister *>) + sizeof(size_t))) Array<BaseParamRegister *>[1]);
+#endif
 
     Array<BaseParamRegister *> *objects = obj_cats.list[i];
     if (objects->length >= objects->size)

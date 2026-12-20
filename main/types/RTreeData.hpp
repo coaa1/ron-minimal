@@ -67,4 +67,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RTreeData) == 2120, "RTreeData: PDB size 0x848");
+static_assert(sizeof(void *) == 8 || sizeof(RTreeData) == 2120, "RTreeData: PDB size 0x848");

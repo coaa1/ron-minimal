@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -O2 -Ob2 -Oy- -GL -DWIN32 -DNDebug -D_LIB -D_PARAMWIN -D_USE_INTEL_COMPILER -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue
 // FUNCTIONS: 30 (game 28, template-instantiation 2)
 #include "imageio.hpp"
+#include "../basic/arraygrow.h"
 #include <stdio.h>
 #include "../types/StringGuts.hpp"
 #include "../types/png_struct_def.hpp"
@@ -112,6 +113,12 @@ enum {
     PNG_TRANSFORM_USER = 0x100000
 };
 
+#if defined(_WIN64)
+static __forceinline size_t row_pointer_allocation_bytes(unsigned int count)
+{
+    return static_cast<size_t>(count) * sizeof(void *);
+}
+#else
 static __forceinline unsigned int row_pointer_allocation_bytes(unsigned int count)
 {
     const unsigned long long bytes = static_cast<unsigned long long>(count) * sizeof(void *);
@@ -119,6 +126,7 @@ static __forceinline unsigned int row_pointer_allocation_bytes(unsigned int coun
     const unsigned int overflow_mask = 0u - static_cast<unsigned int>((bytes >> 32) != 0);
     return overflow_mask | static_cast<unsigned int>(bytes);
 }
+#endif
 
 static __forceinline const wchar_t *image_filename(const String &name)
 {
@@ -255,7 +263,7 @@ void ImageIO::set_tint(Color color)
             // Reserve a full 16-byte SIMD value at the next 16-byte boundary.
             tint_color_wide_base = static_cast<unsigned char *>(malloc(31));
             tint_color_wide = reinterpret_cast<unsigned char *>(
-                reinterpret_cast<unsigned int>(tint_color_wide_base + 15) & ~15u);
+                reinterpret_cast<size_t>(tint_color_wide_base + 15) & ~static_cast<size_t>(15));
         }
         for (int byte = 0; byte < 16; byte += 4) {
             tint_color_wide[byte] = color.red;
@@ -295,6 +303,7 @@ int ImageIO::tint(unsigned char *byte_row_data, ImageIO *image_io)
                     chunk += 16;
                 } while (i < image_io->num_16_chunks);
             }
+#if !defined(_WIN64)
         } else if (graphsys->system_info.cpu_has_mmx) {
             remaining_pixels = image_io->num_extra_8_pix;
             __m64 color = *(const __m64 *)image_io->tint_color_wide;
@@ -308,6 +317,7 @@ int ImageIO::tint(unsigned char *byte_row_data, ImageIO *image_io)
                 } while (i < image_io->num_8_chunks);
             }
             _mm_empty();
+#endif
         } else {
             remaining_pixels = image_io->num_extra_8_pix + image_io->num_8_chunks * 2;
         }
@@ -515,8 +525,7 @@ ImageIOIncremental *ImageIO::add_pending()
     ImageIOIncremental *pending = new ImageIOIncremental[1];
     if (pending_loads.length >= pending_loads.size) {
         // The original shares the int-array growth implementation (LTCG/ICF).
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&pending_loads)
-            ->ArrayBaseSimpleCopy<int>::increase_size(pending_loads.increment);
+        array_grow(pending_loads, pending_loads.increment);
     }
     pending_loads.list[pending_loads.length] = pending;
     ++pending_loads.length;
@@ -578,9 +587,14 @@ void ImageIO::close()
         }
         if (index < pending_loads.length) {
             if (pending->type == IMAGEIO_PNG) {
+#if defined(_WIN64)
+                // The queue index is not an end-info pointer; this loader owns no end-info struct.
+                png_destroy_read_struct(&pending->png_ptr, &pending->info_ptr, 0);
+#else
                 // Retain the existing end-info argument; the recovered call is specialised.
                 png_destroy_read_struct(&pending->png_ptr, &pending->info_ptr,
                                        reinterpret_cast<png_info_struct **>(index));
+#endif
             }
             close_pending_files(pending);
             pending_loads.remove(pending);
@@ -726,7 +740,12 @@ int ImageIO::fill_targa_info(const unsigned char *file_data, TargaInfo *info)
 // STATUS: unowned
 Filemap * ImageIO::init_tga(const String &name, TargaInfo *info)
 {
-    Filemap *fm = new (malloc(sizeof(Filemap) + sizeof(unsigned int))) Filemap[1];
+#if defined(_WIN64)
+    // Let array-new reserve its native-size cookie for the matching delete[].
+    Filemap *fm = new Filemap[1];
+#else
+    Filemap *fm = new (malloc(sizeof(Filemap) + sizeof(size_t))) Filemap[1];
+#endif
     if (fm) {
         const unsigned char *data = fm->open_read(name, 0);
         if (data) {
@@ -939,8 +958,13 @@ Liberr ImageIO::load_png(const String &name, PixFormat pix, MemType mem_type, in
         png_read_info(png_ptr, info_ptr);
 
         unsigned long png_width;
+#if defined(_WIN64)
+        // Height is a PNG dimension, not a pointer. png_get_IHDR fills it from info_ptr.
+        unsigned long png_height = 0;
+#else
         // Retain the recovered fallback value when png_get_IHDR does not write height.
         unsigned long png_height = reinterpret_cast<unsigned long>(&name);
+#endif
         int bit_depth;
         int color_type;
         int interlace_type;
@@ -997,7 +1021,11 @@ Liberr ImageIO::load_png(const String &name, PixFormat pix, MemType mem_type, in
         }
 
         if (incremental_load == 0) {
+#if defined(_WIN64)
+            void **rows = (void **)malloc(static_cast<size_t>(png_height) * sizeof(void *));
+#else
             void **rows = (void **)malloc((int)png_height * 4);
+#endif
             int row = 0;
             if (png_height != 0) {
                 do {

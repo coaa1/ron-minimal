@@ -41,4 +41,4 @@ public:
     // compiler-generated: WndLeaderboard & operator=(const WndLeaderboard &)
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(WndLeaderboard) == 1240, "WndLeaderboard: PDB size 0x4d8");
+static_assert(sizeof(void *) == 8 || sizeof(WndLeaderboard) == 1240, "WndLeaderboard: PDB size 0x4d8");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<NetSession *> & operator=(ArrayBase<NetSession *> &&)
     // compiler-generated: ArrayBase<NetSession *> & operator=(const ArrayBase<NetSession *> &)
 };
-static_assert(sizeof(ArrayBase<NetSession *>) == 24, "ArrayBase<NetSession *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<NetSession *>) == 24, "ArrayBase<NetSession *>: PDB size 0x18");

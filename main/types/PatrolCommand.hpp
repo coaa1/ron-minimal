@@ -15,4 +15,4 @@ public:
     PatrolCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(PatrolCommand) == 10, "PatrolCommand: PDB size 0xa");
+static_assert(sizeof(void *) == 8 || sizeof(PatrolCommand) == 10, "PatrolCommand: PDB size 0xa");

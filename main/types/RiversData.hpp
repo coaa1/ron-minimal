@@ -44,4 +44,4 @@ public:
     // compiler-generated: RiversData & operator=(const RiversData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiversData) == 224, "RiversData: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(RiversData) == 224, "RiversData: PDB size 0xe0");

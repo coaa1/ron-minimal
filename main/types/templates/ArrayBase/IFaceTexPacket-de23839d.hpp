@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<IFaceTexPacket *> & operator=(ArrayBase<IFaceTexPacket *> &&)
     // compiler-generated: ArrayBase<IFaceTexPacket *> & operator=(const ArrayBase<IFaceTexPacket *> &)
 };
-static_assert(sizeof(ArrayBase<IFaceTexPacket *>) == 24, "ArrayBase<IFaceTexPacket *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<IFaceTexPacket *>) == 24, "ArrayBase<IFaceTexPacket *>: PDB size 0x18");

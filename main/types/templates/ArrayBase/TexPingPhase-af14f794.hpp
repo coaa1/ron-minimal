@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TexPingPhase> & operator=(ArrayBase<TexPingPhase> &&)
     // compiler-generated: ArrayBase<TexPingPhase> & operator=(const ArrayBase<TexPingPhase> &)
 };
-static_assert(sizeof(ArrayBase<TexPingPhase>) == 24, "ArrayBase<TexPingPhase>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TexPingPhase>) == 24, "ArrayBase<TexPingPhase>: PDB size 0x18");

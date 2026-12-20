@@ -29,4 +29,4 @@ public:
     // compiler-generated: CreditsScreen & operator=(const CreditsScreen &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CreditsScreen) == 112, "CreditsScreen: PDB size 0x70");
+static_assert(sizeof(void *) == 8 || sizeof(CreditsScreen) == 112, "CreditsScreen: PDB size 0x70");

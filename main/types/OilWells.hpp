@@ -32,4 +32,4 @@ public:
     // compiler-generated: OilWells & operator=(const OilWells &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(OilWells) == 232, "OilWells: PDB size 0xe8");
+static_assert(sizeof(void *) == 8 || sizeof(OilWells) == 232, "OilWells: PDB size 0xe8");

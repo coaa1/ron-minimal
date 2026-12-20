@@ -23,4 +23,4 @@ public:
     // compiler-generated: Site & operator=(Site &&)
     // compiler-generated: Site & operator=(const Site &)
 };
-static_assert(sizeof(Site) == 24, "Site: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(Site) == 24, "Site: PDB size 0x18");

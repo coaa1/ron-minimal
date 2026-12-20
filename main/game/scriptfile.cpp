@@ -4,7 +4,10 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 87 (game 53, template-instantiation 34)
+#include "../basic/arraygrow.hpp"
 #include "scriptfile.hpp"
+#include <stdint.h>
+#include "../basic/arraygrow.h"
 #include "../types/ChunkHeader.hpp"
 #include "../types/ChunkRead.hpp"
 #include "../types/DataWalk.hpp"
@@ -35,11 +38,6 @@ unsigned char ScriptFile::is_merge;
 #include "../types/templates/LLNode/unsigned_char_unsigned_short-6c3d9930.hpp"
 #include "../types/templates/LinkList/unsigned_char_unsigned_short-37c6ffeb.hpp"
 #include "../types/templates/Stack/LLNode_unsigned_char_unsigned_short-b62e4ebb.hpp"
-#include "../types/templates/LinkList/BreakInfo_unsigned_short-499d1994.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/PtrArray/Script-d32b6eb1.emit.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/LLNode_BreakInfo_unsigned_short-364af568.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Recycler/Script-a6ff5bdd.bodies.hpp"  // elem_bodies.py
-#include "../types/templates/Stack/LLNode_BreakInfo_unsigned_short-7022100a.emit.bodies.hpp"  // elem_bodies.py
 #include "../globals/basic/str.hpp"
 #include "../globals/basic/stringtable.hpp"
 
@@ -81,6 +79,20 @@ enum ScriptConstantType {
     SCRIPT_CONSTANT_FLOAT = 0x12f35f,
     SCRIPT_CONSTANT_STRING = 0x168174
 };
+
+#if defined(_WIN64)
+// x86: Script::clear calls the out-of-line copy Doober.cpp's inline definition left (its callers there kept one);
+// the x64 compile inlines every call in Doober.cpp and emits none, so the x64 build has its own copy here
+inline void SimpleArray<unsigned char>::close()
+{
+    if (list)
+        free(list);
+    list = 0;
+    size = 0;
+    length = 0;
+    flags = 0;
+}
+#endif
 
 // These operations were inline in the original list and node headers.
 __forceinline void BreakInfo::walk_data(DataWalk* walk)
@@ -152,9 +164,7 @@ static __forceinline void ensure_script_array_length(A& array, int count)
     if (array.size < count) {
         int amount = count - array.size;
         if (amount > 0) {
-            int step = array.increment < 0 ? array.size : array.increment;
-            if (amount <= step)
-                amount = step;
+            amount = grow_amount(array, amount);
             array.increase_size(amount); // slot 0x00
         }
     }
@@ -542,8 +552,12 @@ void PtrArray<Script>::walk_data(DataWalk* walk, int mode)
             flags = 0;
             if (0 < capacity) {
                 size = capacity;
+#if defined(_WIN64)
+                list = (Script**)malloc(static_cast<size_t>(capacity) * sizeof(Script*));
+#else
                 list = (Script**)malloc((unsigned int)capacity > 0xffffffffu / sizeof(Script*)
                                         ? 0xffffffffu : (unsigned int)capacity * sizeof(Script*));
+#endif
             }
         }
         flags = saved_flags;
@@ -554,7 +568,8 @@ void PtrArray<Script>::walk_data(DataWalk* walk, int mode)
     }
 
     int i = 0;
-    unsigned char present = (unsigned char)((unsigned int)walk >> 24);
+    // Only an initial byte seed, overwritten by each presence read/write; no pointer is retained.
+    unsigned char present = (unsigned char)((unsigned int)(uintptr_t)walk >> 24);
     if (!walk->input) {
         if (0 < count) {
             do {
@@ -566,7 +581,8 @@ void PtrArray<Script>::walk_data(DataWalk* walk, int mode)
     } else if (0 < count) {
         do {
             walk->walk_function(&present, &present + 1);
-            list[i] = (Script*)(unsigned int)present;
+            // Temporary presence token, tested for nonzero and replaced before dereference.
+            list[i] = (Script*)(uintptr_t)present;
             ++i;
         } while (i < count);
     }
@@ -576,7 +592,8 @@ void PtrArray<Script>::walk_data(DataWalk* walk, int mode)
         if (0 < length) {
             do {
                 if (list[i]) {
-                    void* storage = malloc(sizeof(Script) + sizeof(unsigned int));
+                    // The MSVC array cookie holds a size_t (eight bytes on x64).
+                    void* storage = malloc(sizeof(Script) + sizeof(size_t));
                     list[i] = storage ? new (storage) Script[1] : 0;
                 }
                 ++i;
@@ -632,12 +649,17 @@ void Array<Script*>::operator=(const Array<Script*>& other)
             amount = (short)increment;
 
         // The original calls the ICF-shared int-pointer implementation.
-        reinterpret_cast<ArrayBaseSimpleCopy<int>*>(&ScriptFile::scripts_bak)->ArrayBaseSimpleCopy<int>::increase_size(amount);
+        array_grow(ScriptFile::scripts_bak, amount);
     }
 
     ScriptFile::scripts_bak.length = other.length;
+#if defined(_WIN64)
+    memcpy(ScriptFile::scripts_bak.list, other.list,
+           static_cast<size_t>(ScriptFile::scripts_bak.length) * sizeof(Script*));
+#else
     memcpy(ScriptFile::scripts_bak.list, other.list,
            ScriptFile::scripts_bak.length << 2);
+#endif
 }
 
 // FUNCTION: riseofnations 0x004cd230 331
@@ -740,11 +762,17 @@ void BreakList::clear()
 void BreakList::ordered_insert(BreakInfo data, unsigned short metric)
 {
     BreakNode* node = Recycler<BreakNode>::pop();
+#if defined(_WIN64)
+    // x64 uses the declared argument ABI, without reconstructing x86 stack words.
+    unsigned short sort_metric = metric;
+    node->data = data;
+#else
     // Preserve the recovered argument layout: first word is the sorting metric,
     // the next word is the address, and the last word contains the opcode.
     unsigned short sort_metric = static_cast<unsigned short>(data.address);
     node->data.address = *reinterpret_cast<int*>(&data.opcode);
     *reinterpret_cast<int*>(&node->data.opcode) = *reinterpret_cast<int*>(&metric);
+#endif
     node->metric = sort_metric;
     node->prev = 0;
     node->next = 0;
@@ -769,9 +797,14 @@ void BreakList::ordered_insert(BreakInfo data, unsigned short metric)
         node->prev->next = node;
     }
     ++length;
+#if defined(_WIN64)
+    current_data = data;
+    current_node = node;
+#else
     current_data.address = *reinterpret_cast<int*>(&data.opcode);
     current_node = node;
     *reinterpret_cast<int*>(&current_data.opcode) = *reinterpret_cast<int*>(&metric);
+#endif
     current_metric = node->metric;
 }
 
@@ -1023,7 +1056,11 @@ int Stack<Script*>::increase_size(int amount)
         amount = pool.size ? pool.size : 1;
     unsigned __int64 bytes = static_cast<unsigned __int64>(
         static_cast<unsigned int>(pool.size + amount)) * sizeof(Script*);
+#if defined(_WIN64)
+    Script** new_list = static_cast<Script**>(malloc(static_cast<size_t>(bytes)));
+#else
     Script** new_list = static_cast<Script**>(malloc(bytes >> 32 ? static_cast<size_t>(-1) : static_cast<size_t>(bytes)));
+#endif
     pool.size += amount;
     if (pool.list) {
         memcpy(new_list, pool.list, pool.length * sizeof(Script*));
@@ -1093,9 +1130,14 @@ void ScriptFile::close_class()
     script_files.size = 0;
     script_files.length = 0;
     script_files.flags = 0;
+#if defined(_WIN64)
+    Recycler<ScriptFile>::clear_stored(0);
+    Recycler<Script>::clear_stored(0);
+#else
     // The original omits the unused argument to these LTCG specializations.
     reinterpret_cast<void (__cdecl*)()>(&Recycler<ScriptFile>::clear_stored)();
     reinterpret_cast<void (__cdecl*)()>(&Recycler<Script>::clear_stored)();
+#endif
 }
 
 // FUNCTION: riseofnations 0x009c4a70 122
@@ -1182,11 +1224,18 @@ void ScriptFile::set_break_lines(LinkList<unsigned char, unsigned short>& lines)
         } else {
             unsigned char opcode = code[address];
             code[address] = SCRIPT_BREAK_OPCODE;
+#if defined(_WIN64)
+            BreakInfo breakpoint;
+            breakpoint.address = address;
+            breakpoint.opcode = opcode;
+            break_lines.ordered_insert(breakpoint, lines.current_metric);
+#else
             // ordered_insert's recovered ABI consumes the full second word as address.
             BreakInfo packed_info;
             packed_info.address = lines.current_metric;
             memcpy(&packed_info.opcode, &address, sizeof(address));
             break_lines.ordered_insert(packed_info, opcode);
+#endif
             lines.current_node->metric = lines.current_metric;
             lines.next();
             --remaining;
@@ -1383,7 +1432,7 @@ int ScriptFile::load_const(unsigned char *data)
     }
 
     if (const_pool.length >= const_pool.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int>*>(&const_pool)->ArrayBaseSimpleCopy<int>::increase_size(const_pool.increment);
+        array_grow(const_pool, const_pool.increment);
 
     const_pool.list[const_pool.length] = value;
     ++const_pool.length;
@@ -1521,7 +1570,7 @@ int ScriptFile::load_script_info(unsigned char *buffer, Script *script)
                 if (-1 < increment)
                     amount = increment;
             }
-            reinterpret_cast<ArrayBaseSimpleCopy<int>*>(&scripts)->ArrayBaseSimpleCopy<int>::increase_size(amount);
+            array_grow(scripts, amount);
         }
     }
 
@@ -1665,7 +1714,11 @@ Script * ScriptFile::merge_script(Script *script)
             if (grow < 0)
                 grow = pool.size ? pool.size : 1;
             unsigned __int64 bytes = (unsigned __int64)(unsigned int)(pool.size + grow) * sizeof(Script *);
+#if defined(_WIN64)
+            Script **new_list = (Script **)malloc((size_t)bytes);
+#else
             Script **new_list = (Script **)malloc((bytes >> 32) ? (size_t)-1 : (size_t)bytes);
+#endif
             pool.size += grow;
             if (pool.list != NULL) {
                 memcpy(new_list, pool.list, pool.length * sizeof(Script *));
@@ -1691,6 +1744,11 @@ Script * ScriptFile::merge_script(Script *script)
 // FUNCLET: 0x00aab976 8 __unwindfunclet$?init@ScriptFile@@QAEHABVString@@AAVChunkRead@@@Z$1
 
 #include "../globals/game/game.hpp"
+#include "../types/templates/LinkList/BreakInfo_unsigned_short-499d1994.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/PtrArray/Script-d32b6eb1.emit.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/LLNode_BreakInfo_unsigned_short-364af568.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Recycler/Script-a6ff5bdd.bodies.hpp"  // elem_bodies.py
+#include "../types/templates/Stack/LLNode_BreakInfo_unsigned_short-7022100a.emit.bodies.hpp"  // elem_bodies.py
 
 int ScriptFile::init(const String &name, ChunkRead &chunk)
 {
@@ -1739,9 +1797,7 @@ int ScriptFile::init(const String &name, ChunkRead &chunk)
     if (linked_files.size < count) {
         int amount = count - linked_files.size;
         if (amount > 0) {
-            int step = linked_files.increment < 0 ? linked_files.size : linked_files.increment;
-            if (amount <= step)
-                amount = step;
+            amount = grow_amount(linked_files, amount);
             ArrayBase<int> &array = linked_files;
             array.increase_size(amount);
         }
@@ -1855,14 +1911,14 @@ void Script::log_data(Log* log) const
 {
     log->begin(int_str_array->list[ISTR_SCRIPT_DATA]); // slot 0x0c
 
-    // The original passes dead register values for the unused length arguments.
-    static_vars.log_data(log, reinterpret_cast<int>(log));
+    // Truncation is safe: these legacy length arguments are ignored by the callees.
+    static_vars.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
     trigger_bits.log_data(log);
-    params.log_data(log, reinterpret_cast<int>(log));
-    params.log_data(log, reinterpret_cast<int>(log)); // Preserve the original's duplicate params log.
-    trigger_names.log_data(log, reinterpret_cast<int>(log));
-    var_names.log_data(log, reinterpret_cast<int>(log));
-    static_var_names.log_data(log, reinterpret_cast<int>(log));
+    params.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    params.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log))); // Preserve the original's duplicate params log.
+    trigger_names.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    var_names.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    static_var_names.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
 
     if (((name.flags & 1) ? name.const_string + name.offset : name.data ? name.data->str + name.offset : 0))
         log->say(name, EMPTY_STRING, 0, 0, 0, 0, 0, 0, 0, 0); // slot 0x1c
@@ -1898,9 +1954,9 @@ void Script::walk_data(DataWalk *walk)
     if (trigger_bits.size)
         walk->walk_function(trigger_bits.ptr, trigger_bits.ptr + trigger_bits.size);
 
-    // Preserve legacy spare arguments; the original callees ignore these values.
-    params.walk_data(walk, reinterpret_cast<int>(walk));
-    refs.walk_data(walk, reinterpret_cast<int>(&params));
+    // Truncation is safe: the callees ignore these legacy spare arguments.
+    params.walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(walk)));
+    refs.walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(&params)));
     trigger_names.walk_data(walk, 0);
     var_names.walk_data(walk, 0);
     static_var_names.walk_data(walk, 0);
@@ -1952,12 +2008,12 @@ void ScriptFile::log_data(Log* log) const
     if (((source_file.flags & 1) ? source_file.const_string + source_file.offset : source_file.data ? source_file.data->str + source_file.offset : 0))
         log->say(source_file, EMPTY_STRING, 0, 0, 0, 0, 0, 0, 0, 0); // slot 0x1c
 
-    // The original passes dead register values for the unused length arguments.
-    code.log_data(log, reinterpret_cast<int>(log));
-    scripts.log_data(log, reinterpret_cast<int>(log));
-    const_pool.log_data(log, reinterpret_cast<int>(log));
-    linked_file_names.log_data(log, reinterpret_cast<int>(log));
-    line_to_op.log_data(log, reinterpret_cast<int>(log));
+    // Truncation is safe: these legacy length arguments are ignored by the callees.
+    code.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    scripts.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    const_pool.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    linked_file_names.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
+    line_to_op.log_data(log, static_cast<int>(reinterpret_cast<intptr_t>(log)));
     break_lines.log_data(log);
 
     log->say(String(L"file_flags"), EMPTY_STRING,
@@ -1980,15 +2036,15 @@ void ScriptFile::log_data(Log* log) const
 void ScriptFile::walk_data(DataWalk *walk)
 {
     walk->walk_test(int_str_array->list[ISTR_SCRIPT_FILE_DATA]);
-    // Preserve legacy spare arguments; the original callees ignore these values.
-    code.walk_data(walk, (int)walk);
-    scripts.walk_data(walk, (int)&code);
+    // Truncation is safe: the callees ignore these legacy spare arguments.
+    code.walk_data(walk, (int)(intptr_t)walk);
+    scripts.walk_data(walk, (int)(intptr_t)&code);
     ScriptType::walk_array(const_pool, walk);
-    linked_files.walk_data(walk, (int)&const_pool);
+    linked_files.walk_data(walk, (int)(intptr_t)&const_pool);
     if (walk->checksum == 0) {
-        linked_file_names.walk_data(walk, (int)&linked_files);
+        linked_file_names.walk_data(walk, (int)(intptr_t)&linked_files);
         source_file.walk_data(walk);
-        line_to_op.walk_data(walk, (int)&source_file);
+        line_to_op.walk_data(walk, (int)(intptr_t)&source_file);
         break_lines.walk_data(walk);
         walk->walk_function(&source_time_stamp, &file_flags + 1);
     }

@@ -260,7 +260,7 @@ Liberr RData::remove_packet(int type)
 // STATUS: unowned
 void* RParam::get_void(void)
 {
-    return (void*)dw;
+    return v; // Read the pointer union member at its native width.
 }
 
 // FUNCTION: riseofnations 0x00919440 368
@@ -301,7 +301,7 @@ unsigned long RParam::get_dword(void)
 // STATUS: unowned
 String* RParam::get_string(void)
 {
-    return (String*)dw;
+    return str; // Read the pointer union member at its native width.
 }
 
 // FUNCTION: riseofnations 0x009195d0 87

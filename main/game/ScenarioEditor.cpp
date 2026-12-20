@@ -55,6 +55,10 @@ __forceinline void Recycler<LLNode<int,String> >::push() {
     temp_pool.length = temp_pool.length + 1;
 }
 
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include "../types/templates/Array/int-a1058afe.hpp"
@@ -537,11 +541,19 @@ int Stack<LLNode<int, String> *>::increase_size(int amount)
 
     unsigned long long bytes = static_cast<unsigned long long>(
         static_cast<unsigned int>(pool.size + amount)) * sizeof(IntStrNode *);
+#if defined(_WIN64)
+    size_t allocation_size = static_cast<size_t>(bytes);
+#else
     unsigned int allocation_size = (bytes >> 32) != 0 ? ~0u : static_cast<unsigned int>(bytes);
+#endif
     IntStrNode **new_list = static_cast<IntStrNode **>(malloc(allocation_size));
     pool.size += amount;
     if (pool.list) {
+#if defined(_WIN64)
+        memcpy(new_list, pool.list, static_cast<size_t>(pool.length) * sizeof(*pool.list));
+#else
         memcpy(new_list, pool.list, pool.length << 2);
+#endif
         if (pool.list)
             free(pool.list);
     }
@@ -647,13 +659,13 @@ void ScenarioEditor::refresh_age_graphics()
                 if (objects.lists[who].list[o]->is_build())
                     objects.lists[who].list[o]->get_build()->max_age = (unsigned char)::leaders.list[who].data_encrypted->ages_get();
                 Object *obj = objects.lists[who].list[o];
-                obj->get_wall()->update_gpiece((int)obj);
+                obj->get_wall()->update_gpiece((int)(intptr_t)obj); // force_load is unused; no address survives.
             }
         }
         for (int o = 3000; o < objects.wall_mark[who]; ++o) {
             if (objects.lists[who].list[o]->flags & 1) {
                 Object *obj = objects.lists[who].list[o];
-                obj->get_wall()->update_gpiece((int)obj);
+                obj->get_wall()->update_gpiece((int)(intptr_t)obj); // force_load is unused; no address survives.
             }
         }
     }
@@ -1429,7 +1441,7 @@ void ScenarioEditor::change_tribe(int who, int tribe)
         do {
             if (objs->lists[who].list[i]->flags & 1) {
                 objs->lists[who].list[i]->get_wall()->update_gpiece(
-                    reinterpret_cast<int>(objs));
+                    (int)(intptr_t)objs); // force_load is unused; no address survives.
                 MiscAccess::graphic_pieces.get_build_gpiece(
                     GameAccess::objects.lists[who].list[i]->get_wall()->ptype->type,
                     who, 1, 1, 0, 0);
@@ -1444,7 +1456,7 @@ void ScenarioEditor::change_tribe(int who, int tribe)
         do {
             if (objs->lists[who].list[i]->flags & 1) {
                 objs->lists[who].list[i]->get_wall()->update_gpiece(
-                    reinterpret_cast<int>(objs));
+                    (int)(intptr_t)objs); // force_load is unused; no address survives.
                 MiscAccess::graphic_pieces.get_build_gpiece(
                     GameAccess::objects.lists[who].list[i]->get_wall()->ptype->type,
                     who, 1, 1, 0, 0);
@@ -1702,7 +1714,7 @@ void ScenarioEditor::drag_move_units(Coord x, Coord y)
     tx.value = div_3_table[(ox + dx + 24) >> 6];
     ty.value = div_3_table[(oy + dy + 24) >> 6];
     if (::units.lists[who].list[o]->invalid_loc(
-            tx, ty, 0, 0, 0, 0, 0, (int)&::units.lists[who].list[o]))
+            tx, ty, 0, 0, 0, 0, 0, (int)(intptr_t)&::units.lists[who].list[o])) // ignore_iroquois is unused.
         return;
 
     int selected_who = select_groups.select_list.list[console.play].who;
@@ -1717,7 +1729,7 @@ void ScenarioEditor::drag_move_units(Coord x, Coord y)
             tx.value = div_3_table[nx.value >> 6];
             ty.value = div_3_table[ny.value >> 6];
             if (!::units.lists[selected_who].list[selected_o]->invalid_loc(
-                    tx, ty, 0, 0, 0, 0, 0, (int)div_3_table))
+                    tx, ty, 0, 0, 0, 0, 0, (int)(intptr_t)div_3_table)) // ignore_iroquois is unused.
                 ::units.lists[selected_who].list[selected_o]->set_new_location(nx, ny, 1, 1);
         }
     }
@@ -2315,7 +2327,7 @@ void ScenarioEditor::on_edit_mountain(WCoord, WCoord, int) {}
 void ScenarioEditor::on_edit_cliff(WCoord x, WCoord y, int cliff_size, int cliff_type)
 {
     ScenarioEditor *scenario_editor = MiscAccess::scenario_editor;
-    int result = ((Cliffs *)&::cliffs)->verify_placement(x.value, y.value, cliff_size, cliff_type, 0, (int)this);
+    int result = ((Cliffs *)&::cliffs)->verify_placement(x.value, y.value, cliff_size, cliff_type, 0, (int)(intptr_t)this); // mnt_space is unused.
     if (result != 0) {
         if (scenario_editor->cliff_list.length >= scenario_editor->cliff_list.size) {
             scenario_editor->cliff_list.increase_size(scenario_editor->cliff_list.increment);
@@ -2776,7 +2788,7 @@ void ScenarioEditor::toggle_use_script()
         scenario_path.check_ext(int_str_array->list[ISTR_BHS], 1);
         if (MiscAccess::script_editor != 0) {
             ScriptEditorFile *script_file = MiscAccess::script_editor->load_file(
-                scenario_path, (int)MiscAccess::script_editor, 0);
+                scenario_path, (int)(intptr_t)MiscAccess::script_editor, 0); // select is unused.
             if (script_file == 0) {
                 int choice = ScriptEditor::msg_box_choice(
                     loc_str_array_orig.list[LSTR_CONFIRM_CREATE_SCRIPT],
@@ -3191,7 +3203,11 @@ void ScenarioEditor::dec_selected_health(int ctrl, int alt, int shift)
     for (int i = 0; i < ::select_groups.select_list.list[MiscAccess::console.play].num; ++i) {
         int who = ::select_groups.select_list.list[MiscAccess::console.play].who;
         int o = ::select_groups.select_list.list[MiscAccess::console.play].list[i];
+#if defined(_WIN64)
+        if (GameAccess::objects.lists[who].list[o]->is_valid_unit() &&
+#else
         if (reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<void ***>(GameAccess::objects.lists[who].list[o]))[2])(GameAccess::objects.lists[who].list[o]) &&
+#endif
             !::units.lists[who].list[o]->is_captain())
             continue;
 
@@ -3205,7 +3221,11 @@ void ScenarioEditor::dec_selected_health(int ctrl, int alt, int shift)
         else
             amount = GameAccess::objects.lists[who].list[o]->hits(0) / 10;
 
+#if defined(_WIN64)
+        if (GameAccess::objects.lists[who].list[o]->is_valid_unit()) {
+#else
         if (reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<void ***>(GameAccess::objects.lists[who].list[o]))[2])(GameAccess::objects.lists[who].list[o])) {
+#endif
             UnitData *unit = ::units.lists[who].list[o];
             int hits = unit->hits(0);
             int damage = unit->total_damage(0, 0);
@@ -3215,7 +3235,11 @@ void ScenarioEditor::dec_selected_health(int ctrl, int alt, int shift)
                 damage = unit->total_damage(0, 0);
                 amount = hits - damage - 1;
             }
+#if defined(_WIN64)
+        } else if (GameAccess::objects.lists[who].list[o]->is_valid_build()) {
+#else
         } else if (reinterpret_cast<int (__thiscall *)(Object *)>((*reinterpret_cast<void ***>(GameAccess::objects.lists[who].list[o]))[4])(GameAccess::objects.lists[who].list[o])) {
+#endif
             if (GameAccess::objects.lists[who].list[o]->get_build()->hits_left() <= amount)
                 amount = GameAccess::objects.lists[who].list[o]->get_build()->hits_left() - 1;
         }
@@ -3627,7 +3651,7 @@ int ScenarioEditor::change_seed_dialog()
 void ScenarioEditor::make_city_capital(int who, int city)
 {
     ScenarioEditor *editor = MiscAccess::scenario_editor;
-    ((SpellType *)this)->cast_move_capital(city, who, (int)this);
+    ((SpellType *)this)->cast_move_capital(city, who, (int)(intptr_t)this); // tell is unused.
     editor->modified = 1;
 }
 
@@ -3934,7 +3958,7 @@ void ScenarioEditor::init_terrain(unsigned char is_from_load, unsigned char redo
     ((Cursors *)&::cursors)->set(0x43);
     int old_accept_refresh;
     if ((GameAccess::game.semaphore.ptr[1] & 8) == 0)
-        old_accept_refresh = (int)river_data;
+        old_accept_refresh = (int)(intptr_t)river_data; // Outside editor mode this placeholder is not restored.
     else {
         old_accept_refresh = SplashScreen::accept_refresh;
         SplashScreen::accept_refresh = 0;
@@ -3987,28 +4011,28 @@ void ScenarioEditor::init_terrain(unsigned char is_from_load, unsigned char redo
             ::tilesets.cur_tileset->river_tex.memtype,
             ::tilesets.cur_tileset->river_tex.usage,
             ::tilesets.cur_tileset->river_tex.miplevels,
-            (int)&::tilesets.cur_tileset->river_tex);
+            (int)(intptr_t)&::tilesets.cur_tileset->river_tex); // Texture::init flags is unused.
         ::tilesets.cur_tileset->river_delta_tex.init(
             ::tilesets.cur_tileset->river_delta_tex.filename,
             ::tilesets.cur_tileset->river_delta_tex.format,
             ::tilesets.cur_tileset->river_delta_tex.memtype,
             ::tilesets.cur_tileset->river_delta_tex.usage,
             ::tilesets.cur_tileset->river_delta_tex.miplevels,
-            (int)&::tilesets.cur_tileset->river_delta_tex);
+            (int)(intptr_t)&::tilesets.cur_tileset->river_delta_tex); // Texture::init flags is unused.
         ::tilesets.cur_tileset->river_halfdelta_tex.init(
             ::tilesets.cur_tileset->river_halfdelta_tex.filename,
             ::tilesets.cur_tileset->river_halfdelta_tex.format,
             ::tilesets.cur_tileset->river_halfdelta_tex.memtype,
             ::tilesets.cur_tileset->river_halfdelta_tex.usage,
             ::tilesets.cur_tileset->river_halfdelta_tex.miplevels,
-            (int)&::tilesets.cur_tileset->river_halfdelta_tex);
+            (int)(intptr_t)&::tilesets.cur_tileset->river_halfdelta_tex); // Texture::init flags is unused.
         ::tilesets.cur_tileset->river_water_tex.init(
             ::tilesets.cur_tileset->river_water_tex.filename,
             ::tilesets.cur_tileset->river_water_tex.format,
             ::tilesets.cur_tileset->river_water_tex.memtype,
             ::tilesets.cur_tileset->river_water_tex.usage,
             ::tilesets.cur_tileset->river_water_tex.miplevels,
-            (int)&::tilesets.cur_tileset->river_water_tex);
+            (int)(intptr_t)&::tilesets.cur_tileset->river_water_tex); // Texture::init flags is unused.
         int i = 0;
         if (0 < river_data->length) {
             do {
@@ -4022,7 +4046,7 @@ void ScenarioEditor::init_terrain(unsigned char is_from_load, unsigned char redo
                         data = river_data->list[i];
                     } while (j < data->wx_list.length);
                 }
-                river->calculate((int)data, from_load, 0, 1);
+                river->calculate((int)(intptr_t)data, from_load, 0, 1); // is_from_load is unused.
                 ++i;
             } while (i < river_data->length);
         }
@@ -4071,7 +4095,7 @@ void ScenarioEditor::init_terrain(unsigned char is_from_load, unsigned char redo
                 ::tilesets.cur_tileset->cliff_tex.memtype,
                 ::tilesets.cur_tileset->cliff_tex.usage,
                 ::tilesets.cur_tileset->cliff_tex.miplevels,
-                (int)&::tilesets.cur_tileset->cliff_tex);
+                (int)(intptr_t)&::tilesets.cur_tileset->cliff_tex); // Texture::init flags is unused.
             int i = 0;
             if (0 < cliff_data->length) {
                 do {
@@ -4094,7 +4118,11 @@ void ScenarioEditor::init_terrain(unsigned char is_from_load, unsigned char redo
     MiscAccess::scene.fog_changed = 1;
     static_cast<Camera *>(active_camera)->camera_changed = 1;
     if (HierObj::update_array.size <= HierObj::update_array.length)
+#if defined(_WIN64)
+        array_grow(HierObj::update_array, HierObj::update_array.increment);
+#else
         ((ArrayBaseSimpleCopy<int> *)&HierObj::update_array)->ArrayBaseSimpleCopy<int>::increase_size(HierObj::update_array.increment);
+#endif
     char *memory = height_mods;
     HierObj::update_array.list[HierObj::update_array.length] = active_camera;
     ++HierObj::update_array.length;
@@ -4782,12 +4810,17 @@ void ScenarioEditor::delete_leader(int force, int search)
             int k = 0;
             const unsigned short *pf = &GameAccessConst::gamec.info.player[0].flags;
             do {
+#if defined(_WIN64)
+                pf = &GameAccessConst::gamec.info.player[k].flags;
+#endif
                 if ((*pf & 1) && GameAccessConst::gamec.info.player[k].who == ::leaders.list[who].who) {
                     if ((*pf & 0x50) == 0) { idx = k; break; }
                     idx = k;
                 }
                 k++;
+#if !defined(_WIN64)
                 pf += 0x46;
+#endif
             } while (k < 8);
             ::leaders.list[who].leader_flags &= ~1;
             GameAccess::game.info.player[idx].flags &= 0xfffe;
@@ -4892,6 +4925,8 @@ void ScenarioEditor::toggle_selected_ai()
 // STATIC-LOCAL: ignore_always
 
 
+// Preserve the original diagnostic line number for x86 byte identity.
+#line 4895
 int __cdecl ScenarioEditor::import_image(
     Buffer &image, int threshold,
     const SimpleArray<int> *image_x,

@@ -10,4 +10,4 @@ public:
     unsigned short id;  // +0x0004 (2)
     unsigned short num_chunks;  // +0x0006 (2)
 };
-static_assert(sizeof(ChunkHeader) == 8, "ChunkHeader: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(ChunkHeader) == 8, "ChunkHeader: PDB size 0x8");

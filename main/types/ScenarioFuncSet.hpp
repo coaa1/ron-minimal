@@ -915,4 +915,4 @@ public:
     // compiler-generated: ScenarioFuncSet & operator=(const ScenarioFuncSet &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScenarioFuncSet) == 44, "ScenarioFuncSet: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ScenarioFuncSet) == 44, "ScenarioFuncSet: PDB size 0x2c");

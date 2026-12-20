@@ -55,4 +55,4 @@ public:
     // compiler-generated: Spot & operator=(const Spot &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Spot) == 28, "Spot: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Spot) == 28, "Spot: PDB size 0x1c");

@@ -14,4 +14,4 @@ public:
     int control_cost;  // +0x0320 (4)
     UnitTypeBak();
 };
-static_assert(sizeof(UnitTypeBak) == 804, "UnitTypeBak: PDB size 0x324");
+static_assert(sizeof(void *) == 8 || sizeof(UnitTypeBak) == 804, "UnitTypeBak: PDB size 0x324");

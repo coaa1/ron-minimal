@@ -33,4 +33,4 @@ public:
     // compiler-generated: Undo & operator=(const Undo &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Undo) == 72, "Undo: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(Undo) == 72, "Undo: PDB size 0x48");

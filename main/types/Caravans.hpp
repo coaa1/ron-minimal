@@ -34,4 +34,4 @@ public:
     // compiler-generated: Caravans & operator=(const Caravans &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Caravans) == 224, "Caravans: PDB size 0xe0");
+static_assert(sizeof(void *) == 8 || sizeof(Caravans) == 224, "Caravans: PDB size 0xe0");

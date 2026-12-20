@@ -306,7 +306,7 @@ Liberr VShaderTransformMethod::load(RData *rdata)
     init_indices(0, &indices, root);
 
     // Preserve the original malloc-backed array allocation and its array cookie.
-    VStreamPacket *packet = new (malloc(sizeof(VStreamPacket) + sizeof(unsigned int))) VStreamPacket[1];
+    VStreamPacket *packet = new (malloc(sizeof(VStreamPacket) + sizeof(size_t))) VStreamPacket[1];
     VertStream *stream = packet->get_vstream();
     stream->init(verts->length, kSkinVertexFormat, 0, 0);
 

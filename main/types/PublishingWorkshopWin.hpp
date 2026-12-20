@@ -81,4 +81,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PublishingWorkshopWin) == 7936, "PublishingWorkshopWin: PDB size 0x1f00");
+static_assert(sizeof(void *) == 8 || sizeof(PublishingWorkshopWin) == 7936, "PublishingWorkshopWin: PDB size 0x1f00");

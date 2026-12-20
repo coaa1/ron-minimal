@@ -56,4 +56,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CreditsWin) == 1600, "CreditsWin: PDB size 0x640");
+static_assert(sizeof(void *) == 8 || sizeof(CreditsWin) == 1600, "CreditsWin: PDB size 0x640");

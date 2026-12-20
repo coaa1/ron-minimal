@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oi -Ot -Oy- -GL -DQLOC -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DDIGITAL_RELEASE -D_PARAMWIN -D_CRT_SECURE_NO_WARNINGS -DCELL_WIDE_CHARACTER_SUPPORT=1 -DVERIFY_EVENTS -DPRODUCTION -D_VC80_UPGRADE=0x0600 -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -notypeopt -std:c++latest
 // FUNCTIONS: 74 (crt-or-library 3, game 70, template-instantiation 1)
+#include "arraygrow.hpp"
 #include "lobby.hpp"
 #include "../types/BHG/RiseUser.hpp"
 #include "../types/MultiplayerManager.hpp"
@@ -259,8 +260,7 @@ void ObjectArray<BHG::RiseUser>::operator=(const ObjectArray<BHG::RiseUser>& cop
     if (copy.size > size) {
         int count = copy.size - size;
         if (count >= 1) {
-            int step = increment < 0 ? size : increment;
-            if (count <= step) count = increment < 0 ? size : increment;
+            count = grow_amount(*this, count);
             ObjectArray<BHG::RiseUser>::increase_size(count);
         }
     }
@@ -414,7 +414,11 @@ int Lobby::GetKeyValueInt(const char* key) const
 // STATUS: unowned
 int Lobby::GetKeyValueInt(const std::wstring& key) const {
     const wchar_t* text = key.c_str();
+#if defined(_WIN64)
+    auto convert = &WideCharToMultiByte;
+#else
     auto convert = kernel32_WideCharToMultiByte_Ptr;
+#endif
     int size = convert(CP_UTF8, 0, text, -1, nullptr, 0, nullptr, nullptr);
     char* buffer = (char*)malloc(size);
     convert(CP_UTF8, 0, text, -1, buffer, size, nullptr, nullptr);

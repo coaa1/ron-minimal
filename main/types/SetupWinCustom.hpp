@@ -20,4 +20,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(SetupWinCustom) == 1176, "SetupWinCustom: PDB size 0x498");
+static_assert(sizeof(void *) == 8 || sizeof(SetupWinCustom) == 1176, "SetupWinCustom: PDB size 0x498");

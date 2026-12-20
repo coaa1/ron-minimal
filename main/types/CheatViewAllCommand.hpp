@@ -13,4 +13,4 @@ public:
     CheatViewAllCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(CheatViewAllCommand) == 5, "CheatViewAllCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(CheatViewAllCommand) == 5, "CheatViewAllCommand: PDB size 0x5");

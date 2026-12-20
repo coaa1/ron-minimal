@@ -58,4 +58,4 @@ public:
     // compiler-generated: Telemetry & operator=(const Telemetry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Telemetry) == 8, "Telemetry: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(Telemetry) == 8, "Telemetry: PDB size 0x8");

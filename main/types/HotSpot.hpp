@@ -19,4 +19,4 @@ public:
     // compiler-generated: HotSpot & operator=(const HotSpot &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(HotSpot) == 36, "HotSpot: PDB size 0x24");
+static_assert(sizeof(void *) == 8 || sizeof(HotSpot) == 36, "HotSpot: PDB size 0x24");

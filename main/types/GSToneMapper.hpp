@@ -64,4 +64,4 @@ public:
     // compiler-generated: ~GSToneMapper()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GSToneMapper) == 52, "GSToneMapper: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(GSToneMapper) == 52, "GSToneMapper: PDB size 0x34");

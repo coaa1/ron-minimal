@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 6 (game 6)
 #include "RiverDoober.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/Coord.hpp"
 #include "../types/RiverSectionOut.hpp"
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
@@ -43,8 +44,7 @@ void RiverDoober::add_anchor_doob_poly()
         PtrArray<RiverDoober> &updates = RiverDoobers::doobs_for_update;
         if (updates.length >= updates.size) {
             // The original uses the ICF-shared integer-array growth implementation.
-            reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&updates)
-                ->ArrayBaseSimpleCopy<int>::increase_size(updates.increment);
+            array_grow(updates, updates.increment);
         }
         // Preserve the original append even if growth reports failure.
         updates.list[updates.length] = this;

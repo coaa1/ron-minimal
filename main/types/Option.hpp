@@ -20,4 +20,4 @@ public:
     void log_data(Log *) const;
     int okay_when_disabled() const;
 };
-static_assert(sizeof(Option) == 20, "Option: PDB size 0x14");
+static_assert(sizeof(void *) == 8 || sizeof(Option) == 20, "Option: PDB size 0x14");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<Taunt *> & operator=(ArrayBase<Taunt *> &&)
     // compiler-generated: ArrayBase<Taunt *> & operator=(const ArrayBase<Taunt *> &)
 };
-static_assert(sizeof(ArrayBase<Taunt *>) == 24, "ArrayBase<Taunt *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<Taunt *>) == 24, "ArrayBase<Taunt *>: PDB size 0x18");

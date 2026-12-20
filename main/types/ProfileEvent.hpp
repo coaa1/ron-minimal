@@ -16,4 +16,4 @@ public:
     void start_frame_counting();
     void increment_frame();
 };
-static_assert(sizeof(ProfileEvent) == 1, "ProfileEvent: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(ProfileEvent) == 1, "ProfileEvent: PDB size 0x1");

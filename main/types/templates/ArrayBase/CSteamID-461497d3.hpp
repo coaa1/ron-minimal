@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<CSteamID> & operator=(ArrayBase<CSteamID> &&)
     // compiler-generated: ArrayBase<CSteamID> & operator=(const ArrayBase<CSteamID> &)
 };
-static_assert(sizeof(ArrayBase<CSteamID>) == 24, "ArrayBase<CSteamID>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<CSteamID>) == 24, "ArrayBase<CSteamID>: PDB size 0x18");

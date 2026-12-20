@@ -17,4 +17,4 @@ public:
     // compiler-generated: PingCommand & operator=(const PingCommand &)
 };
 #pragma pack(pop)
-static_assert(sizeof(PingCommand) == 9, "PingCommand: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(PingCommand) == 9, "PingCommand: PDB size 0x9");

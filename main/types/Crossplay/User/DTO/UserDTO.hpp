@@ -32,7 +32,7 @@ public:
     // compiler-generated: ~UserDTO()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(UserDTO) == 96, "Crossplay::User::DTO::UserDTO: PDB size 0x60");
+static_assert(sizeof(void *) == 8 || sizeof(UserDTO) == 96, "Crossplay::User::DTO::UserDTO: PDB size 0x60");
 }  // namespace DTO
 }  // namespace User
 }  // namespace Crossplay

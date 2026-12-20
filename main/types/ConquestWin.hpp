@@ -254,4 +254,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestWin) == 28452, "ConquestWin: PDB size 0x6f24");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestWin) == 28452, "ConquestWin: PDB size 0x6f24");

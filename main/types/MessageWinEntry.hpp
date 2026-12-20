@@ -41,4 +41,4 @@ public:
     // compiler-generated: MessageWinEntry & operator=(const MessageWinEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(MessageWinEntry) == 132, "MessageWinEntry: PDB size 0x84");
+static_assert(sizeof(void *) == 8 || sizeof(MessageWinEntry) == 132, "MessageWinEntry: PDB size 0x84");

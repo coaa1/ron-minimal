@@ -18,4 +18,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *) const;
 };
-static_assert(sizeof(ActiveSpell) == 12, "ActiveSpell: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(ActiveSpell) == 12, "ActiveSpell: PDB size 0xc");

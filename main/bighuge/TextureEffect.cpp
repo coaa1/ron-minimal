@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -O2 -Ob2 -Oy- -GL -DQLOC -DQLOC_PROD -DWIN32 -DNDebug -D_LIB -D_PARAMWIN -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue
 // FUNCTIONS: 17 (game 12, template-instantiation 5)
+#include "../basic/arraygrow.hpp"
 #include "TextureEffect.hpp"
 #include <stdlib.h>
 #include "../basic/error.hpp"
@@ -23,9 +24,9 @@
 #include "../types/templates/Array/Texture-a04f65cf.hpp"
 #include "../types/templates/PtrArray/Texture-b3474b12.hpp"
 #include "../types/ProfileInit.hpp"
-#include "../types/templates/PtrArray/PtrArray_Texture-be047ae5.emit.bodies.hpp"  // elem_bodies.py
 
 #include "../globals/basic/stringtable.hpp"
+#include "../types/templates/PtrArray/PtrArray_Texture-be047ae5.emit.bodies.hpp"  // elem_bodies.py
 
 inline void *operator new[](size_t size)
 {
@@ -60,8 +61,7 @@ inline int Array<PtrArray<Texture> *>::increase_to_size(int n)
     if (n > size) {
         int grow = n - size;
         if (grow >= 1) {
-            if (grow <= (increment < 0 ? size : increment))
-                grow = increment < 0 ? size : increment;
+            grow = grow_amount(*this, grow);
             return increase_size(grow);
         }
     }
@@ -89,7 +89,9 @@ inline int Array<Texture *>::init(int new_size, int new_increment)
     return 0;
 }
 
-inline int Array<Texture *>::init_len(int size_passed, int len_eq_size)
+// Defined out of line (27 Nov 2026): other TUs call it (one copy, here: the x86 link took this TU's); an `inline`
+// definition was emitted only while some call here stayed out of line, which the x64 compile does not keep.
+int Array<Texture *>::init_len(int size_passed, int len_eq_size)
 {
     init(size_passed, -1);
     flags |= 0x80;

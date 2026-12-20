@@ -103,10 +103,15 @@ int ObjectStack<FileSearch>::increase_size(int by)
         by = size != 0 ? size : 1;
 
     unsigned int count = size + by;
+#if defined(_WIN64)
+    // Let new[] reserve the native-size array cookie and allocation size.
+    FileSearch* new_list = new FileSearch[count];
+#else
     unsigned long long bytes = (unsigned long long)count * sizeof(FileSearch);
     unsigned int request = (bytes >> 32) != 0 ? ~0u : (unsigned int)bytes;
-    request = request > ~0u - 4 ? ~0u : request + 4;
+    request = request > ~0u - 4 ? ~0u : request + sizeof(size_t);
     FileSearch* new_list = new (malloc(request)) FileSearch[count];
+#endif
     size += by;
     if (list == 0)
     {
@@ -239,7 +244,8 @@ Liberr File::openDiagnostic(const String &path, int, String &diagnostic)
     const wchar_t *mode_text = string_text(mode);
     const wchar_t *filename = string_text(name);
 
-    gzfile = gz_open_unicode(filename, mode_text, mode_buffer, (int)filename);
+    // fd is ignored by gz_open_unicode; only the first argument carries the path.
+    gzfile = gz_open_unicode(filename, mode_text, mode_buffer, (int)(intptr_t)filename);
     return gzfile ? LIBERR_OK : LIBERR_FILE_NOT_FOUND;
 }
 
@@ -746,8 +752,8 @@ int RecursiveFileSearch::is_directory()
 // FUNCLET: 0x00ab1076 21 __unwindfunclet$?get_name@FileSearch@@QAE?AVString@@XZ$0
 String FileSearch::get_name()
 {
-    // LTCG leaves an unused register argument in this String constructor.
-    return String(filedata.name, (int)this);
+    // The constructor ignores its int argument; no pointer is recovered from it.
+    return String(filedata.name, (int)(intptr_t)this);
 }
 
 // FUNCTION: riseofnations 0x00a2dc40 45
@@ -837,7 +843,8 @@ Liberr File::open(const String &path, int open_flags)
         // (gz_open_unicode is a register-convention callee: path, wide mode, then char mode and fd on the stack).
         const wchar_t *mode_string = string_text(mode);
         const wchar_t *filename = string_text(name);
-        gzfile = gz_open_unicode(filename, mode_string, mode_text, (int)filename);
+        // fd is ignored; truncating this compatibility argument is harmless.
+        gzfile = gz_open_unicode(filename, mode_string, mode_text, (int)(intptr_t)filename);
         if (!gzfile)
             return LIBERR_FILE_NOT_FOUND;
     }

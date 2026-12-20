@@ -8,4 +8,4 @@ struct DoobersHeaderChunk {
 public:
     int num;  // +0x0000 (4)
 };
-static_assert(sizeof(DoobersHeaderChunk) == 4, "DoobersHeaderChunk: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(DoobersHeaderChunk) == 4, "DoobersHeaderChunk: PDB size 0x4");

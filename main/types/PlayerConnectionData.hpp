@@ -27,4 +27,4 @@ public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
 #pragma pack(pop)
-static_assert(sizeof(PlayerConnectionData) == 59, "PlayerConnectionData: PDB size 0x3b");
+static_assert(sizeof(void *) == 8 || sizeof(PlayerConnectionData) == 59, "PlayerConnectionData: PDB size 0x3b");

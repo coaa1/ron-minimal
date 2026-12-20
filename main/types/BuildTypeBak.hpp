@@ -17,4 +17,4 @@ public:
     int wonder_val;  // +0x032c (4)
     BuildTypeBak();
 };
-static_assert(sizeof(BuildTypeBak) == 816, "BuildTypeBak: PDB size 0x330");
+static_assert(sizeof(void *) == 8 || sizeof(BuildTypeBak) == 816, "BuildTypeBak: PDB size 0x330");

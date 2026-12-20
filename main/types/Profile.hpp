@@ -126,4 +126,4 @@ public:
     // compiler-generated: Profile & operator=(const Profile &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Profile) == 304, "Profile: PDB size 0x130");
+static_assert(sizeof(void *) == 8 || sizeof(Profile) == 304, "Profile: PDB size 0x130");

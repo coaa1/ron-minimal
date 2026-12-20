@@ -23,4 +23,4 @@ public:
     // compiler-generated: ~CNetworkTransport()
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CNetworkTransport) == 40, "CNetworkTransport: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(CNetworkTransport) == 40, "CNetworkTransport: PDB size 0x28");

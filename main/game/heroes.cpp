@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 13 (game 10, template-instantiation 3)
+#include "../basic/arraygrow.hpp"
 #include "heroes.hpp"
 #include "../types/Hero.hpp"
 #include "../types/Leaders.hpp"
@@ -14,6 +15,7 @@
 #include "../types/StringTable.hpp"
 #include "../basic/stringtable.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Error.hpp"
 #include "../types/Objects.hpp"
 
@@ -237,8 +239,9 @@ inline void PtrArray<Hero>::walk_data(DataWalk *walk, int /*unused*/)
     DataWalk *walker = walk;
     // The original reuses the high byte of the pointer's stack slot as a
     // one-byte presence flag. Keep that scratch byte independent of the pointer.
+    // Only bits 24..31 seed this scratch byte; no address is recovered from it.
     unsigned char present = static_cast<unsigned char>(
-        reinterpret_cast<unsigned int>(walk) >> 24);
+        static_cast<unsigned int>(reinterpret_cast<uintptr_t>(walk)) >> 24);
     int saved_length = length;
     walker->walk_function(&saved_length, &saved_length + 1);
     // Empty input closes only the pointer storage; it does not delete heroes.
@@ -309,9 +312,7 @@ inline void PtrArray<Hero>::walk_data(DataWalk *walk, int /*unused*/)
             if (size < saved_length) {
                 int growth = saved_length - size;
                 if (growth > 0) {
-                    int growth_increment = increment < 0 ? size : increment;
-                    if (growth <= growth_increment)
-                        growth = increment < 0 ? size : increment;
+                    growth = grow_amount(*this, growth);
                     increase_size(growth); // slot 0x0 (unchanged virtual call)
                 }
             }
@@ -322,7 +323,8 @@ inline void PtrArray<Hero>::walk_data(DataWalk *walk, int /*unused*/)
     if (walker->input) {
         for (int index = 0; index < saved_length; index++) {
             walker->walk_function(&present, &present + 1);
-            list[index] = reinterpret_cast<Hero *>(static_cast<unsigned int>(present));
+            // A null/non-null marker only, replaced by an allocation before use.
+            list[index] = reinterpret_cast<Hero *>(static_cast<uintptr_t>(present));
         }
     } else {
         for (int index = 0; index < saved_length; index++) {

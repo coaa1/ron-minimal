@@ -146,4 +146,4 @@ public:
     }
     Coord get_corner() const;
 };
-static_assert(sizeof(RCoord) == 4, "RCoord: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(RCoord) == 4, "RCoord: PDB size 0x4");

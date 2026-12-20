@@ -21,4 +21,4 @@ public:
     // compiler-generated: PtrLinkList<MouseOverScriptText,int> & operator=(const PtrLinkList<MouseOverScriptText,int> &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(PtrLinkList<MouseOverScriptText,int>) == 28, "PtrLinkList<MouseOverScriptText,int>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(PtrLinkList<MouseOverScriptText,int>) == 28, "PtrLinkList<MouseOverScriptText,int>: PDB size 0x1c");

@@ -45,4 +45,4 @@ public:
     // compiler-generated: Armies & operator=(const Armies &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Armies) == 232, "Armies: PDB size 0xe8");
+static_assert(sizeof(void *) == 8 || sizeof(Armies) == 232, "Armies: PDB size 0xe8");

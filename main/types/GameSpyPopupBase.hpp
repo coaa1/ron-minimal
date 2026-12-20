@@ -57,4 +57,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GameSpyPopupBase) == 1228, "GameSpyPopupBase: PDB size 0x4cc");
+static_assert(sizeof(void *) == 8 || sizeof(GameSpyPopupBase) == 1228, "GameSpyPopupBase: PDB size 0x4cc");

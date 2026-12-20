@@ -460,7 +460,7 @@ SymTable *Recycler<SymTable>::pop()
         --temp_pool.length;
         return temp_pool.list[temp_pool.length];
     }
-    return new (malloc(sizeof(SymTable) + sizeof(unsigned int))) SymTable[1];
+    return new (malloc(sizeof(SymTable) + sizeof(size_t))) SymTable[1];
 }
 
 // FUNCTION: riseofnations 0x004d0c50 125
@@ -477,7 +477,7 @@ int Stack<SymTable *>::increase_size(int amount)
     Stack<SymTable *> &pool = Recycler<SymTable>::temp_pool;
     if (amount < 0)
         amount = pool.size ? pool.size : 1;
-    int allocation_size = (pool.size + amount) * sizeof(SymTable *);
+    size_t allocation_size = (pool.size + amount) * sizeof(SymTable *);
     SymTable **new_list = static_cast<SymTable **>(malloc(allocation_size));
     pool.size += amount;
     if (pool.list) {
@@ -499,7 +499,7 @@ int Stack<SymTable *>::increase_size(int amount)
 // FUNCLET: 0x00aac050 8 __unwindfunclet$?add_data_type@SymTable@@QAEPAVSymType@@ABVString@@@Z$0
 SymType *SymTable::add_data_type(const String &token)
 {
-    void *allocation = malloc(sizeof(SymType) + sizeof(unsigned int));
+    void *allocation = malloc(sizeof(SymType) + sizeof(size_t));
     SymType *symbol;
     if (allocation == 0) symbol = 0;
     else symbol = new (allocation) SymType[1];
@@ -751,8 +751,8 @@ void SymTable::clear()
         SymType *symbol = table.list[index];
         if (symbol) {
             if (!symbol->dont_delete) {
-                // Game arrays have a count cookie before the first element.
-                unsigned int *allocation = reinterpret_cast<unsigned int *>(symbol) - 1;
+                // MSVC new[] stores a native-size count cookie before the first element.
+                size_t *allocation = reinterpret_cast<size_t *>(symbol) - 1;
                 if (*allocation)
                     symbol->__vecDelDtor(ORIGINAL_ARRAY_DELETE_FLAGS);
                 else if (allocation)
@@ -822,7 +822,7 @@ VarType *SymTable::create_var_type(const String &token, SymType *type)
 // FUNCLET: 0x00aac074 8 __unwindfunclet$?add_struct_type@SymTable@@QAEPAVStructType@@ABVString@@PAVSyntaxNode@@PAV1@@Z$0
 StructType * SymTable::add_struct_type(const String &type_name, SyntaxNode *members, SymTable *struct_table)
 {
-    StructType *struct_type = new (malloc(sizeof(StructType) + sizeof(unsigned int))) StructType[1];
+    StructType *struct_type = new (malloc(sizeof(StructType) + sizeof(size_t))) StructType[1];
     script_compiler.curr_table = script_compiler.curr_table->parent;
     struct_table->type = STRUCT_TABLE;
     struct_table->parent->children.remove(struct_table);
@@ -897,7 +897,7 @@ SymType * SymTable::add_array_type(SymType *of_type)
     SymType *array_type = find_by_token(token, 0);
     if (array_type && array_type->is_array())
         return array_type;
-    array_type = new (malloc(sizeof(ArrayType) + sizeof(unsigned int))) ArrayType[1];
+    array_type = new (malloc(sizeof(ArrayType) + sizeof(size_t))) ArrayType[1];
     array_type->token = token;
     array_type->of_type = of_type;
     // The original stores the token's case-insensitive hash as the array type id (add_array_type 0x009d9440: type =
@@ -939,7 +939,7 @@ TriggerToggle * SymTable::add_trigger_toggle(const String &str, int enable)
 // FUNCLET: 0x00aac0f4 8 __unwindfunclet$?add_trigger_toggle@SymTable@@QAEPAVTriggerToggle@@PAVTriggerType@@H@Z$0
 TriggerToggle * SymTable::add_trigger_toggle(TriggerType *trigger, int enable)
 {
-    void *storage = malloc(sizeof(TriggerToggle) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(TriggerToggle) + sizeof(size_t));
     TriggerToggle *toggle = storage == 0 ? 0 : new (storage) TriggerToggle[1];
     TriggerType *trigger_type = 0;
     if (trigger->type == TRIGGER_SYMBOL) {
@@ -960,7 +960,7 @@ TriggerToggle * SymTable::add_trigger_toggle(TriggerType *trigger, int enable)
 // FUNCLET: 0x00aac106 8 __unwindfunclet$?add_trigger_type@SymTable@@QAEPAVTriggerType@@ABVString@@@Z$0
 TriggerType * SymTable::add_trigger_type(const String &name)
 {
-    void *allocation = malloc(sizeof(TriggerType) + sizeof(unsigned int));
+    void *allocation = malloc(sizeof(TriggerType) + sizeof(size_t));
     TriggerType *trigger_type;
     if (allocation == 0)
         trigger_type = 0;
@@ -1003,7 +1003,7 @@ LocalScriptType * SymTable::add_script_type(const String &token, StringWrapType 
     } else {
         script_name = token;
     }
-    void *storage = malloc(sizeof(LocalScriptType) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(LocalScriptType) + sizeof(size_t));
     LocalScriptType *script = storage ? new (storage) LocalScriptType[1] : 0;
     script->init(script_name, return_type, script_type->token, param_list);
     append_symbol(table, script);
@@ -1034,7 +1034,7 @@ LocalScriptType *SymTable::add_script_type(LocalScriptType *script, StringWrapTy
         }
         last = current;
     }
-    LocalScriptType *result = new (malloc(sizeof(LocalScriptType) + sizeof(unsigned int))) LocalScriptType[1];
+    LocalScriptType *result = new (malloc(sizeof(LocalScriptType) + sizeof(size_t))) LocalScriptType[1];
     result->init(script->get_name(), return_type, script_type->token, params);
     last->of_type = result;
     if (table.length >= table.size)
@@ -1160,7 +1160,7 @@ ConstType *SymTable::add_const_type(int const_type_id, const String &token)
         break;
     }
 
-    void *storage = malloc(sizeof(unsigned int) + sizeof(ConstType));
+    void *storage = malloc(sizeof(size_t) + sizeof(ConstType));
     if (storage == 0)
         symbol = 0;
     else

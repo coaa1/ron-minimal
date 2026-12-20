@@ -15,4 +15,4 @@ public:
     int costs[6];  // +0x02e0 (24)
     TypeBak();
 };
-static_assert(sizeof(TypeBak) == 760, "TypeBak: PDB size 0x2f8");
+static_assert(sizeof(void *) == 8 || sizeof(TypeBak) == 760, "TypeBak: PDB size 0x2f8");

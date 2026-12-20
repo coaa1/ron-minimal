@@ -121,8 +121,8 @@ template<class Entry>
 static __forceinline void append_pointer(PtrArray<Entry> &entries, Entry *entry)
 {
     if (entries.size <= entries.length)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> &>(entries)
-            .ArrayBaseSimpleCopy<int>::increase_size(entries.increment);
+        reinterpret_cast<ArrayBaseSimpleCopy<intptr_t> &>(entries)
+            .ArrayBaseSimpleCopy<intptr_t>::increase_size(entries.increment);
     entries.list[entries.length++] = entry;
 }
 
@@ -270,7 +270,7 @@ LexerFileEntry *Recycler<LexerFileEntry>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(LexerFileEntry) + sizeof(unsigned int))) LexerFileEntry[1];
+        node = new (malloc(sizeof(LexerFileEntry) + sizeof(size_t))) LexerFileEntry[1];
     node->source_timestamp = 0;
     node->file = 0;
     return node;
@@ -310,7 +310,11 @@ void PtrArray<LexerFileEntry>::recycler_clean()
             entry->clear();
             Stack<LexerFileEntry *> &pool = Recycler<LexerFileEntry>::temp_pool;
             if (pool.length >= pool.size)
+#if defined(_WIN64)
+                pool.increase_size(pool.increment); // the pointer stack's own body (8-byte elements)
+#else
                 reinterpret_cast<Stack<int> &>(pool).increase_size(pool.increment);
+#endif
             pool.list[pool.length++] = entry;
             list[index] = 0;
         }

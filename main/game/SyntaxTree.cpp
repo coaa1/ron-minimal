@@ -22,6 +22,9 @@
 #include "../types/templates/Array/ListBoxEntry-8afe2fc6.hpp"
 #include "../types/templates/SimpleArray/int-170e50ee.hpp"
 #include "../types/Compiler.hpp"
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *profile_init$initializer$)(void);  // DATA: riseofnations 0x00ac6404 4
@@ -182,7 +185,11 @@ void Recycler<StringWrapType>::push()
 int Array<ListBoxEntry *>::insert(ListBoxEntry *element, int pos)
 {
     if (length >= size)
+#if defined(_WIN64)
+        array_grow(*this, increment);
+#else
         ((ArrayBaseSimpleCopy<int> *)this)->ArrayBaseSimpleCopy<int>::increase_size(increment);
+#endif
     ++length;
     int i = length;
     while (--i > 0)
@@ -1123,7 +1130,12 @@ void SyntaxNode::eval()
     case SCRIPT_DECL:
         // ICF-shared integer helper removes a pointer-sized table entry.
         opcode = OpCode::get_new(OP_MARKER, first_arg, second_arg);
+#if defined(_WIN64)
+        // Compare and move full SymTable pointers in the children array.
+        lexer.yyin->script_table->parent->children.remove(lexer.yyin->script_table);
+#else
         reinterpret_cast<SimpleArray<int> *>(&lexer.yyin->script_table->parent->children)->remove(reinterpret_cast<int>(lexer.yyin->script_table));
+#endif
         lexer.yyin->script_table->table.length = 0;
         lexer.yyin->script_table->push();
         script_compiler.curr_table = lexer.yyin->file_table;
@@ -1709,8 +1721,12 @@ void SyntaxNode::add_child_node(SyntaxNode *new_child, int append_type)
     OpCode *tail;
 
     if (children.size <= children.length) {
+#if defined(_WIN64)
+        array_grow(children, children.increment);
+#else
         // Retain the ICF-shared integer specialization used by the original.
         ((ArrayBaseSimpleCopy<int> *)&children)->ArrayBaseSimpleCopy<int>::increase_size(children.increment);
+#endif
     }
 
     children.list[children.length] = new_child;

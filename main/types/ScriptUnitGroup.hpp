@@ -23,4 +23,4 @@ public:
     // compiler-generated: ScriptUnitGroup & operator=(const ScriptUnitGroup &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ScriptUnitGroup) == 44, "ScriptUnitGroup: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ScriptUnitGroup) == 44, "ScriptUnitGroup: PDB size 0x2c");

@@ -23,4 +23,4 @@ public:
     // compiler-generated: CasterData & operator=(const CasterData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CasterData) == 32, "CasterData: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(CasterData) == 32, "CasterData: PDB size 0x20");

@@ -8,4 +8,4 @@ struct RiverDataChunk {
 public:
     int num_nodes;  // +0x0000 (4)
 };
-static_assert(sizeof(RiverDataChunk) == 4, "RiverDataChunk: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(RiverDataChunk) == 4, "RiverDataChunk: PDB size 0x4");

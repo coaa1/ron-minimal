@@ -1134,9 +1134,14 @@ int Farms::add(int who, int o)
     } else {
         int buildings = ::cities.lists[who].list[tx.value]->count_buildings(FARM, 1, 0) - 1;
         ty.value = buildings;
+#if defined(_WIN64)
+        // count_farms ignores this argument; no pointer belongs in FarmType.
+        count = ::cities.lists[who].list[tx.value]->count_farms(WHEAT_FARM);
+#else
         // LTCG leaves an unused argument: retain its original value.
         count = ::cities.lists[who].list[tx.value]->count_farms(
             (FarmType)(int)&::cities.lists[who].list[tx.value]);
+#endif
         if (buildings != count) {
             farm_type = WHEAT_FARM;
         } else if (buildings == 4 && count == 0) {
@@ -1245,7 +1250,12 @@ void Farms::remove(int index)
             rect.right = type->x_size * 192 + rect.left;
             rect.bottom = type->y_size * 192 + rect.top;
 
+#if defined(_WIN64)
+            // remove_ambience ignores remove_type and removes type-1 ambience.
+            GameAccess::graphic_events.remove_ambience(1, rect);
+#else
             GameAccess::graphic_events.remove_ambience((int)type, rect);
+#endif
         }
     }
 }
@@ -1377,6 +1387,20 @@ void Farms::walk_data(DataWalk *walk)
 #pragma inline_depth(0)
 void Farms::add_animals()
 {
+#if defined(_WIN64)
+    // Keep the count as an integer and supply a real object as this.
+    int index = 0;
+    if (0 < ::farms.farm_data.length) {
+        int farm_count = ::farms.farm_data.length;
+        do {
+            if (::farms.farm_data.list[index].valid) {
+                ::farms.add_animals(index);
+                farm_count = ::farms.farm_data.length;
+            }
+            ++index;
+        } while (index < farm_count);
+    }
+#else
     // LTCG constant-this: the original uses global farms and passes the count
     // as this to add_animals(int), which also uses global farms.
     int index = 0;
@@ -1390,6 +1414,7 @@ void Farms::add_animals()
             ++index;
         } while (index < (int)farm_count);
     }
+#endif
 }
 #pragma inline_depth(255)
 

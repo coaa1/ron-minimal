@@ -15,7 +15,7 @@ public:
     String string;  // +0x0000 (20)
     String prefix;  // +0x0014 (20)
     int flags;  // +0x0028 (4)
-    int id;  // +0x002c (4)
+    intptr_t id;  // +0x002c (4 on x86; pointer-valued ids)
     int extra;  // +0x0030 (4)
     void clear();
     void init();
@@ -29,4 +29,4 @@ public:
     // compiler-generated: StringListEntry & operator=(const StringListEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(StringListEntry) == 52, "StringListEntry: PDB size 0x34");
+static_assert(sizeof(void *) == 8 || sizeof(StringListEntry) == 52, "StringListEntry: PDB size 0x34");

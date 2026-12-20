@@ -57,4 +57,4 @@ public:
     // compiler-generated: ISteamMatchmaking & operator=(ISteamMatchmaking &&)
     // compiler-generated: ISteamMatchmaking & operator=(const ISteamMatchmaking &)
 };
-static_assert(sizeof(ISteamMatchmaking) == 4, "ISteamMatchmaking: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamMatchmaking) == 4, "ISteamMatchmaking: PDB size 0x4");

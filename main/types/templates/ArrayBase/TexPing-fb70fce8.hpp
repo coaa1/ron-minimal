@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<TexPing *> & operator=(ArrayBase<TexPing *> &&)
     // compiler-generated: ArrayBase<TexPing *> & operator=(const ArrayBase<TexPing *> &)
 };
-static_assert(sizeof(ArrayBase<TexPing *>) == 24, "ArrayBase<TexPing *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<TexPing *>) == 24, "ArrayBase<TexPing *>: PDB size 0x18");

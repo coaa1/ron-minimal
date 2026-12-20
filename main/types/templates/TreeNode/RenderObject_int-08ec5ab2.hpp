@@ -25,4 +25,4 @@ public:
     void init();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TreeNode<RenderObject,int>) == 28, "TreeNode<RenderObject,int>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(TreeNode<RenderObject,int>) == 28, "TreeNode<RenderObject,int>: PDB size 0x1c");

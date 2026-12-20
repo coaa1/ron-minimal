@@ -36,7 +36,7 @@ public:
         bool operator==(const Lobby::CharBlock &);
         void operator=(const char *);
     };
-    static_assert(sizeof(CharBlock) == 256, "Lobby::CharBlock: PDB size 0x100");
+    static_assert(sizeof(void *) == 8 || sizeof(CharBlock) == 256, "Lobby::CharBlock: PDB size 0x100");
 #pragma pack(push, 4)
     struct LobbyData {
         // vfptr at +0x0000 (1 virtual slots)
@@ -68,7 +68,7 @@ public:
         // compiler-generated: virtual void * __vecDelDtor(unsigned int)
     };
 #pragma pack(pop)
-    static_assert(sizeof(LobbyData) == 184, "Lobby::LobbyData: PDB size 0xb8");
+    static_assert(sizeof(void *) == 8 || sizeof(LobbyData) == 184, "Lobby::LobbyData: PDB size 0xb8");
     typedef ObjectArray<BHG::RiseUser> UserArray;
 protected:
     Lobby::LobbyData m_data;  // +0x0004 (184)
@@ -129,4 +129,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Lobby) == 188, "Lobby: PDB size 0xbc");
+static_assert(sizeof(void *) == 8 || sizeof(Lobby) == 188, "Lobby: PDB size 0xbc");

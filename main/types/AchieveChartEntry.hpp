@@ -27,4 +27,4 @@ public:
     // compiler-generated: AchieveChartEntry & operator=(const AchieveChartEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(AchieveChartEntry) == 48, "AchieveChartEntry: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(AchieveChartEntry) == 48, "AchieveChartEntry: PDB size 0x30");

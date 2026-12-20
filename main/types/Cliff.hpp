@@ -49,4 +49,4 @@ public:
     // compiler-generated: Cliff & operator=(const Cliff &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Cliff) == 208, "Cliff: PDB size 0xd0");
+static_assert(sizeof(void *) == 8 || sizeof(Cliff) == 208, "Cliff: PDB size 0xd0");

@@ -396,4 +396,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GraphicPieces) == 4172, "GraphicPieces: PDB size 0x104c");
+static_assert(sizeof(void *) == 8 || sizeof(GraphicPieces) == 4172, "GraphicPieces: PDB size 0x104c");

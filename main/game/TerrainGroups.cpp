@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 37 (game 34, template-instantiation 3)
 #include "TerrainGroups.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/WData.hpp"
 #include "../types/TCoord.hpp"
 #include "../types/WCoord.hpp"
@@ -24,6 +25,7 @@
 #include "../types/Random.hpp"
 #include "../types/templates/SimpleArray/float-20c2f80f.hpp"
 #include <new>
+#include <stdint.h>
 #include "../types/templates/Stack/LLNode_int_short-d886d5e6.hpp"
 #include "../types/Regions.hpp"
 #include "../types/Region.hpp"
@@ -2424,7 +2426,8 @@ TerrainGroup::TerrainGroup() {
         do {
             value = corner_x[i + 1];
             if (Recycler<LLNode<int, short>>::temp_pool.length == 0) {
-                void* memory = malloc(sizeof(LLNode<int, short>) + sizeof(unsigned int));
+                // MSVC array cookie is size_t-sized, including on x64.
+                void* memory = malloc(sizeof(LLNode<int, short>) + sizeof(size_t));
                 node = memory ? new (memory) LLNode<int, short>[1] : 0;
             } else {
                 if (Recycler<LLNode<int, short>>::temp_pool.length < 1)
@@ -2436,7 +2439,8 @@ TerrainGroup::TerrainGroup() {
 
             value = corner_y[i + 1];
             if (Recycler<LLNode<int, short>>::temp_pool.length == 0) {
-                void* memory = malloc(sizeof(LLNode<int, short>) + sizeof(unsigned int));
+                // MSVC array cookie is size_t-sized, including on x64.
+                void* memory = malloc(sizeof(LLNode<int, short>) + sizeof(size_t));
                 node = memory ? new (memory) LLNode<int, short>[1] : 0;
             } else {
                 if (Recycler<LLNode<int, short>>::temp_pool.length < 1)
@@ -2520,7 +2524,8 @@ int TerrainGroups::init_tileset_data(int def) {
     }
 
     // Preserve the recovered unused argument carrying the world receiver.
-    fractal.init(world.xs, world.ys, ::tilesets.cur_tileset->group_data.clump_factor, (int)&world, 0, world.seed);
+    // Fractal::init ignores its fourth argument; truncation cannot affect it.
+    fractal.init(world.xs, world.ys, ::tilesets.cur_tileset->group_data.clump_factor, (int)(intptr_t)&world, 0, world.seed);
     partitions.length = 0;
     int total = 0;
     int tile = 0;
@@ -2612,7 +2617,8 @@ int TerrainGroups::init_terrain_data(int scale) {
                 if (element.element)
                     element.element->AddRef();
 
-                void* allocation = malloc(sizeof(TerrainGroup) + sizeof(unsigned int));
+                // MSVC array cookie is size_t-sized, including on x64.
+                void* allocation = malloc(sizeof(TerrainGroup) + sizeof(size_t));
                 TerrainGroup* group = allocation ? new (allocation) TerrainGroup[1] : 0;
                 name = element.get_attrib(int_str_array->list[ISTR_TYPE], EMPTY_STRING);
                 int value = lands.find_key(name, -1);
@@ -2779,7 +2785,7 @@ int TerrainGroups::init_terrain_data(int scale) {
                     group->touching_mountain = -1;
                     // Original ICF-shared pointer-array growth uses the int specialization.
                     if (size <= length)
-                        reinterpret_cast<ArrayBaseSimpleCopy<int>*>(this)->ArrayBaseSimpleCopy<int>::increase_size(
+                        array_grow(*this, 
                             increment);
                     list[length] = group;
                     length = length + 1;
@@ -3138,7 +3144,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                 range = sizes.list[clump];
                             int result = region_group->place_region_group(
                                 sizes.list[clump], region, range, oils.list[clump], center_min, center_max, edge_min,
-                                edge_max, corner_min, corner_max, place_players, (int)region_group,
+                                edge_max, corner_min, corner_max, place_players, (int)(intptr_t)region_group /* unused rock_spacing */,
                                 region_group->rock_space);
                             if (!result) {
                                 if (failures.size <= failures.length)
@@ -3166,7 +3172,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                 range = sizes.list[clump];
                             int result = region_group->place_region_group(
                                 sizes.list[clump], region, range, oils.list[clump], center_min, center_max, edge_min,
-                                edge_max, corner_min, corner_max, place_players, (int)region_group,
+                                edge_max, corner_min, corner_max, place_players, (int)(intptr_t)region_group /* unused rock_spacing */,
                                 region_group->rock_space);
                             list[group_index]->placed.list[clump] = result;
                         }
@@ -3389,7 +3395,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                             saved_helping = is_helping;
                             result = first_group->place_region_group(
                                 sizes.list[clump], region_list.current_data, subtype, oils.list[clump], center_min,
-                                center_max, edge_min, edge_max, corner_min, corner_max, place_players, (int)first_group,
+                                center_max, edge_min, edge_max, corner_min, corner_max, place_players, (int)(intptr_t)first_group /* unused rock_spacing */,
                                 first_group->rock_space);
                             if (!result) {
                                 TerrainGroup* mountain_group = list[group_index];
@@ -3400,7 +3406,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                     mountain_group->place_region_group(
                                         sizes.list[clump], region_list.current_data, subtype, oils.list[clump],
                                         center_min, center_max, edge_min, edge_max, corner_min, corner_max,
-                                        place_players, (int)mountain_group, mountain_group->rock_space);
+                                        place_players, (int)(intptr_t)mountain_group /* unused rock_spacing */, mountain_group->rock_space);
                                     subtype = GameAccess::mountains.get_range((MountainRangeSize)sizes.list[clump]);
                                     int first_range = subtype;
                                     do {
@@ -3408,7 +3414,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                         result = retry_group->place_region_group(
                                             sizes.list[clump], region_list.current_data, subtype, oils.list[clump],
                                             center_min, center_max, edge_min, edge_max, corner_min, corner_max,
-                                            place_players, (int)retry_group, retry_group->rock_space);
+                                            place_players, (int)(intptr_t)retry_group /* unused rock_spacing */, retry_group->rock_space);
                                         subtype = GameAccess::mountains.get_range((MountainRangeSize)sizes.list[clump]);
                                         if (subtype == first_range) {
                                             if (!result) {
@@ -3425,7 +3431,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                                             sizes.list[clump], region_list.current_data, subtype,
                                                             oils.list[clump], center_min, center_max, edge_min,
                                                             edge_max, corner_min, corner_max, place_players,
-                                                            (int)coast_retry, coast_retry->rock_space);
+                                                            (int)(intptr_t)coast_retry /* unused rock_spacing */, coast_retry->rock_space);
                                                         subtype = GameAccess::mountains.get_range(
                                                             (MountainRangeSize)sizes.list[clump]);
                                                         if (subtype == first_range)
@@ -3446,7 +3452,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                                                 sizes.list[clump] - 1, region_list.current_data,
                                                                 subtype, oils.list[clump], center_min, center_max,
                                                                 edge_min, edge_max, corner_min, corner_max,
-                                                                place_players, (int)small_group,
+                                                                place_players, (int)(intptr_t)small_group /* unused rock_spacing */,
                                                                 small_group->rock_space);
                                                             subtype = GameAccess::mountains.get_range(
                                                                 (MountainRangeSize)(sizes.list[clump] - 1));
@@ -3464,7 +3470,7 @@ int TerrainGroups::place_all(int show_progress, int place_players) {
                                                                     sizes.list[clump] - 1, region_list.current_data,
                                                                     subtype, oils.list[clump], center_min, center_max,
                                                                     edge_min, edge_max, corner_min, corner_max,
-                                                                    place_players, (int)smallest_group,
+                                                                    place_players, (int)(intptr_t)smallest_group /* unused rock_spacing */,
                                                                     smallest_group->rock_space);
                                                                 int smaller_size = sizes.list[clump] - 1;
                                                                 subtype = GameAccess::mountains.get_range(

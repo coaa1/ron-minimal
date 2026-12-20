@@ -4,8 +4,12 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 92 (game 90, template-instantiation 2)
+#include "../basic/arraygrow.hpp"
 #include "TerrainOut2.hpp"
+#include "../basic/arraygrow.h"
 #include <stdlib.h>
+#include <stdint.h>
+#include <basetsd.h>
 #include <string.h>
 #include "miscaccess.hpp"
 #include "../types/CoordInfo.hpp"
@@ -73,8 +77,7 @@ inline int SimpleArray<int>::increase_to_size(int n)
 {
     int grow = n - size;
     if (grow >= 1) {
-        if (grow <= (increment < 0 ? size : increment))
-            grow = increment < 0 ? size : increment;
+        grow = grow_amount(*this, grow);
         return increase_size(grow);
     }
     return 1;
@@ -223,11 +226,11 @@ int Array<GSTexture *>::init_len(int size_passed, int len_eq_size)
 // SOURCE: main/basic/objectarray.h:267
 // STATUS: unowned
 // KIND: template-instantiation
-int ObjectArray<SimpleArray<int> >::remove_by_addr(unsigned long addr)
+int ObjectArray<SimpleArray<int> >::remove_by_addr(ULONG_PTR addr)
 {
     int i;
     for (i = 0; i < length; i++) {
-        if (addr == (unsigned long)&list[i])
+        if (addr == (ULONG_PTR)&list[i])
             break;
     }
     if (i == length)
@@ -806,7 +809,7 @@ void TerrainOut::connect_waterline_regions()
 
                         memcpy(b->list + b->length, a->list, a->length * 4);
                         b->length += a->length;
-                        sorted_waterline_tcoords.remove_by_addr((unsigned long)a);
+                        sorted_waterline_tcoords.remove_by_addr((ULONG_PTR)a);
 
                         if (i != waterline_regions.length) {
                             int k = i + 1;
@@ -842,7 +845,7 @@ void TerrainOut::connect_waterline_regions()
 
                         memcpy(a->list + a->length, b->list, b->length * 4);
                         a->length += b->length;
-                        sorted_waterline_tcoords.remove_by_addr((unsigned long)b);
+                        sorted_waterline_tcoords.remove_by_addr((ULONG_PTR)b);
 
                         if (j != waterline_regions.length) {
                             int k = j + 1;
@@ -907,7 +910,7 @@ void TerrainOut::connect_waterline_regions()
 
                         memcpy(a->list + a->length, temp.list, temp.length * 4);
                         a->length += temp.length;
-                        sorted_waterline_tcoords.remove_by_addr((unsigned long)b);
+                        sorted_waterline_tcoords.remove_by_addr((ULONG_PTR)b);
 
                         if (j != waterline_regions.length) {
                             int k = j + 1;
@@ -964,7 +967,7 @@ void TerrainOut::connect_waterline_regions()
 
                         memcpy(a->list + a->length, temp.list, temp.length * 4);
                         a->length += temp.length;
-                        sorted_waterline_tcoords.remove_by_addr((unsigned long)b);
+                        sorted_waterline_tcoords.remove_by_addr((ULONG_PTR)b);
 
                         if (j != waterline_regions.length) {
                             int k = j + 1;
@@ -2221,47 +2224,47 @@ void TerrainOut::setup_transition_renderables()
         {
             FaceArray *trans_faces_node = new FaceArray[num_textures];
             if (trans_faces.size <= trans_faces.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_faces)->ArrayBaseSimpleCopy<int>::increase_size(trans_faces.increment);
+                array_grow(trans_faces, trans_faces.increment);
             trans_faces.list[trans_faces.length] = trans_faces_node;
             ++trans_faces.length;
             SimpleArray<unsigned long> *trans_colors_node = new SimpleArray<unsigned long>[num_textures];
             if (trans_colors.size <= trans_colors.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_colors)->ArrayBaseSimpleCopy<int>::increase_size(trans_colors.increment);
+                array_grow(trans_colors, trans_colors.increment);
             trans_colors.list[trans_colors.length] = trans_colors_node;
             ++trans_colors.length;
             IndexBuffer *trans_ibufs_node = new IndexBuffer[num_textures];
             if (trans_ibufs.size <= trans_ibufs.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_ibufs)->ArrayBaseSimpleCopy<int>::increase_size(trans_ibufs.increment);
+                array_grow(trans_ibufs, trans_ibufs.increment);
             trans_ibufs.list[trans_ibufs.length] = trans_ibufs_node;
             ++trans_ibufs.length;
             TexArray *trans_tex0s_node = new TexArray[num_textures];
             if (trans_tex0s.size <= trans_tex0s.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_tex0s)->ArrayBaseSimpleCopy<int>::increase_size(trans_tex0s.increment);
+                array_grow(trans_tex0s, trans_tex0s.increment);
             trans_tex0s.list[trans_tex0s.length] = trans_tex0s_node;
             ++trans_tex0s.length;
             TexArray *trans_tex1s_node = new TexArray[num_textures];
             if (trans_tex1s.size <= trans_tex1s.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_tex1s)->ArrayBaseSimpleCopy<int>::increase_size(trans_tex1s.increment);
+                array_grow(trans_tex1s, trans_tex1s.increment);
             trans_tex1s.list[trans_tex1s.length] = trans_tex1s_node;
             ++trans_tex1s.length;
             Vert3Array *trans_verts_node = new Vert3Array[num_textures];
             if (trans_verts.size <= trans_verts.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_verts)->ArrayBaseSimpleCopy<int>::increase_size(trans_verts.increment);
+                array_grow(trans_verts, trans_verts.increment);
             trans_verts.list[trans_verts.length] = trans_verts_node;
             ++trans_verts.length;
             VertStream *trans_streams_node = new VertStream[num_textures];
             if (trans_streams.size <= trans_streams.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_streams)->ArrayBaseSimpleCopy<int>::increase_size(trans_streams.increment);
+                array_grow(trans_streams, trans_streams.increment);
             trans_streams.list[trans_streams.length] = trans_streams_node;
             ++trans_streams.length;
             Vert3Array *trans_norms_node = new Vert3Array[num_textures];
             if (trans_norms.size <= trans_norms.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_norms)->ArrayBaseSimpleCopy<int>::increase_size(trans_norms.increment);
+                array_grow(trans_norms, trans_norms.increment);
             trans_norms.list[trans_norms.length] = trans_norms_node;
             ++trans_norms.length;
             Vert3Array *trans_tangents_node = new Vert3Array[num_textures];
             if (trans_tangents.size <= trans_tangents.length)
-                reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&trans_tangents)->ArrayBaseSimpleCopy<int>::increase_size(trans_tangents.increment);
+                array_grow(trans_tangents, trans_tangents.increment);
             trans_tangents.list[trans_tangents.length] = trans_tangents_node;
             ++trans_tangents.length;
             if (i < num_transitions)
@@ -2461,14 +2464,14 @@ void TerrainOut::set_tileset_vars()
     if (weather_verts == 0)
     {
         unsigned int count = tilesets.cur_tileset->weather_alphas[0].length * 3;
-        weather_verts = (Vert3Array **)malloc(0x18);
-        weather_faces = (FaceArray **)malloc(0x18);
-        weather_ibs = (IndexBuffer **)malloc(0x18);
-        weather_norms = (Vert3Array **)malloc(0x18);
-        weather_tangents = (Vert3Array **)malloc(0x18);
-        weather_streams = (VertStream **)malloc(0x18);
-        weather_tex0 = (TexArray **)malloc(0x18);
-        weather_tex1 = (TexArray **)malloc(0x18);
+        weather_verts = (Vert3Array **)malloc(6 * sizeof(*weather_verts));
+        weather_faces = (FaceArray **)malloc(6 * sizeof(*weather_faces));
+        weather_ibs = (IndexBuffer **)malloc(6 * sizeof(*weather_ibs));
+        weather_norms = (Vert3Array **)malloc(6 * sizeof(*weather_norms));
+        weather_tangents = (Vert3Array **)malloc(6 * sizeof(*weather_tangents));
+        weather_streams = (VertStream **)malloc(6 * sizeof(*weather_streams));
+        weather_tex0 = (TexArray **)malloc(6 * sizeof(*weather_tex0));
+        weather_tex1 = (TexArray **)malloc(6 * sizeof(*weather_tex1));
         for (int i = 0; i < 6; ++i)
         {
             weather_verts[i] = new Vert3Array[count];
@@ -2498,7 +2501,8 @@ void TerrainOut::fill_coord_info_mapper() {
     info_mapper.length = 0;
     info_mapper.flags = 0;
     World const *pW = &GameAccessConst::worldc;
-    info_mapper.init_len(pW->xs * pW->xs, (int)this);
+    // init_len ignores its second argument; truncation is harmless.
+    info_mapper.init_len(pW->xs * pW->xs, (int)(intptr_t)this);
     pW = &GameAccessConst::worldc;
     int i7 = 0;
     int i6 = pW->xs;
@@ -2654,7 +2658,8 @@ float TerrainOut::determine_land_height_color(int posx, int posy, unsigned long 
     float height = static_cast<float>(height_fractal.get_height(posx, posy)) * 7.5f + land_height;
     height += static_cast<float>(height_fractal_detail.get_height(posx, posy)) * 1.875f;
 
-    float closest = find_closest_coordinfo((int)&height_fractal_detail, posx, posy, 4);
+    // find_closest_coordinfo ignores its first argument; truncation is harmless.
+    float closest = find_closest_coordinfo((int)(intptr_t)&height_fractal_detail, posx, posy, 4);
     if (0.0f <= closest)
     {
         float blend = closest * 0.05f;
@@ -3941,10 +3946,11 @@ void TerrainOut::refresh_data(int remake_weathering_list)
     }
 
     visible = (unsigned char *)malloc(GameAccessConst::worldc.size);
+    // Fractal::init ignores argument four; these narrowed addresses are unused.
     if (GameAccessConst::worldc.size != TerrainData::last_map_size) {
         TerrainData::texture_fractal.init(GameAccessConst::worldc.xs + 1,
                                          GameAccessConst::worldc.ys + 1,
-                                         0, (int)&GameAccessConst::worldc, 2,
+                                         0, (int)(intptr_t)&GameAccessConst::worldc, 2,
                                          GameAccessConst::worldc.seed);
         float roughness = 5.0f;
         TerrainData::last_map_size = GameAccessConst::worldc.size;
@@ -3957,11 +3963,11 @@ void TerrainOut::refresh_data(int remake_weathering_list)
                             (int)roughness, level, 2, GameAccessConst::worldc.seed);
         height_fractal_detail.init(GameAccessConst::worldc.xs * tesselation_level + 1,
                                    GameAccessConst::worldc.ys * tesselation_level + 1,
-                                   (int)roughness - 2, (int)&GameAccessConst::worldc, 2,
+                                   (int)roughness - 2, (int)(intptr_t)&GameAccessConst::worldc, 2,
                                    GameAccessConst::worldc.seed * 2);
         coast_fractal.init(GameAccessConst::worldc.xs * tesselation_level + 1,
                            GameAccessConst::worldc.ys * tesselation_level + 1,
-                           3, (int)&GameAccessConst::worldc, 2,
+                           3, (int)(intptr_t)&GameAccessConst::worldc, 2,
                            GameAccessConst::worldc.seed);
 
         if (closest_map != 0) {
@@ -4705,7 +4711,11 @@ void TerrainOut::build_decorations()
 void TerrainOut::sort_waterline_wcoords()
 {
     // Keep explicit cleanup: automatic destruction would add a second free.
+#if defined(_WIN64)
+    __declspec(align(__alignof(DynamicBitMask))) unsigned char visited_storage[sizeof(DynamicBitMask)];
+#else
     int visited_storage[3];
+#endif
     DynamicBitMask &visited = *(DynamicBitMask *)visited_storage;
     visited.ptr = 0;
     visited.init(GameAccessConst::worldc.ys * tesselation_level *
@@ -4713,7 +4723,11 @@ void TerrainOut::sort_waterline_wcoords()
     if (visited.ptr != 0 && 0 < visited.size)
         memset(visited.ptr, 0, visited.size);
 
+#if defined(_WIN64)
+    __declspec(align(__alignof(DynamicBitMask))) unsigned char world_visited_storage[sizeof(DynamicBitMask)];
+#else
     int world_visited_storage[3];
+#endif
     DynamicBitMask &world_visited = *(DynamicBitMask *)world_visited_storage;
     world_visited.ptr = 0;
     world_visited.init(GameAccessConst::worldc.ys * GameAccessConst::worldc.xs);
@@ -5429,7 +5443,8 @@ void TerrainOut::add_weather_underlay(
     if (!MiscAccess::camera.camera_changed && !MiscAccess::scene.recalc_builds)
         return;
 
-    int index = tilesets.cur_tileset->weather_underlay_textures.find(name, (int)this);
+    // NamedArray<Texture *>::find ignores argument two; truncation is harmless.
+    int index = tilesets.cur_tileset->weather_underlay_textures.find(name, (int)(intptr_t)this);
     if (index == -1)
         return;
 
@@ -5527,7 +5542,8 @@ void TerrainOut::add_weather_underlay(
     cty.value = ty;
     get_indexed_mesh_unaligned(
         ctx, cty, sizex, sizey, faces, verts,
-        (TexArray *)sizex, colors, norms, lod);
+        // get_indexed_mesh_unaligned never reads the texcoords parameter.
+        (TexArray *)(intptr_t)sizex, colors, norms, lod);
 
     float du = 1.0f / (float)sizex;
     float dv = 1.0f / (float)sizey;

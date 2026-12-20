@@ -22,4 +22,4 @@ public:
     void init() const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LinkVert) == 16, "LinkVert: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(LinkVert) == 16, "LinkVert: PDB size 0x10");

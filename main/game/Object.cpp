@@ -23,6 +23,7 @@
 #include "../types/HotKeyGroup.hpp"
 #include "../types/HotKeyGroups.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include <new>
 #include <intrin.h>
 #include "../types/Ammo.hpp"
@@ -182,12 +183,12 @@ enum ObjectStringIndex {
     LSTR_CAPTURE_WITH_INFANTRY = 2692,
     LSTR_REDUCED = 2693,
 };
-// The game allocates a one-element array with a four-byte MSVC array cookie,
+// The game allocates a one-element array with a size_t-sized MSVC array cookie,
 // using malloc rather than operator new[]. Preserve null-on-allocation-failure.
 template<class ObjectClass>
 static __forceinline Object *allocate_object_array()
 {
-    void *storage = malloc(sizeof(ObjectClass) + sizeof(unsigned int));
+    void *storage = malloc(sizeof(ObjectClass) + sizeof(size_t));
     return storage ? static_cast<Object *>(new (storage) ObjectClass[1]) : 0;
 }
 
@@ -919,6 +920,7 @@ Object *ObjectsArray::get_new_data(int kind)
     if (allocated_object == (Object *)0 && ignore_always == 0) {
         String source_file(L"Object.cpp");
         String message("Unknown data type request in ObjectsArray");
+#line 922
         should_break = error.report(0, message, __LINE__, source_file, &ignore_always, 1);
         if (should_break != 0) {
             __debugbreak();
@@ -1232,7 +1234,7 @@ void Object::disband(int price)
                 team_colors.list + leaders.list[who].team_color;
             MiscAccess::message_win.add_message(
                 message, x, y, 0, team->get_neon(),
-                1, (int)team, 0, text, (int)team);
+                1, (int)(intptr_t)team, 0, text, (int)(intptr_t)team); // Safe: add_message ignores delta_time and doober.
             ((SoundGlobal *)&::sound_global)->play(S_BUILDING_PLUNDERED);
         }
         bubble.close();
@@ -1914,7 +1916,7 @@ void Object::walk_data(DataWalk *walk)
         }
         if (has_launching)
         {
-            void *memory = malloc(sizeof(SimpleArray<int>) + sizeof(unsigned int));
+            void *memory = malloc(sizeof(SimpleArray<int>) + sizeof(size_t));
             launching = memory ? new (memory) SimpleArray<int>[1] : 0;
         }
     }
@@ -1925,7 +1927,7 @@ void Object::walk_data(DataWalk *walk)
     }
 
     if (launching)
-        launching->walk_data(walk, (int)launching);
+        launching->walk_data(walk, (int)(intptr_t)launching); // Safe: walk_data ignores its len argument.
 }
 
 // FUNCTION: riseofnations 0x00647930 61
@@ -2010,6 +2012,7 @@ void Object::remove_from_world()
         int previous = up;
         Object *linked = GameAccess::objects.lists[previous_who].list[previous];
         if (down == linked->down && down_who == linked->down_who && !ignore_always) {
+#line 2013
             if (error.report(0, String("UNIT LINKED LIST LOOPS <REMOVE>"), __LINE__,
                              String(L"Object.cpp"), &ignore_always, 2))
                 __debugbreak();
@@ -2063,7 +2066,11 @@ int ObjectData::armor() const
 void Object::insert_inside(int container, int container_owner)
 {
     int inside_who;
+#if defined(_WIN64)
+    if (is_valid_unit()) {
+#else
     if ((*(int (__thiscall **)(Object *))(*(int **)this + 2))(this)) {
+#endif
         int inside_o = GameAccess::objects.lists[container_owner].list[container]->inside_bottom(&inside_who);
         if (inside_o >= 0) {
             remove_from_world();
@@ -2085,7 +2092,11 @@ void Object::insert_inside(int container, int container_owner)
                     leader = &leaders.list[who];
                     if (!leader->has_tribe_bonus(0x13)) return;
                     no_bonus = GameAccess::constants.lakota_food == 0;
+#if defined(_WIN64)
+                } else if (is_special()) {
+#else
                 } else if ((*(int (__thiscall **)(Object*))(*(int**)this + 0xd4 / 4))(this)) {
+#endif
                     ++leaders.list[who].scout_garr;
                     leader = &leaders.list[who];
                     if (!leader->has_tribe_bonus(0x13)) return;
@@ -3250,7 +3261,7 @@ void Object::do_damage(int target_index, int target_owner, unsigned long angle, 
         if (ptype->domain != 2 && !splash && !leaders.list[target_owner].is_ally(who) &&
             objects.lists[target_owner].list[target_index]->is_build()) {
             Object *victim = objects.lists[target_owner].list[target_index];
-            victim->get_build()->plunder((int)victim, who);
+            victim->get_build()->plunder((int)(intptr_t)victim, who); // Safe: plunder ignores its first argument.
         }
         short killed = active ? 5 : 2;
         leaders.list[who].kills_current_frame += killed;
@@ -3667,7 +3678,7 @@ void Object::eject_contents(int force, int type_filter, int transporting, int wi
                         units.lists[unit_who].list[unit_o]->add_move_order(
                             cities.lists[unit_who].list[city]->x,
                             cities.lists[unit_who].list[city]->y,
-                            4, 0, QUEUE_NEW, 0, (int)&units.lists[unit_who].list[unit_o], invalid, invalid);
+                            4, 0, QUEUE_NEW, 0, (int)(intptr_t)&units.lists[unit_who].list[unit_o], invalid, invalid); // Safe: add_move_order ignores this argument.
                     }
                 }
             }
@@ -3801,6 +3812,7 @@ void Object::add_to_world()
         {
             if (head == o && old_head_who == old_who && !ignore_always)
             {
+#line 3804
                 if (error.report(0, String("UNIT LINKED LIST LOOPS <ADD>"), __LINE__, String(L"Object.cpp"), &ignore_always, 2))
                     __debugbreak();
             }
@@ -5931,7 +5943,12 @@ int ObjectData::is_jammed(int *owner) const
             // Preserve the original LTCG call: decoded y is both this and the
             // unused fourth argument. find_special does not dereference this.
             int y = get_y().value;
+#if defined(_WIN64)
+            // Use the actual receiver rather than the LTCG dummy coordinate.
+            const SpecialsData *search = &GameAccessConst::specialsc;
+#else
             const SpecialsData *search = reinterpret_cast<const SpecialsData *>(y);
+#endif
             int index = search->find_special(get_x(), Coord(y), player, y);
             if (index >= 0) {
                 int jammer = ::specials.lists[player].list[index]->o;

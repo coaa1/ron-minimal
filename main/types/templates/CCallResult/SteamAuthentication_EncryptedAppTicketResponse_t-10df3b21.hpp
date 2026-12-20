@@ -31,4 +31,4 @@ private:
 public:
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CCallResult<SteamAuthentication,EncryptedAppTicketResponse_t>) == 32, "CCallResult<SteamAuthentication,EncryptedAppTicketResponse_t>: PDB size 0x20");
+static_assert(sizeof(void *) == 8 || sizeof(CCallResult<SteamAuthentication,EncryptedAppTicketResponse_t>) == 32, "CCallResult<SteamAuthentication,EncryptedAppTicketResponse_t>: PDB size 0x20");

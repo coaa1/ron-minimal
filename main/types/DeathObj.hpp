@@ -25,4 +25,4 @@ public:
     void operator=(DeathObj &);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DeathObj) == 164, "DeathObj: PDB size 0xa4");
+static_assert(sizeof(void *) == 8 || sizeof(DeathObj) == 164, "DeathObj: PDB size 0xa4");

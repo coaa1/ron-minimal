@@ -90,4 +90,4 @@ public:
     // compiler-generated: ISteamFriends & operator=(ISteamFriends &&)
     // compiler-generated: ISteamFriends & operator=(const ISteamFriends &)
 };
-static_assert(sizeof(ISteamFriends) == 4, "ISteamFriends: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(ISteamFriends) == 4, "ISteamFriends: PDB size 0x4");

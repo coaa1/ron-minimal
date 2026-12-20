@@ -38,4 +38,4 @@ public:
     // compiler-generated: RiverDooberType & operator=(const RiverDooberType &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RiverDooberType) == 464, "RiverDooberType: PDB size 0x1d0");
+static_assert(sizeof(void *) == 8 || sizeof(RiverDooberType) == 464, "RiverDooberType: PDB size 0x1d0");

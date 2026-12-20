@@ -15,4 +15,4 @@ public:
     // compiler-generated: CliffLoadData & operator=(CliffLoadData &&)
     // compiler-generated: CliffLoadData & operator=(const CliffLoadData &)
 };
-static_assert(sizeof(CliffLoadData) == 16, "CliffLoadData: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(CliffLoadData) == 16, "CliffLoadData: PDB size 0x10");

@@ -39,4 +39,4 @@ public:
     int empty() const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(DynamicBitMask) == 12, "DynamicBitMask: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(DynamicBitMask) == 12, "DynamicBitMask: PDB size 0xc");

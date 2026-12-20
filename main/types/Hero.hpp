@@ -23,4 +23,4 @@ public:
     // compiler-generated: Hero & operator=(const Hero &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Hero) == 48, "Hero: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(Hero) == 48, "Hero: PDB size 0x30");

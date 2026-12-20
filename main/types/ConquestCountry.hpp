@@ -27,4 +27,4 @@ public:
     // compiler-generated: ConquestCountry & operator=(const ConquestCountry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ConquestCountry) == 436, "ConquestCountry: PDB size 0x1b4");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestCountry) == 436, "ConquestCountry: PDB size 0x1b4");

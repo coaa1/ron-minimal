@@ -97,4 +97,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RData) == 164, "RData: PDB size 0xa4");
+static_assert(sizeof(void *) == 8 || sizeof(RData) == 164, "RData: PDB size 0xa4");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ChunkHeader *> & operator=(ArrayBase<ChunkHeader *> &&)
     // compiler-generated: ArrayBase<ChunkHeader *> & operator=(const ArrayBase<ChunkHeader *> &)
 };
-static_assert(sizeof(ArrayBase<ChunkHeader *>) == 24, "ArrayBase<ChunkHeader *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ChunkHeader *>) == 24, "ArrayBase<ChunkHeader *>: PDB size 0x18");

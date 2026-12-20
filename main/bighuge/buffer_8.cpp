@@ -8,6 +8,7 @@
 #include "../types/ProfileInit.hpp"
 #include "../types/GSBuffer.hpp"
 #include "../types/templates/RectTemplate/short-f569071c.hpp"
+#include <stdint.h>
 
 // File-scope statics (S_LDATA32), to be defined by the recovered code:
 // static void (__cdecl *profile_init$initializer$)(void);  // DATA: riseofnations 0x00ac68d4 4
@@ -59,8 +60,8 @@ void Buffer::dotted_hline_8(int x1, int x2, int y, const Color &color)
         return;
 
     unsigned int dots = (static_cast<unsigned int>(x2) - static_cast<unsigned int>(x1) + 1U) >> 1;
-    // Original assembly uses the low byte of the reference address, not a Color component.
-    unsigned char value = static_cast<unsigned char>(reinterpret_cast<unsigned int>(&color));
+    // Original assembly uses only the address's low byte; narrowing is intentional for this pixel value.
+    unsigned char value = static_cast<unsigned char>(reinterpret_cast<uintptr_t>(&color));
     // Preserve LOOP's unsigned wraparound when clipping leaves a zero dot count.
     do {
         *pixel = value;
@@ -106,8 +107,8 @@ void Buffer::dotted_vline_8(int x, int y1, int y2, const Color &color)
         return;
     int pitch = get_pitch(); // slot 0x3c
     unsigned int dots = (static_cast<unsigned int>(y2) - static_cast<unsigned int>(y1) + 1U) >> 1;
-    // Original assembly uses the low byte of the reference address, not a Color component.
-    unsigned char value = static_cast<unsigned char>(reinterpret_cast<unsigned int>(&color));
+    // Original assembly uses only the address's low byte; narrowing is intentional for this pixel value.
+    unsigned char value = static_cast<unsigned char>(reinterpret_cast<uintptr_t>(&color));
     // Preserve LOOP's unsigned wraparound when clipping leaves a zero dot count.
     do {
         *pixel = value;

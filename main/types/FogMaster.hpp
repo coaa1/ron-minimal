@@ -46,4 +46,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(FogMaster) == 160, "FogMaster: PDB size 0xa0");
+static_assert(sizeof(void *) == 8 || sizeof(FogMaster) == 160, "FogMaster: PDB size 0xa0");

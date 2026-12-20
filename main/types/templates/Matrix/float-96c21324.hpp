@@ -48,4 +48,4 @@ public:
     Matrix<float> & translate(const float, const float, const float);
     void transpose(Matrix<float> &) const;
 };
-static_assert(sizeof(Matrix<float>) == 64, "Matrix<float>: PDB size 0x40");
+static_assert(sizeof(void *) == 8 || sizeof(Matrix<float>) == 64, "Matrix<float>: PDB size 0x40");

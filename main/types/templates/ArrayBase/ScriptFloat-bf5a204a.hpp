@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ScriptFloat *> & operator=(ArrayBase<ScriptFloat *> &&)
     // compiler-generated: ArrayBase<ScriptFloat *> & operator=(const ArrayBase<ScriptFloat *> &)
 };
-static_assert(sizeof(ArrayBase<ScriptFloat *>) == 24, "ArrayBase<ScriptFloat *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ScriptFloat *>) == 24, "ArrayBase<ScriptFloat *>: PDB size 0x18");

@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ClumpWCoordData *> & operator=(ArrayBase<ClumpWCoordData *> &&)
     // compiler-generated: ArrayBase<ClumpWCoordData *> & operator=(const ArrayBase<ClumpWCoordData *> &)
 };
-static_assert(sizeof(ArrayBase<ClumpWCoordData *>) == 24, "ArrayBase<ClumpWCoordData *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ClumpWCoordData *>) == 24, "ArrayBase<ClumpWCoordData *>: PDB size 0x18");

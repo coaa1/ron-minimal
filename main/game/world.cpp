@@ -6,6 +6,7 @@
 // FUNCTIONS: 107 (game 104, template-instantiation 3)
 #include "world.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include "gameaccess.hpp"
 #include "compass.hpp"
@@ -192,7 +193,9 @@ inline int WorldData::valid(const TCoord &x, const TCoord &y) const
     return x >= 0 && y >= 0 && x < tile_xs && y < tile_ys;
 }
 
-inline int WorldData::is_oil_at(const WCoord &x, const WCoord &y) const
+// Defined out of line (27 Nov 2026): other TUs call it (one copy, here: the x86 link took this TU's); an `inline`
+// definition was emitted only while some call here stayed out of line, which the x64 compile does not keep.
+int WorldData::is_oil_at(const WCoord &x, const WCoord &y) const
 {
     return wdata[y.value * xs + x.value].flags & 0x800;
 }
@@ -964,6 +967,68 @@ int World::compute_val(const WCoord &x, const WCoord &y, int *good_mask)
 // STATUS: unowned
 int World::gather_at(int *good_list, int city_gather, const WCoord &wx, const WCoord &wy, int who, int *rare, int *bonus)
 {
+#if defined(_WIN64)
+    // Land contains Strings/virtual bases and WData contains a pointer, so their
+    // x86 byte strides (0x138 and 0x1c) cannot address x64 array elements.
+    for (int good = 0; good < 6; ++good)
+        good_list[good] = 0;
+
+    const Land &center = lands.list.list[GameAccess::world.get_land(wx, wy, 1)];
+    for (int source = 0; source < 4; ++source) {
+        unsigned int good = center.make[source];
+        int amount = center.num_make[source];
+        if (amount != 0 && good < 6) {
+            if (GameAccess::goodtypes.list[good]->is_flat()) {
+                good_list[good] += amount;
+            } else if (who != 0 &&
+                       !(GameAccess::world.tdata[(wy.value * 4 + 2) *
+                           GameAccess::world.tile_xs + wx.value * 4 + 2].mask & 0x1000)) {
+                good_list[good] += amount * 2;
+            }
+        }
+    }
+
+    if (who == 0) {
+        for (int neighbor = 0; neighbor < 9; ++neighbor) {
+            WCoord xx(wx.value + move_x[neighbor]);
+            WCoord yy(wy.value + move_y[neighbor]);
+            if (xx.value < 0 || yy.value < 0 || xx.value >= GameAccess::world.xs ||
+                yy.value >= GameAccess::world.ys ||
+                (GameAccess::world.tdata[(yy.value * 4 + 2) * GameAccess::world.tile_xs +
+                    xx.value * 4 + 2].mask & 0x1000))
+                continue;
+
+            const WData &data = GameAccess::world.wdata[GameAccess::world.xs * yy.value + xx.value];
+            unsigned short flags = data.flags;
+            int land = data.land;
+            if (flags & 4)
+                land = 3;
+            else if (flags & 0x20)
+                land = 4;
+            else if (flags & 0x50)
+                land = 5;
+            else if (flags & 8)
+                land = (flags & 0x800 | 0x3000) >> 11;
+            else if (GameAccess::world.is_ocean(xx, yy) && (flags & 0x800))
+                land = 7;
+
+            const Land &neighbor_land = lands.list.list[land];
+            for (int good = 0; good < 6; ++good) {
+                if (!GameAccess::goodtypes.list[good]->is_flat()) {
+                    for (int source = 0; source < 4; ++source) {
+                        if (neighbor_land.make[source] == good)
+                            good_list[good] += neighbor_land.num_make[source];
+                    }
+                }
+            }
+        }
+        for (int good = 0; good < 6; ++good) {
+            if (!GameAccess::goodtypes.list[good]->is_flat())
+                good_list[good] *= 2;
+        }
+    }
+    return 0;
+#else
     unsigned short terrain_flags;
     unsigned int good_index;
     GoodType *good_type;
@@ -1093,6 +1158,7 @@ int World::gather_at(int *good_list, int city_gather, const WCoord &wx, const WC
     }
 
     return 0;
+#endif
 }
 
 // FUNCTION: riseofnations 0x006b0bb0 4039
@@ -2526,8 +2592,8 @@ void World::adjust_for_blocking(int set_forest)
         if (GameAccess::regions.list.list[region].flags & 0x40)
             GameAccess::regions.list.list[region].release();
     }
-    // Preserve the recovered argument (the original callee ignores it).
-    GameAccess::regions.find_all(reinterpret_cast<int>(&GameAccess::regions.list.list[63]));
+    // find_all ignores this recovered spare argument; narrowing cannot lose a used pointer.
+    GameAccess::regions.find_all(static_cast<int>(reinterpret_cast<intptr_t>(&GameAccess::regions.list.list[63])));
     MiscAccess::terrain.eliminate_dead_mount_spots();
 
     for (unsigned int y = 0; static_cast<int>(y) < world.ys; ++y) {
@@ -2852,7 +2918,8 @@ void World::reveal_fog(const FCoord &x, const FCoord &y, int who, int unit)
                             MiscAccess::message_win.add_message(
                                 msg, cx, cy, -9,
                                 team_colors.list[leader.team_color].get_neon(),
-                                -1, (int)&y, 0, 0, (int)&y);
+                                // Both recovered address arguments are unused by add_message.
+                                -1, (int)(intptr_t)&y, 0, 0, (int)(intptr_t)&y);
                         }
                     }
                 }
@@ -3808,33 +3875,34 @@ void World::walk_data(DataWalk *walk, int section)
     World &world = GameAccess::world;
     walk->walk_test(int_str_array->list[kWorldWalkLabel]); // slot 0x4
 
-    // Retain the recovered spare argument values passed to array serializers.
-    // These pointer-sized tokens are never dereferenced here.
-    int walk_context = reinterpret_cast<int>(walk);
-    int block_present = reinterpret_cast<int>(walk);
+    // The recovered array serializers ignore their second argument, so these
+    // explicit narrowings lose no used pointer. Keep the serialized block_present
+    // flag as a four-byte int; it never stores a pointer that is dereferenced.
+    int walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
+    int block_present = static_cast<int>(reinterpret_cast<intptr_t>(walk));
     if (section < 0 || section == 1) {
         walk->walk_function(&world, &world.size); // slot 0x0
-        walk_context = reinterpret_cast<int>(walk);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
     }
     if (walk->input) {
         world.init(static_cast<unsigned short>(world.xs), static_cast<unsigned short>(world.ys));
-        walk_context = reinterpret_cast<int>(&world);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(&world));
     }
     if (section < 0 || section == 2) {
         world.start_x.walk_data(walk, walk_context);
-        world.start_y.walk_data(walk, reinterpret_cast<int>(&world.start_x));
-        world.start_city_x.walk_data(walk, reinterpret_cast<int>(&world.start_y));
-        world.start_city_y.walk_data(walk, reinterpret_cast<int>(&world.start_city_x));
-        walk_context = reinterpret_cast<int>(&world.start_city_y);
+        world.start_y.walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(&world.start_x)));
+        world.start_city_x.walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(&world.start_y)));
+        world.start_city_y.walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(&world.start_city_x)));
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(&world.start_city_y));
     }
     if (section < 0 || section == 3) {
         world.oil_x.walk_data(walk, walk_context);
-        world.oil_y.walk_data(walk, reinterpret_cast<int>(&world.oil_x));
-        walk_context = reinterpret_cast<int>(&world.oil_y);
+        world.oil_y.walk_data(walk, static_cast<int>(reinterpret_cast<intptr_t>(&world.oil_x)));
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(&world.oil_y));
     }
     if (section < 0 || section == 4) {
         walk->walk_function(&world.size, &world.start_x); // slot 0x0
-        walk_context = reinterpret_cast<int>(walk);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
     }
     if (section < 0 || section == 5) {
         for (int i = 0; i < world.size; ++i) {
@@ -3850,16 +3918,16 @@ void World::walk_data(DataWalk *walk, int section)
         walk->walk_function(world.seen, world.seen + world.fog_size); // slot 0x0
         walk->walk_function(world.seen2, world.seen2 + world.fog_size); // slot 0x0
         walk->walk_function(world.seen3, world.seen3 + world.fog_size); // slot 0x0
-        walk_context = reinterpret_cast<int>(walk);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
     }
     if (section < 0 || section == 7) {
         walk->walk_function(world.wcoord_seen, world.wcoord_seen + world.size); // slot 0x0
-        walk_context = reinterpret_cast<int>(walk);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
     }
     if (section < 0 || section == 8) {
         for (int player = 0; player < 8; ++player) {
             walk->walk_function(world.danger[player], world.danger[player] + GameAccess::world.reg_size); // slot 0x0
-            walk_context = reinterpret_cast<int>(walk);
+            walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
         }
     }
     if (section < 0 || section == 9) {
@@ -3876,21 +3944,21 @@ void World::walk_data(DataWalk *walk, int section)
             walk_context = 0;
             if (data.block) {
                 data.block->walk_data(walk);
-                walk_context = reinterpret_cast<int>(walk);
+                walk_context = static_cast<int>(reinterpret_cast<intptr_t>(walk));
             }
         }
     }
     if (section < 0 || section == 10) {
         MiscAccess::terrain.halfland_locs.walk_data(walk, walk_context);
-        walk_context = reinterpret_cast<int>(&MiscAccess::terrain.halfland_locs);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(&MiscAccess::terrain.halfland_locs));
     }
     if (section < 0 || section == 11) {
         MiscAccess::terrain.halfland_types.walk_data(walk, walk_context);
-        walk_context = reinterpret_cast<int>(&MiscAccess::terrain.halfland_types);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(&MiscAccess::terrain.halfland_types));
     }
     if (section < 0 || section == 12) {
         MiscAccess::terrain.halfland_subtypes.walk_data(walk, walk_context);
-        walk_context = reinterpret_cast<int>(&MiscAccess::terrain.halfland_subtypes);
+        walk_context = static_cast<int>(reinterpret_cast<intptr_t>(&MiscAccess::terrain.halfland_subtypes));
     }
     if (section < 0 || section == 13)
         MiscAccess::terrain.nuke_hits.walk_data(walk, walk_context);
@@ -4110,9 +4178,14 @@ int World::init(unsigned short width, unsigned short height)
     resource_reg = 0;
     land_size = 0;
     seed = 0;
+#if defined(_WIN64)
+    // Let new[] include the native-size cookie paired with delete[] in close().
+    wdata = new WData[square_count];
+#else
     // Include the array cookie and preserve the original saturated allocation size.
     wdata = new (malloc(square_count > (0xffffffffu - 4) / sizeof(WData) ?
-                        0xffffffffu : square_count * sizeof(WData) + 4)) WData[square_count];
+                        0xffffffffu : square_count * sizeof(WData) + sizeof(size_t))) WData[square_count];
+#endif
     tdata = static_cast<TData *>(malloc(static_cast<unsigned int>(tile_size) > 0x7fffffffu ?
                                         0xffffffffu : static_cast<unsigned int>(tile_size) * 2));
     memset(tdata, 0, tile_size * 2);

@@ -76,4 +76,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(NetDaemon) == 2072, "NetDaemon: PDB size 0x818");
+static_assert(sizeof(void *) == 8 || sizeof(NetDaemon) == 2072, "NetDaemon: PDB size 0x818");

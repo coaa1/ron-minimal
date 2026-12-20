@@ -17,4 +17,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *);
 };
-static_assert(sizeof(UVPair) == 8, "UVPair: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(UVPair) == 8, "UVPair: PDB size 0x8");

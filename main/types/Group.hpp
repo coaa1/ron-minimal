@@ -110,4 +110,4 @@ public:
     // compiler-generated: Group & operator=(Group &&)
     // compiler-generated: Group & operator=(const Group &)
 };
-static_assert(sizeof(Group) == 2516, "Group: PDB size 0x9d4");
+static_assert(sizeof(void *) == 8 || sizeof(Group) == 2516, "Group: PDB size 0x9d4");

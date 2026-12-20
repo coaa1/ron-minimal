@@ -44,4 +44,4 @@ public:
     int size(TreeNode<Guy const *,float> *);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Tree<Guy const *,float>) == 28, "Tree<Guy const *,float>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Tree<Guy const *,float>) == 28, "Tree<Guy const *,float>: PDB size 0x1c");

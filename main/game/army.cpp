@@ -23,6 +23,7 @@
 #include "../types/WCoord.hpp"
 #include "../types/World.hpp"
 #include <stdlib.h>
+#include <stdint.h>
 #include "../types/Land.hpp"
 #include "../types/BuildData.hpp"
 #include "../types/WData.hpp"
@@ -908,7 +909,8 @@ int Army::find_besieged_city()
                 GameAccess::objects.find_unit(
                     ::cities.lists[p].list[c]->x, ::cities.lists[p].list[c]->y,
                     SEARCH_ENEMY, who, 0x1200, 0, FILTER_DOMAIN, 1, 0,
-                    FILTER_ALL, 0, 0, (int)&::cities.lists[p].list[c]) < 0)
+                    // find_unit ignores its final int argument; no pointer is consumed.
+                    FILTER_ALL, 0, 0, (int)(intptr_t)&::cities.lists[p].list[c]) < 0)
                 score /= 4;
 
             if (p == who)
@@ -1000,14 +1002,16 @@ int Army::find_muster_spot(int ox, int whom, int safe)
                 by.value = GameAccess::objects.lists[whom].list[b]->get_y().value;
                 int enemy = GameAccess::objects.find_unit(bx, by, SEARCH_ENEMY, who,
                     0x900, 0x200, FILTER_COMBAT, 0, 0, FILTER_DOMAIN, 0, 0,
-                    (int)&GameAccess::objects);
+                    // find_unit ignores its final int argument; no pointer is consumed.
+                    (int)(intptr_t)&GameAccess::objects);
                 if (enemy < 0)
                 {
                     bx.value = GameAccess::objects.lists[whom].list[b]->get_x().value;
                     by.value = GameAccess::objects.lists[whom].list[b]->get_y().value;
                     enemy = GameAccess::objects.find_unit(bx, by, SEARCH_ENEMY, who,
                         0x1200, 0x200, FILTER_TARGET, b, whom, FILTER_DOMAIN, 0, 0,
-                        (int)&GameAccess::objects);
+                        // find_unit ignores its final int argument; no pointer is consumed.
+                        (int)(intptr_t)&GameAccess::objects);
                     if (enemy < 0 && count(COUNT_SIEGE, 0))
                     {
                         bx.value = GameAccess::objects.lists[whom].list[b]->get_x().value;

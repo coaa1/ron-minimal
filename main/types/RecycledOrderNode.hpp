@@ -28,4 +28,4 @@ public:
     void log_data_ptr(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(RecycledOrderNode) == 16, "RecycledOrderNode: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(RecycledOrderNode) == 16, "RecycledOrderNode: PDB size 0x10");

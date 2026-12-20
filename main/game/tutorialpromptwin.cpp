@@ -104,7 +104,7 @@ inline int ListBox2::get_selected_id()
     return selected ? selected->id : -1;
 }
 
-void TutorialPromptWin::on_button_clicked(int id)
+void TutorialPromptWin::on_button_clicked(intptr_t id)
 {
     if (id < 0)
         return;

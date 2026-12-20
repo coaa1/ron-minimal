@@ -23,4 +23,4 @@ public:
     // compiler-generated: BufferBase & operator=(BufferBase &&)
     // compiler-generated: BufferBase & operator=(const BufferBase &)
 };
-static_assert(sizeof(BufferBase) == 12, "BufferBase: PDB size 0xc");
+static_assert(sizeof(void *) == 8 || sizeof(BufferBase) == 12, "BufferBase: PDB size 0xc");

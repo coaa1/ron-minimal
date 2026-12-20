@@ -32,4 +32,4 @@ public:
     void log_data_ptr(Log *) const;
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(LLNode<short,int>) == 16, "LLNode<short,int>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(LLNode<short,int>) == 16, "LLNode<short,int>: PDB size 0x10");

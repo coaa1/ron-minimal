@@ -4,6 +4,8 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 384 (crt-or-library 1, game 329, template-instantiation 54)
+#include "../basic/arraygrow.hpp"
+#line 7
 #include "Unit.hpp"
 #include "../types/UnitType.hpp"
 #include "../types/Constants.hpp"
@@ -140,6 +142,10 @@
 #include "../types/RData.hpp"
 #include "../types/SoundTypeCat.hpp"
 #include <stdlib.h>
+#include <stdint.h>
+#if defined(_WIN64)
+#include "../basic/arraygrow.h"
+#endif
 #include "../types/templates/ConstPtrArray/Guy_const-a17cc9a8.hpp"
 #include "../types/Log.hpp"
 #include "../types/FormOrder.hpp"
@@ -937,7 +943,7 @@ Guy *Recycler<Guy>::pop()
         --temp_pool.length;
         return temp_pool.list[temp_pool.length];
     }
-    return new (malloc(sizeof(Guy) + sizeof(int))) Guy[1];
+    return new (malloc(sizeof(Guy) + sizeof(size_t))) Guy[1];
 }
 
 // FUNCTION: riseofnations 0x0046df30 810
@@ -1012,8 +1018,15 @@ void PtrArray<Guy>::walk_data(DataWalk* walk, int mode)
             flags = 0;
             if (0 < capacity) {
                 size = capacity;
+#if defined(_WIN64)
+                size_t count = static_cast<size_t>(capacity);
+                list = (Guy**)malloc(count > (size_t)-1 / sizeof(Guy *)
+                                     ? (size_t)-1 : count * sizeof(Guy *));
+#else
                 list = (Guy**)malloc((unsigned int)capacity > 0x3fffffffU
                                      ? 0xffffffffU : (unsigned int)capacity * sizeof(Guy*));
+#endif
+
             }
         }
         flags = saved_flags;
@@ -1024,7 +1037,7 @@ void PtrArray<Guy>::walk_data(DataWalk* walk, int mode)
     }
 
     int i = 0;
-    unsigned char present = (unsigned char)((unsigned int)walk >> 24);
+    unsigned char present = (unsigned char)((uintptr_t)walk >> 24); // Scratch byte, overwritten before use.
     if (!walk->input) {
         if (0 < count) {
             do {
@@ -1046,7 +1059,7 @@ void PtrArray<Guy>::walk_data(DataWalk* walk, int mode)
         if (0 < length) {
             do {
                 if (list[i]) {
-                    void* storage = malloc(sizeof(Guy) + sizeof(unsigned int));
+                    void* storage = malloc(sizeof(Guy) + sizeof(size_t));
                     list[i] = storage ? new (storage) Guy[1] : 0;
                 }
                 ++i;
@@ -1260,7 +1273,7 @@ TextBubble *Recycler<TextBubble>::pop()
         --temp_pool.length;
         return temp_pool.list[temp_pool.length];
     }
-    return new (malloc(sizeof(TextBubble) + sizeof(int))) TextBubble[1];
+    return new (malloc(sizeof(TextBubble) + sizeof(size_t))) TextBubble[1];
 }
 
 // FUNCTION: riseofnations 0x0046e6c0 57
@@ -1366,7 +1379,7 @@ RecycledOrderNode *Recycler<RecycledOrderNode>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(RecycledOrderNode) + sizeof(int))) RecycledOrderNode[1];
+        node = new (malloc(sizeof(RecycledOrderNode) + sizeof(size_t))) RecycledOrderNode[1];
     node->metric = '\0';
     node->prev = 0;
     node->next = 0;
@@ -1426,7 +1439,7 @@ TreeNode<Guy const *, float> *Recycler<TreeNode<Guy const *, float>>::pop()
         node = temp_pool.list[temp_pool.length];
     }
     else
-        node = new (malloc(sizeof(TreeNode<Guy const *, float>) + sizeof(unsigned int))) TreeNode<Guy const *, float>[1];
+        node = new (malloc(sizeof(TreeNode<Guy const *, float>) + sizeof(size_t))) TreeNode<Guy const *, float>[1];
     node->right = 0;
     node->left = 0;
     return node;
@@ -1460,7 +1473,12 @@ int Stack<Guy *>::increase_size(int amount)
     if (amount < 0)
         amount = Recycler<Guy>::temp_pool.size ? Recycler<Guy>::temp_pool.size : 1;
     unsigned __int64 bytes = (unsigned __int64)(unsigned int)(Recycler<Guy>::temp_pool.size + amount) * sizeof(Guy *);
+#if defined(_WIN64)
+    Guy **new_list = (Guy **)malloc(bytes > (size_t)-1 ? (size_t)-1 : (size_t)bytes);
+#else
     Guy **new_list = (Guy **)malloc(-(unsigned int)((bytes >> 32) != 0) | (unsigned int)bytes);
+#endif
+
     Recycler<Guy>::temp_pool.size += amount;
     if (Recycler<Guy>::temp_pool.list) {
         memcpy(new_list, Recycler<Guy>::temp_pool.list, Recycler<Guy>::temp_pool.length * sizeof(Guy *));
@@ -1484,7 +1502,12 @@ int Stack<Tree<PathNode *, int> *>::increase_size(int amount)
     if (amount < 0)
         amount = Recycler<Tree<PathNode *, int> >::temp_pool.size ? Recycler<Tree<PathNode *, int> >::temp_pool.size : 1;
     unsigned long long bytes = static_cast<unsigned long long>(static_cast<unsigned int>(Recycler<Tree<PathNode *, int> >::temp_pool.size + amount)) * sizeof(Tree<PathNode *, int> *);
+#if defined(_WIN64)
+    Tree<PathNode *, int> **new_list = static_cast<Tree<PathNode *, int> **>(malloc(bytes > (size_t)-1 ? (size_t)-1 : (size_t)bytes));
+#else
     Tree<PathNode *, int> **new_list = static_cast<Tree<PathNode *, int> **>(malloc(bytes > 0xffffffffULL ? static_cast<size_t>(-1) : static_cast<size_t>(bytes)));
+#endif
+
     Recycler<Tree<PathNode *, int> >::temp_pool.size += amount;
     if (Recycler<Tree<PathNode *, int> >::temp_pool.list) {
         memcpy(new_list, Recycler<Tree<PathNode *, int> >::temp_pool.list, Recycler<Tree<PathNode *, int> >::temp_pool.length * sizeof(Tree<PathNode *, int> *));
@@ -1509,7 +1532,12 @@ int Stack<BRTree<TreeNode<PathNode *, int> *, unsigned long> *>::increase_size(i
     if (amount < 0)
         amount = Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.size ? Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.size : 1;
     unsigned __int64 allocation_size = (unsigned __int64)(unsigned int)(Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.size + amount) * sizeof(BRTree<TreeNode<PathNode *, int> *, unsigned long> *);
+#if defined(_WIN64)
+    BRTree<TreeNode<PathNode *, int> *, unsigned long> **new_list = (BRTree<TreeNode<PathNode *, int> *, unsigned long> **)malloc(allocation_size > (size_t)-1 ? (size_t)-1 : (size_t)allocation_size);
+#else
     BRTree<TreeNode<PathNode *, int> *, unsigned long> **new_list = (BRTree<TreeNode<PathNode *, int> *, unsigned long> **)malloc(allocation_size > 0xffffffffui64 ? (size_t)-1 : (size_t)allocation_size);
+#endif
+
     Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.size += amount;
     if (Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.list) {
         memcpy(new_list, Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.list, Recycler<BRTree<TreeNode<PathNode *, int> *, unsigned long> >::temp_pool.length * sizeof(BRTree<TreeNode<PathNode *, int> *, unsigned long> *));
@@ -1533,7 +1561,12 @@ int Stack<BRTree<PathNode *, unsigned long> *>::increase_size(int amount)
     if (amount < 0)
         amount = Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.size ? Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.size : 1;
     unsigned __int64 bytes = (unsigned __int64)(unsigned int)(Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.size + amount) * sizeof(BRTree<PathNode *, unsigned long> *);
+#if defined(_WIN64)
+    BRTree<PathNode *, unsigned long> **new_list = (BRTree<PathNode *, unsigned long> **)malloc(bytes > (size_t)-1 ? (size_t)-1 : (size_t)bytes);
+#else
     BRTree<PathNode *, unsigned long> **new_list = (BRTree<PathNode *, unsigned long> **)malloc(bytes > 0xffffffffu ? 0xffffffffu : (unsigned int)bytes);
+#endif
+
     Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.size += amount;
     if (Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.list) {
         memcpy(new_list, Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.list, Recycler<BRTree<PathNode *, unsigned long> >::temp_pool.length * sizeof(BRTree<PathNode *, unsigned long> *));
@@ -1560,7 +1593,12 @@ int Stack<BRTree<int, unsigned long> *>::increase_size(int amount)
     unsigned __int64 allocation_size = static_cast<unsigned __int64>(
         static_cast<unsigned int>(Recycler<BRTree<int, unsigned long> >::temp_pool.size + amount)) * sizeof(BRTree<int, unsigned long> *);
     BRTree<int, unsigned long> **new_list = static_cast<BRTree<int, unsigned long> **>(
+#if defined(_WIN64)
+        malloc(allocation_size > (size_t)-1 ? (size_t)-1 : (size_t)allocation_size));
+#else
         malloc(allocation_size > 0xffffffffui64 ? static_cast<size_t>(-1) : static_cast<size_t>(allocation_size)));
+#endif
+
     Recycler<BRTree<int, unsigned long> >::temp_pool.size += amount;
     if (Recycler<BRTree<int, unsigned long> >::temp_pool.list) {
         memcpy(new_list, Recycler<BRTree<int, unsigned long> >::temp_pool.list,
@@ -2212,7 +2250,12 @@ __declspec(noinline) int Stack<RecycledOrderNode *>::increase_size(int amount)
     if (amount < 0)
         amount = Recycler<RecycledOrderNode>::temp_pool.size ? Recycler<RecycledOrderNode>::temp_pool.size : 1;
     unsigned __int64 bytes = (unsigned __int64)(unsigned int)(Recycler<RecycledOrderNode>::temp_pool.size + amount) * sizeof(RecycledOrderNode *);
+#if defined(_WIN64)
+    RecycledOrderNode **new_list = (RecycledOrderNode **)malloc(bytes > (size_t)-1 ? (size_t)-1 : (size_t)bytes);
+#else
     RecycledOrderNode **new_list = (RecycledOrderNode **)malloc(-(unsigned int)((bytes >> 32) != 0) | (unsigned int)bytes);
+#endif
+
     Recycler<RecycledOrderNode>::temp_pool.size += amount;
     if (Recycler<RecycledOrderNode>::temp_pool.list) {
         memcpy(new_list, Recycler<RecycledOrderNode>::temp_pool.list, Recycler<RecycledOrderNode>::temp_pool.length * sizeof(RecycledOrderNode *));
@@ -3868,6 +3911,44 @@ void Unit::kill_group_order(int id)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_Unit.obj_22ca1b84/005e3400.c
 // SOURCE: main/game/unit.cpp:27539
 // STATUS: unowned
+#if defined(_WIN64)
+void Unit::kill_group_move(int id_arg)
+{
+    int order_kind;
+    const GroupOrder *group_order;
+
+    if (orderlist.head_node != 0) {
+        if (orderlist.head_node != 0) {
+            orderlist.current_node = orderlist.head_node->prev;
+            orderlist.current_data = orderlist.current_node->data;
+            orderlist.current_metric = orderlist.current_node->metric;
+        }
+        do {
+            order_kind = orderlist.current_data->is_move();
+            if ((order_kind != 0) &&
+                (order_kind = orderlist.current_data->get_type(), order_kind != 0x15) &&
+                ((order_kind = orderlist.current_data->is_pathed()), order_kind != 0)) {
+                orderlist.current_data->flags &= 0xfe;
+                kill_current_path();
+            }
+
+            group_order = orderlist.current_data->update_group_order();
+            if ((group_order != 0) && (group_order->id == id_arg) &&
+                ((order_kind = const_cast<GroupOrder *>(group_order)->is_move(), order_kind != 0) &&
+                 (order_kind = static_cast<UnitOrder *>(const_cast<GroupOrder *>(group_order))->get_type(), order_kind != 0x15))) {
+                kill_current_order(0);
+            }
+
+            if (orderlist.head_node != 0) {
+                orderlist.current_node = orderlist.current_node->prev;
+                orderlist.current_data = orderlist.current_node->data;
+                orderlist.current_metric = orderlist.current_node->metric;
+            }
+        } while ((orderlist.length != 0) &&
+                 (orderlist.current_node->next != orderlist.head_node));
+    }
+}
+#else
 void Unit::kill_group_move(int id_arg)
 {
     int order_kind;
@@ -3904,6 +3985,8 @@ void Unit::kill_group_move(int id_arg)
                  (orderlist.current_node->next != orderlist.head_node));
     }
 }
+#endif
+
 
 // FUNCTION: riseofnations 0x005e3530 167
 // SYMBOL: Unit::modify_group_order
@@ -4635,7 +4718,7 @@ void Unit::add_patrol_order(UCoord x1, UCoord y1, UCoord x2, UCoord y2, int id, 
     if (size < 2) {
         int grow = 2 - size;
         if (grow > 0) {
-            int increment = order->x_pos.increment < 0 ? size : order->x_pos.increment;
+            int increment = grow_step(order->x_pos);
             if (grow <= increment)
                 grow = increment;
             order->x_pos.SimpleArray<Coord>::increase_size(grow);
@@ -4647,7 +4730,7 @@ void Unit::add_patrol_order(UCoord x1, UCoord y1, UCoord x2, UCoord y2, int id, 
     if (size < 2) {
         int grow = 2 - size;
         if (grow > 0) {
-            int increment = order->y_pos.increment < 0 ? size : order->y_pos.increment;
+            int increment = grow_step(order->y_pos);
             if (grow <= increment)
                 grow = increment;
             order->y_pos.SimpleArray<Coord>::increase_size(grow);
@@ -5321,9 +5404,15 @@ void Unit::do_spec_anim(UnitOrder *ord)
             x.value = order->data3;
             y.value = order->data4;
 
+#if defined(_WIN64)
+            volatile Coord height; // The recovered pointer register was only scratch storage.
+            height.value = 0;
+#else
             ord = order;
             volatile Coord &height = reinterpret_cast<volatile Coord &>(ord);
             height.value = reinterpret_cast<int>(order);
+#endif
+
             new (const_cast<Coord *>(&height)) Coord(
                 MiscAccess::terrain.find_data_z(x, y, 0));
             Coord z = x;
@@ -5870,7 +5959,7 @@ void Unit::do_garrison(UnitOrder *order)
         y.value = objects.lists[target_who].list[target]->y_internal.value ^ STORED_COORDINATE_MASK;
         invalid.value = -1;
         add_move_order(x, y, 1, 0, QUEUE_FIRST, 0,
-                       (int)&objects.lists[target_who].list[target], invalid, invalid);
+                       (int)(intptr_t)&objects.lists[target_who].list[target], invalid, invalid); // Safe: add_move_order ignores its seventh argument.
         MiscAccess::message_win.add_feedback(loc_str_array_orig.list[LSTR_AIRBASE_FULL], -1, RED);
         return;
     }
@@ -6097,7 +6186,7 @@ void Unit::do_group_attack(UnitOrder *order)
     int whom = g->whom;
     int oxx = g->oxx;
     int whose = g->whose;
-    set_angle(g->group_angle, (int)order, 0);
+    set_angle(g->group_angle, (int)(intptr_t)order, 0); // Safe: set_angle ignores its second argument.
     int mandatory = g->mandatory;
 
     if (group == -1) {
@@ -6695,7 +6784,7 @@ void Unit::do_form_change(UnitOrder *ord)
     bool last = orderlist.length == 1;
     form = (char)order->newform;
     if (last) {
-        set_angle(order->angle, (int)ord, 0);
+        set_angle(order->angle, (int)(intptr_t)ord, 0); // Safe: set_angle ignores its second argument.
         single = 1;
     }
     kill_current_order(0);
@@ -7362,7 +7451,7 @@ void Unit::land_plane()
         animation_type = 3;
 
     landing_gpiece = pSubObject->get_gpiece();
-    add_spec_anim_order(0, landing_gpiece, animation_type, (QueuePos)(int)pSubObject);
+    add_spec_anim_order(0, landing_gpiece, animation_type, (QueuePos)(int)(intptr_t)pSubObject); // Safe: add_spec_anim_order ignores QueuePos.
 
     pOrder = nullptr;
     if (orderlist.head_node) {
@@ -8158,6 +8247,98 @@ stop_walking:
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_Unit.obj_22ca1b84/005eb960.c
 // SOURCE: main/game/unit.cpp:23001
 // STATUS: unowned
+#if defined(_WIN64)
+int Unit::find_new_bomber_target(Coord x, Coord y, int target, int target_who, int *new_who)
+{
+    if (unit_masks & 0x40000) {
+        x.value = x_internal.value ^ STORED_COORDINATE_MASK;
+        y.value = y_internal.value ^ STORED_COORDINATE_MASK;
+    }
+    Object *self = this;
+    Objects *search_objects = &GameAccess::objects;
+    int range = constants.bomber_respond_range * 960;
+    if (vector_dist(x.value - (x_internal.value ^ STORED_COORDINATE_MASK),
+                    y.value - (y_internal.value ^ STORED_COORDINATE_MASK)) > range)
+        return -1;
+
+    int best_score = -1;
+    int best_target = -1;
+    int best_who = -1;
+    if (target >= 0) {
+        search_objects->find_builds(x, y, SEARCH_ENEMY, who, range, 0, FILTER_ALL, 0, 0 /* unused argument */, 0);
+        int i = 0;
+        if (objects.find_list.length > 0) {
+            do {
+                Object *obj = objects.find_list.list[i];
+                target_who = obj->who;
+                target = obj->o;
+                int valid = valid_target(target, target_who, 0);
+                search_objects = &GameAccess::objects;
+                if (valid) {
+                    int score = compare_target(target, target_who, 1, 0);
+                    Object *candidate = objects.lists[target_who].list[target];
+                    int dist = vector_dist((candidate->x_internal.value ^ STORED_COORDINATE_MASK) - x.value,
+                                           (candidate->y_internal.value ^ STORED_COORDINATE_MASK) - y.value);
+                    score /= dist / 192 + 1;
+                    search_objects = &GameAccess::objects;
+                    if (best_score < score) {
+                        best_target = target;
+                        best_who = target_who;
+                        best_score = score;
+                    }
+                }
+                ++i;
+            } while (i < objects.find_list.length);
+            if (best_score >= 0) {
+                if (new_who)
+                    *new_who = best_who;
+                return best_target;
+            }
+        }
+    }
+
+    search_objects->find_builds(x, y, SEARCH_ENEMY, who, constants.bomber_respond_range * 192, 0, FILTER_ALL, 0, 0 /* unused argument */, 0);
+    {
+        int i = 0;
+        if (objects.find_list.length > 0) {
+            do {
+                Object *obj = objects.find_list.list[i];
+                target_who = obj->who;
+                target = obj->o;
+                int valid = valid_target(target, target_who, 0);
+                search_objects = &GameAccess::objects;
+                if (valid) {
+                    Object *candidate = objects.lists[target_who].list[target];
+                    int dist = vector_dist(abs((candidate->x_internal.value ^ STORED_COORDINATE_MASK) - x.value),
+                                           abs((candidate->y_internal.value ^ STORED_COORDINATE_MASK) - y.value));
+                    if (dist <= constants.bomber_respond_range * 192) {
+                        int score = compare_target(target, target_who, 1, 0);
+                        candidate = objects.lists[target_who].list[target];
+                        dist = vector_dist((candidate->x_internal.value ^ STORED_COORDINATE_MASK) - x.value,
+                                           (candidate->y_internal.value ^ STORED_COORDINATE_MASK) - y.value);
+                        score /= dist / 192 + 1;
+                        search_objects = &GameAccess::objects;
+                        if (best_score < score) {
+                            best_target = target;
+                            best_who = target_who;
+                            best_score = score;
+                        }
+                    }
+                }
+                ++i;
+            } while (i < objects.find_list.length);
+        }
+    }
+    if (best_score >= 0) {
+        if (new_who)
+            *new_who = best_who;
+        return best_target;
+    }
+    if (new_who)
+        *new_who = -1;
+    return -1;
+}
+#else
 int Unit::find_new_bomber_target(Coord x, Coord y, int target, int target_who, int *new_who)
 {
     if (unit_masks & 0x40000) {
@@ -8248,6 +8429,8 @@ int Unit::find_new_bomber_target(Coord x, Coord y, int target, int target_who, i
         *new_who = -1;
     return -1;
 }
+#endif
+
 
 // FUNCTION: riseofnations 0x005ebc70 873
 // SYMBOL: Unit::find_new_air_target
@@ -8445,7 +8628,7 @@ void Unit::do_cast(UnitOrder *order)
             tx.value = cast_order->x.value;
             ty.value = cast_order->y.value;
         }
-        int range = spelltypes.list[spell]->get_range((int)&spelltypes.list[spell], who, target, target_who);
+        int range = spelltypes.list[spell]->get_range((int)(intptr_t)&spelltypes.list[spell], who, target, target_who); // Safe: get_range ignores its first argument.
         if (range) {
             int dx = (x_internal.value ^ STORED_COORDINATE_MASK) - tx.value;
             int dy = (y_internal.value ^ STORED_COORDINATE_MASK) - ty.value;
@@ -8484,7 +8667,7 @@ void Unit::do_cast(UnitOrder *order)
             }
             Object *object = objects.lists[target_who].list[target];
             set_angle(find_angle((object->x_internal.value ^ STORED_COORDINATE_MASK) - (x_internal.value ^ STORED_COORDINATE_MASK),
-                                 (object->y_internal.value ^ STORED_COORDINATE_MASK) - (y_internal.value ^ STORED_COORDINATE_MASK)), (int)object, 1);
+                                 (object->y_internal.value ^ STORED_COORDINATE_MASK) - (y_internal.value ^ STORED_COORDINATE_MASK)), (int)(intptr_t)object, 1); // Safe: set_angle ignores its second argument.
         }
         UnitAnim anim;
         int reset;
@@ -8780,6 +8963,7 @@ void Unit::do_trade(UnitOrder *order)
     set_anim(CHAR_DEFAULT, 0, 1);
     if ((&supply)[1] < 0) {
         if (!ignore_always) {
+#line 8783
             if (error.report(1, String("Caravan number got assed somewhere"), __LINE__, String(L"Unit.cpp"), &ignore_always, 1))
                 __debugbreak();
         }
@@ -8962,7 +9146,7 @@ void Unit::do_trade(UnitOrder *order)
                     add_move_order(cities.lists[source_who].list[source_city]->x,
                                    cities.lists[source_who].list[source_city]->y,
                                    1, 0, QUEUE_FIRST, 0,
-                                   (int)&cities.lists[source_who].list[source_city], invalid, invalid);
+                                   (int)(intptr_t)&cities.lists[source_who].list[source_city], invalid, invalid); // Safe: add_move_order ignores its seventh argument.
                     return;
                 }
                 route_established = true;
@@ -9595,7 +9779,9 @@ void Unit::do_gather(UnitOrder *order)
     if ((int)farm_type == 1) {
         set_anim(CHAR_SOW, 0, 1);
         if ((o * 7 + GameAccess::game.frame + who) % 256 != 0) return;
+#line 9598
         int dx = GameAccess::rnd(width / 2, "Unit.cpp", __LINE__, 0);
+#line 9599
         int dy = GameAccess::rnd(height / 2, "Unit.cpp", __LINE__, 0);
         mx.value = (tx.value + 1 + dx) * 192 + 96;
         my.value = (ty.value + 1 + dy) * 192 + 96;
@@ -9611,6 +9797,7 @@ void Unit::do_gather(UnitOrder *order)
         ux.value = 1;
         static unsigned char ignore_always;
         if (!ignore_always) {
+#line 9614
             if (error.report(0, String("Invalid farming location?"), __LINE__,
                              String(L"Unit.cpp"), &ignore_always, 1))
                 __debugbreak();
@@ -9635,7 +9822,9 @@ void Unit::do_gather(UnitOrder *order)
     }
 
     {
+#line 9638
         int dx = GameAccess::rnd(width, "Unit.cpp", __LINE__, 0);
+#line 9639
         int dy = GameAccess::rnd(height, "Unit.cpp", __LINE__, 0);
         mx.value = (tx.value + dx) * 192 + 96;
         my.value = (ty.value + dy) * 192 + 96;
@@ -9752,6 +9941,7 @@ void Unit::do_non_flat_gather(GatherOrder *order)
                     if ((sx < 0 || sy < 0 ||
                          world.tile_xs <= sx || world.tile_ys <= sy) &&
                         !ignore_always) {
+#line 9755
                         if (error.report(0, String("GET PANCAKE."), __LINE__,
                                          String(L"Unit.cpp"), &ignore_always, 2))
                             __debugbreak();
@@ -9798,6 +9988,7 @@ void Unit::do_non_flat_gather(GatherOrder *order)
                 if ((tx.value < 0 || ty.value < 0 ||
                      world.tile_xs <= tx.value || world.tile_ys <= ty.value) &&
                     !ignore_always) {
+#line 9801
                     if (error.report(0, String("FIND PANCAKE."), __LINE__,
                                      String(L"Unit.cpp"), &ignore_always, 2))
                         __debugbreak();
@@ -9827,6 +10018,7 @@ void Unit::do_non_flat_gather(GatherOrder *order)
                  world.tile_xs <= order->tx.value ||
                  world.tile_ys <= order->ty.value) &&
                 !ignore_always) {
+#line 9830
                 if (error.report(0, String("FIND PANCAKE!"), __LINE__,
                                  String(L"Unit.cpp"), &ignore_always, 2))
                     __debugbreak();
@@ -10044,6 +10236,7 @@ void Unit::do_non_flat_gather(GatherOrder *order)
         if (doober < 0) {
             static unsigned char ignore_always;
             if ((tx.value < 0 || ty.value < 0) && !ignore_always) {
+#line 10047
                 if (error.report(0, String("GET PANCAKE!"), __LINE__,
                                  String(L"Unit.cpp"), &ignore_always, 2))
                     __debugbreak();
@@ -10809,8 +11002,8 @@ int Unit::think_spellcaster()
         if (mana() < mana_burn + GameAccess::spelltypes.list[0x277]->mana)
             return 0;
         SpellType **p = &GameAccess::spelltypes.list[0x277];
-        int range = (*p)->get_range((int)p, who, -1, -1);
-        target = GameAccess::objects.find(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_INDEX_SEARCH_ALL, who, range, (int)p, FILTER_SPELL_TARGET, 0x277, who, search_filter, search_arg1, search_arg2, 0);
+        int range = (*p)->get_range((int)(intptr_t)p, who, -1, -1); // Safe: get_range ignores its first argument.
+        target = GameAccess::objects.find(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_INDEX_SEARCH_ALL, who, range, (int)(intptr_t)p, FILTER_SPELL_TARGET, 0x277, who, search_filter, search_arg1, search_arg2, 0); // Safe: find ignores its sixth argument.
         if (target < 0)
             return 0;
         add_cast_order(target, GameAccess::objects.find_who, x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, 0x277, QUEUE_FIRST, 0);
@@ -10832,8 +11025,8 @@ int Unit::think_spellcaster()
         if (GameAccess::spelltypes.list[0x277]->is_castable(o, who, 0)
             && mana_burn + GameAccess::spelltypes.list[0x277]->mana <= mana()) {
             SpellType **p = &GameAccess::spelltypes.list[0x277];
-            int range = (*p)->get_range((int)p, who, -1, -1);
-            target = GameAccess::objects.find(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_FRIENDLY, who, range * 5, (int)p, FILTER_SPELL_TARGET, 0x277, who, search_filter, search_arg1, search_arg2, 0);
+            int range = (*p)->get_range((int)(intptr_t)p, who, -1, -1); // Safe: get_range ignores its first argument.
+            target = GameAccess::objects.find(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_FRIENDLY, who, range * 5, (int)(intptr_t)p, FILTER_SPELL_TARGET, 0x277, who, search_filter, search_arg1, search_arg2, 0); // Safe: find ignores its sixth argument.
             if (target >= 0) {
                 spell = 0x277;
                 add_cast_order(target, GameAccess::objects.find_who, x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, spell, QUEUE_FIRST, 0);
@@ -10843,8 +11036,8 @@ int Unit::think_spellcaster()
         if (GameAccess::spelltypes.list[0x275]->is_castable(o, who, 0)
             && mana_burn + GameAccess::spelltypes.list[0x275]->mana <= mana()) {
             SpellType **p = &GameAccess::spelltypes.list[0x275];
-            int range = (*p)->get_range((int)p, who, -1, -1);
-            target = GameAccess::objects.find_unit(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_ENEMY, who, range * 5, 0, FILTER_SPELL_TARGET, 0x275, who, FILTER_COMBAT, 0, 0, (int)p);
+            int range = (*p)->get_range((int)(intptr_t)p, who, -1, -1); // Safe: get_range ignores its first argument.
+            target = GameAccess::objects.find_unit(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_ENEMY, who, range * 5, 0, FILTER_SPELL_TARGET, 0x275, who, FILTER_COMBAT, 0, 0, (int)(intptr_t)p); // Safe: find_unit ignores its last argument.
             if (target >= 0) {
                 spell = 0x275;
                 add_cast_order(target, GameAccess::objects.find_who, x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, spell, QUEUE_FIRST, 0);
@@ -10889,8 +11082,8 @@ int Unit::think_spellcaster()
     if (GameAccess::spelltypes.list[0x281]->is_castable(o, who, 0)
         && mana_burn + GameAccess::spelltypes.list[0x281]->mana <= mana()) {
         SpellType **p = &GameAccess::spelltypes.list[0x281];
-        int range = (*p)->get_range((int)p, who, -1, -1);
-        target = GameAccess::objects.find_unit(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_ENEMY, who, range, 0, FILTER_SPELL_TARGET, 0x281, who, FILTER_COMBAT, 0, 0, (int)p);
+        int range = (*p)->get_range((int)(intptr_t)p, who, -1, -1); // Safe: get_range ignores its first argument.
+        target = GameAccess::objects.find_unit(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_ENEMY, who, range, 0, FILTER_SPELL_TARGET, 0x281, who, FILTER_COMBAT, 0, 0, (int)(intptr_t)p); // Safe: find_unit ignores its last argument.
         if (target >= 0) {
             spell = 0x281;
             add_cast_order(target, GameAccess::objects.find_who, x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, spell, QUEUE_FIRST, 0);
@@ -10908,8 +11101,8 @@ int Unit::think_spellcaster()
         return 0;
     {
         SpellType **p = &GameAccess::spelltypes.list[0x277];
-        int range = (*p)->get_range((int)p, who, -1, -1);
-        target = GameAccess::objects.find(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_INDEX_SEARCH_ALL, who, range, (int)p, FILTER_SPELL_TARGET, 0x277, who, search_filter, search_arg1, search_arg2, 0);
+        int range = (*p)->get_range((int)(intptr_t)p, who, -1, -1); // Safe: get_range ignores its first argument.
+        target = GameAccess::objects.find(x_internal ^ STORED_COORDINATE_MASK, y_internal ^ STORED_COORDINATE_MASK, SEARCH_INDEX_SEARCH_ALL, who, range, (int)(intptr_t)p, FILTER_SPELL_TARGET, 0x277, who, search_filter, search_arg1, search_arg2, 0); // Safe: find ignores its sixth argument.
         if (target < 0)
             return 0;
     }
@@ -11446,7 +11639,7 @@ int Unit::think_civilian_transport(int peasant)
             int region_index = 1;
             int region_offset = 0x88;
             Region *next_region = regionBase + 1;
-            int region_base_address = (int)regionBase;
+            intptr_t region_base_address = (intptr_t)regionBase;
 
             do {
                 Region *candidate_region = regionBase + region_index;
@@ -11742,6 +11935,253 @@ int Unit::think_merchant()
 // STATUS: unowned
 
 
+#if defined(_WIN64)
+int __thiscall Unit::think_fish(void)
+{
+    int resources[6];
+    int *coordinate_table;
+    bool eligible;
+    int origin_x;
+    int origin_y;
+    int score_or_destination_x;
+    int random_or_destination_y;
+    int move_angle;
+    UnitOrder *allocated_order;
+    unsigned int schedule_or_y_sign;
+    unsigned int x_sign;
+    int selected_offset;
+    unsigned int encoded_x;
+    unsigned int occupant_or_delta_x;
+    int current_region;
+    TCoord tile_y_or_best_score;
+    TCoord tile_x_or_reward;
+    int candidate_index;
+    int best_candidate = 0;
+    Unit *best_candidate_or_unit;
+    WCoord candidate_y;
+    WCoord candidate_x;
+    Coord coord1;
+    Coord coord2;
+
+    if (((static_cast<UnitType *>(this->ptype)->unit_flags2 & 4) != 0) &&
+        ((this->unit_masks & 0x80000) == 0))
+    {
+        schedule_or_y_sign = (this->o + GameAccess::game.frame) & 0x800003ff;
+        eligible = schedule_or_y_sign == 0;
+        if (static_cast<int>(schedule_or_y_sign) < 0)
+            eligible = ((schedule_or_y_sign - 1 | 0xfffffc00) == 0xffffffff);
+        if (!eligible)
+            return 0;
+
+        coord1.value = -1;
+        coord2.value = -1;
+        score_or_destination_x = static_cast<UnitData *>(this)->calc_gather(
+            &this->rare, &tile_y_or_best_score.value, &this->good_obj, resources,
+            nullptr, nullptr, 1, 1, coord1, coord2);
+        if (tile_y_or_best_score.value == 0)
+            this->unit_masks &= 0xffffffdf;
+        else
+            this->unit_masks |= 0x20;
+        if (score_or_destination_x != 0)
+            return 0;
+    }
+
+    coordinate_table = div_3_table;
+    tile_y_or_best_score.value =
+        coordinate_table[static_cast<int>(this->y_internal.value ^ STORED_COORDINATE_MASK) >> 6];
+    tile_x_or_reward.value =
+        coordinate_table[static_cast<int>(this->x_internal.value ^ STORED_COORDINATE_MASK) >> 6];
+    current_region = GameAccess::world.get_tregion(tile_x_or_reward, tile_y_or_best_score);
+
+    tile_y_or_best_score.value = 0;
+    best_candidate = 0;
+    candidate_index = 0;
+
+    do
+    {
+        candidate_x.value =
+            move_x[candidate_index] +
+            coordinate_table[static_cast<int>(this->x_internal.value ^ STORED_COORDINATE_MASK) >> 8];
+        candidate_y.value =
+            move_y[candidate_index] +
+            div_3_table[static_cast<int>(this->y_internal.value ^ STORED_COORDINATE_MASK) >> 8];
+
+        if (candidate_x.value >= 0 && candidate_y.value >= 0 &&
+            candidate_x.value < GameAccess::world.xs &&
+            candidate_y.value < GameAccess::world.ys)
+        {
+            WData *tile = &GameAccess::world.wdata[
+                GameAccess::world.xs * candidate_y.value + candidate_x.value];
+
+            if ((tile->flags & 0x100) == 0)
+            {
+                char land_type = tile->land;
+                eligible = false;
+                if (land_type == '\x02' || land_type == '\x01')
+                    eligible = true;
+
+                if (eligible && tile->region == current_region)
+                {
+                    tile_x_or_reward.value = tile->down;
+                    occupant_or_delta_x = static_cast<unsigned short>(tile->down_who);
+                    score_or_destination_x = GameAccess::objects.find_good_at(
+                        candidate_x, candidate_y, this->who, 0, 0);
+
+                    if (score_or_destination_x < 0)
+                    {
+                        tile_x_or_reward.value = 0;
+                    }
+                    else
+                    {
+                        if (tile_x_or_reward.value >= 0 &&
+                            static_cast<short>(occupant_or_delta_x) < 8 &&
+                            tile_x_or_reward.value != this->o)
+                            goto loop_continue;
+                        tile_x_or_reward.value = 1000000;
+                    }
+
+                    encoded_x = this->x_internal.value;
+                    occupant_or_delta_x =
+                        div_3_table[static_cast<int>(encoded_x ^ STORED_COORDINATE_MASK) >> 8] -
+                        candidate_x.value;
+                    schedule_or_y_sign =
+                        (div_3_table[static_cast<int>(
+                             static_cast<unsigned int>(this->y_internal.value) ^
+                             STORED_COORDINATE_MASK) >> 8] -
+                         candidate_y.value) >> 31;
+
+                    if (static_cast<int>(
+                            (((div_3_table[static_cast<int>(
+                                  static_cast<unsigned int>(this->y_internal.value) ^
+                                  STORED_COORDINATE_MASK) >> 8] -
+                               candidate_y.value) ^
+                              schedule_or_y_sign) -
+                             schedule_or_y_sign) +
+                            ((occupant_or_delta_x ^
+                              (static_cast<int>(occupant_or_delta_x) >> 31)) -
+                             (static_cast<int>(occupant_or_delta_x) >> 31))) < 1)
+                    {
+                        score_or_destination_x = 1;
+                    }
+                    else
+                    {
+                        schedule_or_y_sign =
+                            (div_3_table[static_cast<int>(
+                                 static_cast<unsigned int>(this->y_internal.value) ^
+                                 STORED_COORDINATE_MASK) >> 8] -
+                             candidate_y.value) >> 31;
+                        x_sign =
+                            (div_3_table[static_cast<int>(encoded_x ^ STORED_COORDINATE_MASK) >> 8] -
+                             candidate_x.value) >> 31;
+                        score_or_destination_x =
+                            ((div_3_table[static_cast<int>(
+                                  static_cast<unsigned int>(this->y_internal.value) ^
+                                  STORED_COORDINATE_MASK) >> 8] -
+                              candidate_y.value) ^
+                             schedule_or_y_sign) -
+                                schedule_or_y_sign +
+                            ((div_3_table[static_cast<int>(encoded_x ^ STORED_COORDINATE_MASK) >> 8] -
+                              candidate_x.value) ^
+                             x_sign) -
+                                x_sign;
+                    }
+
+                    score_or_destination_x = tile_x_or_reward.value / score_or_destination_x;
+                    random_or_destination_y = GameAccess::game_random.get(0, 0xffff);
+                    score_or_destination_x = score_or_destination_x + random_or_destination_y % 0x3c + candidate_index;
+                    if (tile_y_or_best_score.value < score_or_destination_x)
+                    {
+                        best_candidate = candidate_index;
+                        tile_y_or_best_score.value = score_or_destination_x;
+                    }
+                }
+            }
+        }
+
+    loop_continue:
+        ++candidate_index;
+        coordinate_table = div_3_table;
+        if (candidate_index > 0x120)
+        {
+            selected_offset = best_candidate;
+            if (best_candidate > 0x120)
+            {
+                score_or_destination_x = GameAccess::game_random.get(0, 0xffff);
+                selected_offset = score_or_destination_x % 0x79 + 0x19;
+            }
+
+            score_or_destination_x = move_x[selected_offset];
+            random_or_destination_y = move_y[selected_offset];
+            origin_x =
+                div_3_table[static_cast<int>(this->x_internal.value ^ STORED_COORDINATE_MASK) >> 8];
+            origin_y =
+                div_3_table[static_cast<int>(this->y_internal.value ^ STORED_COORDINATE_MASK) >> 8];
+
+            if (score_or_destination_x + origin_x == origin_x && origin_y + random_or_destination_y == origin_y)
+            {
+                if (((static_cast<UnitType *>(this->ptype)->unit_flags2 & 4) != 0) &&
+                    ((this->unit_masks & 0x80000) != 0))
+                {
+                    coord1.value = -1;
+                    coord2.value = -1;
+                    this->add_cast_order(
+                        -1, -1, coord1, coord2, 0x28c, QUEUE_FIRST, 0);
+                    return 1;
+                }
+                return 0;
+            }
+
+            best_candidate_or_unit = units.lists[this->who].list[this->o];
+            move_angle = find_angle(
+                (score_or_destination_x + origin_x) * 0x300 + 0x180 -
+                    (best_candidate_or_unit->x_internal.value ^ STORED_COORDINATE_MASK),
+                (origin_y + random_or_destination_y) * 0x300 + 0x180 -
+                    (best_candidate_or_unit->y_internal.value ^ STORED_COORDINATE_MASK));
+            random_or_destination_y =
+                div_3_table[((origin_y + random_or_destination_y) * 0x300 + 0x180) >> 4];
+            score_or_destination_x =
+                div_3_table[((score_or_destination_x + origin_x) * 0x300 + 0x180) >> 4];
+
+            best_candidate_or_unit->unit_masks &= 0xfbffffff;
+            best_candidate_or_unit->path.length = 0;
+            best_candidate_or_unit->close_orders(0);
+            best_candidate_or_unit->clear_partial_path();
+            best_candidate_or_unit->update_action();
+
+            allocated_order = ordmgr.get_obj(MOVE_TO);
+            MoveOrder *move = allocated_order->update_move_order();
+            random_or_destination_y = random_or_destination_y * 0x30 + 0x18;
+            score_or_destination_x = score_or_destination_x * 0x30 + 0x18;
+            move->x.value = score_or_destination_x;
+            move->y.value = random_or_destination_y;
+            move->angle = move_angle;
+            move->dest = 0;
+            move->dest_x.value = score_or_destination_x;
+            move->dest_y.value = random_or_destination_y;
+            move->last_x.value = -1;
+            move->last_y.value = -1;
+            move->flags &= ~1;
+            move->off_x =
+                static_cast<short>(move->x.value) +
+                static_cast<short>(move->x.value / 0x300) * -0x300;
+            move->off_y =
+                static_cast<short>(move->y.value) +
+                static_cast<short>(move->y.value / 0x300) * -0x300;
+            move->orig_x.value = -1;
+            move->orig_y.value = -1;
+            move->pause = 0;
+            move->retry = 0;
+            move->timer = 0;
+            move->facing = -1;
+            move->flags &= ~4;
+            move->flags &= ~0x20;
+            best_candidate_or_unit->orderlist.add(static_cast<UnitOrder *>(move));
+            best_candidate_or_unit->update_action();
+            return 1;
+        }
+    } while (true);
+}
+#else
 int __thiscall Unit::think_fish(void)
 {
     int resources[6];
@@ -11986,6 +12426,8 @@ int __thiscall Unit::think_fish(void)
         }
     } while (true);
 }
+#endif
+
 
 // FUNCTION: riseofnations 0x005f5170 1245
 // SYMBOL: Unit::find_gather_spot
@@ -12135,6 +12577,22 @@ int Unit::think_caravan(int force)
             return 0;
         }
     }
+#if defined(_WIN64)
+    city_search = &GameAccess::objects;
+    CoordValue coord1 = { x_internal.value ^ STORED_COORDINATE_MASK };
+    CoordValue coord2 = { y_internal.value ^ STORED_COORDINATE_MASK };
+    city_result = city_search->find_city(coord1.coord, coord2.coord,
+                               SEARCH_INDEX_SEARCH_ALLIED, (unsigned int)who,
+                               0, 0, FILTER_CAN_TRADE, 0, 0);
+    if (city_result >= 0) {
+        City *city = cities.lists[GameAccess::objects.find_who].list[city_result];
+        if ((city->city_flags & 1) != 0) {
+            add_trade_order(city->o, city->who, -1, -1, QUEUE_NEW, 0);
+            return 1;
+        }
+    }
+
+#else
     city_search = (ObjectsData *)(y_internal.value ^ STORED_COORDINATE_MASK);
     CoordValue coord1 = { x_internal.value ^ STORED_COORDINATE_MASK };
     CoordValue coord2 = { (int)city_search };
@@ -12148,6 +12606,8 @@ int Unit::think_caravan(int force)
                         -1, -1, QUEUE_NEW, 0);
         return 1;
     }
+
+#endif
     return 0;
 }
 
@@ -13004,16 +13464,31 @@ void Unit::go_to_unit(int ox, int whom, int orders)
 
     if (o >= 0)
     {
+#if defined(_WIN64)
+        Unit** list = units.lists[who].list;
+#else
         Unit** list = (&units.lists[0].list)[7 * who];
+#endif
+
         do
         {
             list[o]->unit_masks |= 4u;
+#if defined(_WIN64)
+            list = units.lists[who].list;
+#else
             list = (&units.lists[0].list)[7 * who];
+#endif
+
             o = list[o]->o_down;
         } while (o >= 0);
     }
 
+#if defined(_WIN64)
+    Object* object = GameAccess::objects.lists[whom].list[ox];
+#else
     Object* object = (&GameAccess::objects.lists[0].list)[7 * whom][ox];
+#endif
+
     int target_y = object->y_internal.value ^ STORED_COORDINATE_MASK;
     int target_x = object->x_internal.value ^ STORED_COORDINATE_MASK;
 
@@ -13908,7 +14383,12 @@ void Unit::explore_goody()
     int y = y_internal.value ^ STORED_COORDINATE_MASK;
     message_x.value = x;
     message_y.value = y;
+#if defined(_WIN64)
+    int goody = GameAccess::objects.find_goody_at(message_x, message_y, x);
+#else
     int goody = ((ObjectsData *)x)->find_goody_at(message_x, message_y, x);
+#endif
+
     if (goody >= 0) {
         Item *item = items.list[goody];
         message_x.value = item->x_internal.value ^ STORED_COORDINATE_MASK;
@@ -14004,7 +14484,7 @@ void Unit::explore_goody()
             bubble->who = bubbleWho;
             TeamColor *teamColor = &team_colors.list[leaders.list[(unsigned char)who].team_color];
             Color neon = teamColor->get_neon();
-            MiscAccess::message_win.add_message(msg, message_x, message_y, 1, neon, message_type, (int)teamColor, 0, bubble, (int)teamColor);
+            MiscAccess::message_win.add_message(msg, message_x, message_y, 1, neon, message_type, (int)(intptr_t)teamColor, 0, bubble, (int)(intptr_t)teamColor); // Safe: add_message ignores delta_time and doober.
         }
     }
 }
@@ -14156,6 +14636,7 @@ int Unit::resolve_unit_collision(Coord, Coord)
             static unsigned char ignore_always;
 
             if (!dx && !dy && !ignore_always) {
+#line 14159
                 if (error.report(0, String("Collided in my space?"), __LINE__,
                                  String(L"Unit.cpp"), &ignore_always, 1))
                     __debugbreak();
@@ -14554,14 +15035,14 @@ int Unit::detect_boat_collision(Coord x, Coord y, int mutual)
         TCoord tile_x, tile_y;
         tile_x.value = div_3_table[new_x.value >> 6];
         tile_y.value = div_3_table[new_y.value >> 6];
-        if (other->invalid_loc(tile_x, tile_y, 0, 0, 0, 0, 0, (int)&new_y) == 0) {
+        if (other->invalid_loc(tile_x, tile_y, 0, 0, 0, 0, 0, (int)(intptr_t)&new_y) == 0) { // Safe: invalid_loc ignores its last argument.
             other->set_new_location(new_x, new_y, 0, 0);
             if (mutual != 0 && (other_circles == 1 || domain == 0)) {
                 int orders = other->orderlist.length;
                 other->collide_o = o;
                 other->collide_who = who;
                 if (orders == 0) {
-                    other->set_angle((int)push_angle, (int)this, 0);
+                    other->set_angle((int)push_angle, (int)(intptr_t)this, 0); // Safe: set_angle and is_in_range ignore this argument.
                     Guy *guy = other->guys.list[0];
                     unsigned long turn;
                     guy->turn_angles(push_angle, &turn, 1, 1);
@@ -15523,11 +16004,11 @@ int Unit::resolve_block()
     TCoord &tCoord2 = *(TCoord *)(div_3_table + path_y);
     blocked_object = invalid_loc(tCoord1, tCoord2, 0, 0, 0, 0, 0, blocking_state);
     if (blocked_object != 0) {
-        blocked_object = invalid_loc(tCoord1, tCoord2, 0, 0, 1, 0, 0, (int)this);
+        blocked_object = invalid_loc(tCoord1, tCoord2, 0, 0, 1, 0, 0, (int)(intptr_t)this); // Safe: invalid_loc and issue_unqueue ignore this argument.
         if (blocked_object == 0) {
             blocked_object = GameAccess::objects.find_any_building_at(
-                tCoord1, tCoord2, (SearchIndexBH)(int)div_3_table,
-                (int)(unsigned char)who, FILTER_ALL, 0, (int)div_3_table);
+                tCoord1, tCoord2, (SearchIndexBH)(int)(intptr_t)div_3_table, // Safe: find_any_building_at ignores search.
+                (int)(unsigned char)who, FILTER_ALL, 0, (int)(intptr_t)div_3_table); // Safe: FILTER_ALL bypasses the filter arguments.
             if (-1 < blocked_object) {
                 player = (unsigned int)(unsigned char)who;
                 building_player = GameAccess::objects.find_who;
@@ -16732,7 +17213,7 @@ int Unit::find_melee_target(int radius, int *whom, int facing, int act, int filt
                (unit_masks2 & 0x20000) ||
                !(units.lists[captain_who].list[captain]->unit_masks & 0x2000000) ||
                (units.lists[captain_who].list[captain]->unit_masks2 & 0x20000))) ||
-             is_in_range(target, target_who, (int)this, 0))) {
+             is_in_range(target, target_who, (int)(intptr_t)this, 0))) { // Safe: is_in_range ignores its third argument.
             if (act) {
                 QueuePos queue;
                 if (order_type() == ATTACK_TO ||
@@ -17200,7 +17681,7 @@ int Unit::find_open_slots(int ox, int whom, SimpleArray<CoordData> *open)
 
             ++x_steps;
             ++y_steps;
-            if ((int)x_steps >= (int)(orthog_x + 5))
+            if ((intptr_t)x_steps >= (intptr_t)(orthog_x + 5))
                 return found;
 
             x += *x_steps * step;
@@ -17215,14 +17696,14 @@ int Unit::find_open_slots(int ox, int whom, SimpleArray<CoordData> *open)
 
             ++x_steps;
             ++y_steps;
-            if ((int)x_steps >= (int)(orthog_x + 5))
+            if ((intptr_t)x_steps >= (intptr_t)(orthog_x + 5))
                 return found;
 
             x += *x_steps * step;
             y += *y_steps * step;
         }
 
-        if ((int)x_steps >= (int)(orthog_x + 5))
+        if ((intptr_t)x_steps >= (intptr_t)(orthog_x + 5))
             return found;
     } while (true);
 }
@@ -18024,7 +18505,12 @@ int Unit::check_idle()
             set_angle(trench_angle, frame_mod, 0);
     }
     if ((unit_masks2 & 0x800) && idle >= GameAccess::constants.americans_marine_entrench && !(unit_masks & 0x2000000)) {
+#if defined(_WIN64)
+        reinterpret_cast<GraphicEvents &>(::graphic_events).add_entrench(who, o);
+#else
         ((GraphicEvents *)(unsigned int)idle)->add_entrench(who, o);
+#endif
+
         unit_masks |= 0x2000000;
         unit_masks2 |= 0x20000;
         trench_angle = angle;
@@ -18252,7 +18738,7 @@ int Unit::find_merchant_spot(Coord origin_x, Coord origin_y, int rad, TCoord *mx
                     candidate_y.value < GameAccess::world.tile_ys) {
                     location_result = good_merchant_spot(candidate_x, candidate_y);
                     if (location_result != 0) {
-                        location_result = invalid_loc(candidate_x, candidate_y, 0, 0, 0, 0, 0, (int)this);
+                        location_result = invalid_loc(candidate_x, candidate_y, 0, 0, 0, 0, 0, (int)(intptr_t)this); // Safe: invalid_loc and issue_unqueue ignore this argument.
                         if (location_result == 0) {
                             location_result = detect_unit_collision(
                                 Coord(candidate_x.value * 0xc0),
@@ -19139,7 +19625,12 @@ void Unit::plunder(int ox, int whom, int aztecs, int despot)
         TypeIndex resource_type = BASE_GOODTYPES;
         Unit *plunderUnit = units.lists[plunder_player].list[despot];
 
+#if defined(_WIN64)
+        UnitType *refund_type = static_cast<UnitType *>(plunderUnit->ptype);
+#else
         aztecs = (int)plunderUnit->ptype;
+#endif
+
 
         if (plunderUnit->is(0x42, 0) != 0)
         {
@@ -19161,8 +19652,13 @@ void Unit::plunder(int ox, int whom, int aztecs, int despot)
                 }
             }
 
+#if defined(_WIN64)
+            refund_type = GameAccess::unittypes.list[plunderUnit->former_type];
+#else
             aztecs = (int)GameAccess::unittypes.list[
                 plunderUnit->former_type];
+#endif
+
         }
 
         do
@@ -19170,7 +19666,12 @@ void Unit::plunder(int ox, int whom, int aztecs, int despot)
             plunder_amount = leaders.list[whom].type_avail(resource_type, 1);
             if (plunder_amount != 0)
             {
+#if defined(_WIN64)
+                plunder_amount = refund_type->get_cost(
+#else
                 plunder_amount = ((UnitType *)aztecs)->get_cost(
+#endif
+
                     resource_type, who, -1, -1, 1, 1, (TypeIndex)-1);
                 plunder_amount = ((GameAccess::constants.inca_refund * plunder_amount) / 100);
 
@@ -19211,7 +19712,7 @@ void Unit::plunder(int ox, int whom, int aztecs, int despot)
                 resource_message,
                 Coord(messageX ^ STORED_COORDINATE_MASK),
                 Coord(messageY ^ STORED_COORDINATE_MASK),
-                0, team_color_value->get_neon(), 1, (int)team_color_value, 0, bubble, (int)team_color_value);
+                0, team_color_value->get_neon(), 1, (int)(intptr_t)team_color_value, 0, bubble, (int)(intptr_t)team_color_value); // Safe: add_message ignores delta_time and doober.
 
             sound_global.play(SoundGlobalCat::S_CARAVAN_PLUNDERED);
         }
@@ -19489,7 +19990,7 @@ void Unit::plunder(int ox, int whom, int aztecs, int despot)
         plunder_message,
         Coord(player_or_message_x ^ STORED_COORDINATE_MASK),
         Coord(messageY ^ STORED_COORDINATE_MASK),
-        0, team_color_value->get_neon(), 1, (int)team_color_value, 0, bubble, (int)team_color_value);
+        0, team_color_value->get_neon(), 1, (int)(intptr_t)team_color_value, 0, bubble, (int)(intptr_t)team_color_value); // Safe: add_message ignores delta_time and doober.
 
     sound_global.play(SoundGlobalCat::S_CARAVAN_PLUNDERED);
 }
@@ -20165,7 +20666,7 @@ int UnitData::is_modern_infantry() const
 void UnitOut::issue_unqueue() const
 {
     if ((GameAccessConst::gamec.semaphore.ptr[0] & 0x10) == 0) {
-        ((CommandManager *)&::command_manager)->issue_unqueue(this, (int)this);
+        ((CommandManager *)&::command_manager)->issue_unqueue(this, (int)(intptr_t)this); // Safe: invalid_loc and issue_unqueue ignore this argument.
     }
 }
 
@@ -20373,6 +20874,85 @@ int UnitData::invalid_loc(TCoord tile_x, TCoord tile_y, int terrain_only, int ig
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_Unit.obj_22ca1b84/00608040.c
 // SOURCE: main/game/unit.cpp:2816
 // STATUS: unowned
+#if defined(_WIN64)
+void UnitData::get_final_loc(Coord *to_x, Coord *to_y) const
+{
+    UnitData *pThis = const_cast<UnitData *>(this);
+    UnitOrder *order;
+    const TargetOrder *target_order;
+    const MoveOrder *move_order;
+    Object *pObject;
+    bool found;
+    int target_result;
+    int target_player;
+    int order_index;
+    unsigned int destination_y;
+    unsigned int destination_x;
+
+    found = false;
+    destination_y = 0xffffffff;
+    order_index = 0;
+#if defined(_WIN64)
+    target_result = pThis->orderlist.head_node != nullptr;
+#else
+    target_result = reinterpret_cast<int>(pThis->orderlist.head_node);
+#endif
+
+    destination_x = 0xffffffff;
+    if (target_result != 0) {
+        pThis->orderlist.current_node = pThis->orderlist.head_node;
+        pThis->orderlist.current_data = pThis->orderlist.current_node->data;
+        pThis->orderlist.current_metric = pThis->orderlist.current_node->metric;
+    }
+    do {
+        order = pThis->orderlist.current_data;
+        order_index = order_index + 1;
+        if ((order != 0) && (pThis->orderlist.length != 0)) {
+            target_result = order->is_move();
+            if (target_result == 0) {
+                target_result = order->is_targeted();
+                if (target_result != 0) {
+                    target_order = order->get_target_order();
+                    target_result = target_order->ox;
+                    target_order = order->get_target_order();
+                    target_player = target_order->whom;
+                    if ((target_result >= 0) && (target_player >= 0)) {
+                        pObject = objects.lists[target_player].list[target_result];
+                        if ((pObject->flags & 1) != 0) {
+                            destination_x = pObject->x_internal.value ^ STORED_COORDINATE_MASK;
+                            destination_y = pObject->y_internal.value ^ STORED_COORDINATE_MASK;
+                            found = true;
+                        }
+                    }
+                }
+            }
+            else {
+                move_order = order->get_move_order();
+                destination_x = move_order->x.value;
+                move_order = order->get_move_order();
+                found = true;
+                destination_y = move_order->y.value;
+            }
+        }
+        if (pThis->orderlist.head_node != 0) {
+            pThis->orderlist.current_node = pThis->orderlist.current_node->next;
+            pThis->orderlist.current_data = pThis->orderlist.current_node->data;
+            pThis->orderlist.current_metric = pThis->orderlist.current_node->metric;
+        }
+    } while ((!found) && (order_index < pThis->orderlist.length));
+    target_result = invalid_loc(*reinterpret_cast<TCoord *>(div_3_table + (static_cast<int>(destination_x) >> 6)),
+                        *reinterpret_cast<TCoord *>(div_3_table + (static_cast<int>(destination_y) >> 6)),
+                        1, 0, 0, 0, 0, static_cast<int>(destination_y) >> 6);
+    if (target_result == 0) {
+        to_x->value = destination_x;
+        to_y->value = destination_y;
+        return;
+    }
+    destination_x = y_internal.value;
+    to_x->value = x_internal.value ^ STORED_COORDINATE_MASK;
+    to_y->value = destination_x ^ STORED_COORDINATE_MASK;
+}
+#else
 void UnitData::get_final_loc(Coord *to_x, Coord *to_y) const
 {
     UnitData *pThis = const_cast<UnitData *>(this);
@@ -20389,7 +20969,12 @@ void UnitData::get_final_loc(Coord *to_x, Coord *to_y) const
     found = false;
     destination_y = 0xffffffff;
     order_index = 0;
+#if defined(_WIN64)
+    target_result = pThis->orderlist.head_node != nullptr;
+#else
     target_result = reinterpret_cast<int>(pThis->orderlist.head_node);
+#endif
+
     destination_x = 0xffffffff;
     if (target_result != 0) {
         pThis->orderlist.current_node = pThis->orderlist.head_node;
@@ -20444,6 +21029,8 @@ void UnitData::get_final_loc(Coord *to_x, Coord *to_y) const
     to_x->value = x_internal.value ^ STORED_COORDINATE_MASK;
     to_y->value = destination_x ^ STORED_COORDINATE_MASK;
 }
+#endif
+
 
 // FUNCTION: riseofnations 0x006081f0 19
 // SYMBOL: UnitData::next_action_type
@@ -21973,7 +22560,12 @@ UnitOrder * Unit::update_action()
     }
 
     if (this->orderlist.head_node != 0) {
+#if defined(_WIN64)
+        order_kind = this->orderlist.head_node->prev != nullptr;
+#else
         order_kind = reinterpret_cast<int>(this->orderlist.head_node->prev);
+#endif
+
         this->orderlist.current_node = this->orderlist.head_node->prev;
         this->orderlist.current_data = this->orderlist.current_node->data;
         this->orderlist.current_metric = this->orderlist.current_node->metric;
@@ -22287,7 +22879,7 @@ void UnitData::log_data(Log *log) const
         log->say(String(L"good_obj"), EMPTY_STRING, (int)good_obj, 0, 0, 0, 0, 0, 0, 1);
         path.log_data(log);
         orderlist.log_data(log);
-        guys.log_data(log, (int)&orderlist);
+        guys.log_data(log, (int)(intptr_t)&orderlist); // Safe: PtrArray<Guy>::log_data ignores its last argument.
         log->end(EMPTY_STRING);
     }
 }
@@ -22347,6 +22939,16 @@ void Unit::walk_data(DataWalk *walk)
 // STATUS: unowned
 #include "../types/DataWalk.hpp"
 
+#if defined(_WIN64)
+int Unit::must_walk(DataWalk *walk)
+{
+    unsigned char present = 0;
+    if (!walk->input)
+        present = ptype != nullptr || (flags & 1) != 0 || hold_frames > 0 || o_up >= 0;
+    walk->walk_function(&present, &present + 1);
+    return present;
+}
+#else
 int Unit::must_walk(DataWalk *walk)
 {
     DataWalk *walker;
@@ -22363,6 +22965,8 @@ int Unit::must_walk(DataWalk *walk)
     walker->walk_function((char *)&walk + 3, &walk + 1);
     return (unsigned int)walk >> 24;
 }
+#endif
+
 
 // FUNCTION: riseofnations 0x0060d090 236
 // SYMBOL: Unit::~Unit
@@ -22384,7 +22988,7 @@ Unit::~Unit()
             Guy *guy = guys.list[index];
             if (guy != 0) {
                 Guy *recycled_guy = 0;
-                if (guy != (Guy *)0xffffff17) {
+                if (guy != (Guy *)(intptr_t)-233) {
                     recycled_guy = guy;
                 }
                 recycled_guy->clear();
@@ -24815,6 +25419,7 @@ int Unit::init(int player, TypeIndex type, int object, Coord x, Coord y)
         static unsigned char ignore_always;
         if (cara < 0 && !ignore_always)
         {
+#line 24818
             if (error.report(0, String("Can't init caravan"), __LINE__, String(L"Unit.cpp"),
                              &ignore_always, 1))
                 __debugbreak();
@@ -24826,7 +25431,12 @@ int Unit::init(int player, TypeIndex type, int object, Coord x, Coord y)
     else if (is_special())
         special = (short)GameAccess::specials.init_special(player, object);
 
+#if defined(_WIN64)
+    ArrayBaseSimpleCopy<Guy *> *array = &guys;
+#else
     ArrayBaseSimpleCopy<int> *array = (ArrayBaseSimpleCopy<int> *)&guys;
+#endif
+
     int count = guys.size;
     int increase = GameAccess::unittypes.list[type]->crew_size + ((UnitType *)ptype)->squad_size - count;
     if (0 < increase)
@@ -24841,7 +25451,12 @@ int Unit::init(int player, TypeIndex type, int object, Coord x, Coord y)
             if (-1 < increment)
                 increase = increment;
         }
+#if defined(_WIN64)
+        array_grow(*array, increase);
+#else
         array->ArrayBaseSimpleCopy<int>::increase_size(increase);
+#endif
+
     }
     int i = guy_mark;
     if (i < GameAccess::unittypes.list[type]->crew_size + ((UnitType *)ptype)->squad_size)
@@ -24849,7 +25464,12 @@ int Unit::init(int player, TypeIndex type, int object, Coord x, Coord y)
         do
         {
             if (array->size <= array->length)
+#if defined(_WIN64)
+                array_grow(*array, array->increment);
+#else
                 array->ArrayBaseSimpleCopy<int>::increase_size(array->increment);
+#endif
+
             array->list[array->length] = 0;
             ++array->length;
             int offset = i * 4;
@@ -24857,7 +25477,12 @@ int Unit::init(int player, TypeIndex type, int object, Coord x, Coord y)
             Guy *guy = Recycler<Guy>::pop();
             list[i] = guy;
             guys.list[i]->clear();
+#if defined(_WIN64)
+            array = &guys;
+#else
             array = (ArrayBaseSimpleCopy<int> *)&guys;
+#endif
+
             guys.list[i]->guy_num = (char)i;
             ++i;
         } while (i < GameAccess::unittypes.list[type]->crew_size + ((UnitType *)ptype)->squad_size);
@@ -24871,7 +25496,7 @@ int Unit::init(int player, TypeIndex type, int object, Coord x, Coord y)
             {
                 GameAccess::objects.boot_guy_from_render(player, object, i);
                 Guy *guy = guys.list[i];
-                if ((unsigned int)guy == 0xffffff17)
+                if ((intptr_t)guy == -233)
                     guy = 0;
                 guy->clear();
                 if (Recycler<Guy>::temp_pool.size <= Recycler<Guy>::temp_pool.length)
@@ -25390,7 +26015,6 @@ void UnitOut::draw_health_bar(int x, int y) const
 #include "../types/UnitOut.hpp"
 #include "../types/UnitType.hpp"
 #include "../types/templates/ConstPtrArray/Guy_const-a17cc9a8.hpp"
-#include "../types/templates/LinkListBase/int_unsigned_char_LLNode_int_unsigned_char-7fe22bab.bodies.hpp"  // elem_bodies.py
 
 // container accessors for class elements the generated headers declare but cannot define (2 Nov 2026)
 inline Group &Array<Group>::operator[](short i) const { return list[i]; }
@@ -25601,8 +26225,13 @@ int UnitOut::draw_underlays() const
 
         Color range_color;
         range_color.rgb = 0;
+#if defined(_WIN64)
+        range_color = ::team_colors.list[GameAccessConst::leadersc.list[who].team_color].get_iface();
+#else
         (::team_colors.list[GameAccessConst::leadersc.list[who].team_color].*
             reinterpret_cast<void (TeamColor::*)(Color *) const>(&TeamColor::get_iface))(&range_color);
+#endif
+
         range_color.alpha = 0x40;
 
         Coord z = z_internal;
@@ -25626,8 +26255,13 @@ draw_splash_range:
         if (is_captain() != 0) {
             Color range_color;
             range_color.rgb = 0;
+#if defined(_WIN64)
+            range_color = ::team_colors.list[GameAccessConst::leadersc.list[who].team_color].get_iface();
+#else
             (::team_colors.list[GameAccessConst::leadersc.list[who].team_color].*
                 reinterpret_cast<void (TeamColor::*)(Color *) const>(&TeamColor::get_iface))(&range_color);
+#endif
+
             range_color.alpha = 0x7f;
 
             Coord z = z_internal;

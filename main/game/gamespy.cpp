@@ -3111,7 +3111,7 @@ GameSpyPlayer * GameSpy::add_staging_player_to_list(const String &nick)
     GameSpyPlayer *player = get_staging_player_from_list(nick);
     if (!player) {
         if (gamespy.players_trash.length == 0) {
-            void *raw = malloc(0x6c);
+            void *raw = malloc(sizeof(GameSpyPlayer) + sizeof(size_t));
             if (raw) {
                 player = ::new (raw) GameSpyPlayer[1];
             } else {
@@ -3208,7 +3208,7 @@ GameSpyPlayer * GameSpy::add_lobby_player_to_list(const String &nick)
     p = get_lobby_player_from_list(nick);
     if (p == 0) {
         if (gamespy.players_trash.length == 0) {
-            void *m = malloc(0x6c);
+            void *m = malloc(sizeof(GameSpyPlayer) + sizeof(size_t));
             if (m) {
                 p = new (m) GameSpyPlayer[1];
             } else {
@@ -3344,7 +3344,7 @@ void GameSpy::on_gp_buddy_request(int profile_id, const String &nick)
         send_buddy_reject(profile_id);
         return;
     }
-    void *raw = malloc(0x20);
+    void *raw = malloc(sizeof(BuddyPopupRequest) + sizeof(size_t));
     BuddyPopupRequest *req = new (raw) BuddyPopupRequest[1];
     if (req) {
         req->nick = nick;

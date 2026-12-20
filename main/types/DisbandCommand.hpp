@@ -13,4 +13,4 @@ public:
     DisbandCommand();
 };
 #pragma pack(pop)
-static_assert(sizeof(DisbandCommand) == 5, "DisbandCommand: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(DisbandCommand) == 5, "DisbandCommand: PDB size 0x5");

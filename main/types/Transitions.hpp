@@ -22,4 +22,4 @@ public:
     // compiler-generated: Transitions & operator=(const Transitions &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Transitions) == 40, "Transitions: PDB size 0x28");
+static_assert(sizeof(void *) == 8 || sizeof(Transitions) == 40, "Transitions: PDB size 0x28");

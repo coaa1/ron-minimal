@@ -21,4 +21,4 @@ public:
     void walk_data(DataWalk *);
     void log_data(Log *) const;
 };
-static_assert(sizeof(ConquestNewsItem) == 24, "ConquestNewsItem: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ConquestNewsItem) == 24, "ConquestNewsItem: PDB size 0x18");

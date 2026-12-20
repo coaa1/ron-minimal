@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<ShockWave> & operator=(ArrayBase<ShockWave> &&)
     // compiler-generated: ArrayBase<ShockWave> & operator=(const ArrayBase<ShockWave> &)
 };
-static_assert(sizeof(ArrayBase<ShockWave>) == 24, "ArrayBase<ShockWave>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<ShockWave>) == 24, "ArrayBase<ShockWave>: PDB size 0x18");

@@ -540,6 +540,16 @@ int PointerWin::exec(Window *parent, Coord world_x, Coord world_y, const String 
             return 1;
         ConquestWin *conquest_window = GameAccessConst::conquest_gamec.conquest_win;
         if (conquest_window != 0 && parent == conquest_window) {
+#if defined(_WIN64)
+            // Keep full pointers and use the pointer array's element-sized operations.
+            Window *overlay = conquest_window->find_window(int_str_array->list[ISTR_OBJECTIVES], 0);
+            if (overlay != 0) {
+                int child_count = GameAccessConst::conquest_gamec.conquest_win->children_order.length;
+                int removed_index = GameAccessConst::conquest_gamec.conquest_win->children_order.remove(overlay);
+                if (removed_index < child_count)
+                    GameAccessConst::conquest_gamec.conquest_win->children_order.add(overlay);
+            }
+#else
             // Keep the original ICF-shared Array<int> remove/add symbols.
             int overlay = (int)conquest_window->find_window(int_str_array->list[ISTR_OBJECTIVES], 0);
             if (overlay != 0) {
@@ -548,6 +558,7 @@ int PointerWin::exec(Window *parent, Coord world_x, Coord world_y, const String 
                 if (removed_index < child_count)
                     reinterpret_cast<Array<int> *>(&GameAccessConst::conquest_gamec.conquest_win->children_order)->add(overlay);
             }
+#endif
         }
         pointer_popup.cx = world_x;
         pointer_popup.cy = world_y;

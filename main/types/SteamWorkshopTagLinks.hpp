@@ -13,4 +13,4 @@ public:
     char fileSearchPattern[60];  // +0x0008 (60)
     bool recursive;  // +0x0044 (1)
 };
-static_assert(sizeof(SteamWorkshopTagLinks) == 72, "SteamWorkshopTagLinks: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(SteamWorkshopTagLinks) == 72, "SteamWorkshopTagLinks: PDB size 0x48");

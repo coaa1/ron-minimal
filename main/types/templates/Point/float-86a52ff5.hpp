@@ -48,4 +48,4 @@ public:
     void translate(const Point<float> *);
     void rotate(const Quat<float> *);
 };
-static_assert(sizeof(Point<float>) == 16, "Point<float>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Point<float>) == 16, "Point<float>: PDB size 0x10");

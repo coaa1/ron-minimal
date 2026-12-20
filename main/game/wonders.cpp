@@ -4,6 +4,7 @@
 // COMPILER: 19.0.24215.1 (frontend) / 19.0.24215.1 (backend)  C++
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Yugamemain.h -FpE:\agent\_work\2\s\main\game\Release\pch\gamemain.pch -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 12 (game 9, template-instantiation 3)
+#include "../basic/arraygrow.hpp"
 #include "wonders.hpp"
 // === functions: one marker block per function in address order; the text below each block is a body and is kept on regeneration ===
 
@@ -44,6 +45,7 @@
 // STATUS: unowned
 // KIND: template-instantiation
 #include <stdlib.h>
+#include <stdint.h>
 #include "gameaccess.hpp"
 #include "../basic/error.hpp"
 #include "../basic/stringtable.hpp"
@@ -150,7 +152,7 @@ int Wonders::close_wonder(int who, int wonder)
 // SOURCE: main/game/wonders.cpp:182
 // STATUS: residue
 // FUNCLET: 0x00a8ffa0 8 __unwindfunclet$?init_wonder@Wonders@@QAEHHH@Z$0
-inline void *__cdecl operator new[](unsigned int n)
+inline void *__cdecl operator new[](size_t n)
 {
     return malloc(n);
 }
@@ -230,7 +232,8 @@ found:
 // FUNCLET: 0x00a8ffc2 8 __unwindfunclet$?walk_data@Wonders@@QAEXPAUDataWalk@@@Z$2
 void Wonders::walk_data(DataWalk *walk)
 {
-    unsigned char present = static_cast<unsigned char>(reinterpret_cast<unsigned int>(walk) >> 24);
+    // Only an overwritten presence-byte seed, never an address; narrowing is harmless.
+    unsigned char present = static_cast<unsigned char>(static_cast<unsigned int>(reinterpret_cast<uintptr_t>(walk)) >> 24);
     walk->walk_test(int_str_array->list[7131]);
     for (int index = 0; index < 8; ++index) {
         PtrArray<Wonder> &a = ::wonders.lists[index];
@@ -279,8 +282,7 @@ void Wonders::walk_data(DataWalk *walk)
             if (a.length != len) {
                 int grow = len - a.size;
                 if (a.size < len && grow >= 1) {
-                    if (grow <= (a.increment < 0 ? a.size : a.increment))
-                        grow = a.increment < 0 ? a.size : a.increment;
+                    grow = grow_amount(a, grow);
                     a.increase_size(grow);
                 }
                 a.length = len;

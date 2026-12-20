@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 103 (game 87, template-instantiation 16)
 #include "scripttype.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/ScriptGameInterfaceBase.hpp"
 #include "../types/StringTable.hpp"
 #include "../types/RunTimeEnv.hpp"
@@ -91,14 +92,6 @@ enum ScriptBuiltinType {
     SCRIPT_FLOAT = 0x12f35f,
     SCRIPT_STRING = 0x168174
 };
-
-// LTCG shares the integer array growth implementation with pointer arrays.
-// Keep that direct callee: the generated pointer-array headers cannot express it.
-static __forceinline int grow_script_storage(void *storage, int increment)
-{
-    return reinterpret_cast<ArrayBaseSimpleCopy<int> *>(storage)->ArrayBaseSimpleCopy<int>::increase_size(increment);
-}
-
 
 // FUNCTION: riseofnations 0x00413e60 112
 // SYMBOL: `dynamic initializer for 'profile_init''
@@ -659,7 +652,7 @@ void PtrArray<ScriptInt>::clean()
 int ArrayBase<ScriptInt *>::add(ScriptInt *value)
 {
     if (ScriptInt::recycled.length >= ScriptInt::recycled.size)
-        grow_script_storage(&ScriptInt::recycled, ScriptInt::recycled.increment);
+        array_grow(ScriptInt::recycled, ScriptInt::recycled.increment);
     ScriptInt::recycled.list[ScriptInt::recycled.length] = value;
     return ScriptInt::recycled.length++;
 }
@@ -703,7 +696,7 @@ void PtrArray<ScriptFloat>::clean()
 int ArrayBase<ScriptFloat *>::add(ScriptFloat *value)
 {
     if (ScriptFloat::recycled.length >= ScriptFloat::recycled.size)
-        grow_script_storage(&ScriptFloat::recycled, ScriptFloat::recycled.increment);
+        array_grow(ScriptFloat::recycled, ScriptFloat::recycled.increment);
     ScriptFloat::recycled.list[ScriptFloat::recycled.length] = value;
     ScriptFloat::recycled.length++;
     return ScriptFloat::recycled.length - 1;
@@ -739,7 +732,7 @@ void PtrArray<ScriptString>::clean()
 int ArrayBase<ScriptString *>::add(ScriptString *value)
 {
     if (ScriptString::recycled.size <= ScriptString::recycled.length)
-        grow_script_storage(&ScriptString::recycled, ScriptString::recycled.increment);
+        array_grow(ScriptString::recycled, ScriptString::recycled.increment);
     ScriptString::recycled.list[ScriptString::recycled.length] = value;
     ScriptString::recycled.length++;
     return ScriptString::recycled.length - 1;
@@ -775,7 +768,7 @@ void PtrArray<ScriptObject>::clean()
 int ArrayBase<ScriptObject *>::add(ScriptObject *value)
 {
     if (ScriptObject::recycled.length >= ScriptObject::recycled.size)
-        grow_script_storage(&ScriptObject::recycled, ScriptObject::recycled.increment);
+        array_grow(ScriptObject::recycled, ScriptObject::recycled.increment);
     ScriptObject::recycled.list[ScriptObject::recycled.length] = value;
     return ScriptObject::recycled.length++;
 }
@@ -810,7 +803,7 @@ void PtrArray<ScriptArray>::clean()
 int ArrayBase<ScriptArray *>::add(ScriptArray *value)
 {
     if (ScriptArray::recycled.length >= ScriptArray::recycled.size)
-        grow_script_storage(&ScriptArray::recycled, ScriptArray::recycled.increment);
+        array_grow(ScriptArray::recycled, ScriptArray::recycled.increment);
     ScriptArray::recycled.list[ScriptArray::recycled.length] = value;
     ScriptArray::recycled.length++;
     return ScriptArray::recycled.length - 1;
@@ -954,7 +947,7 @@ ScriptType *ScriptArray::do_operator(int op, ScriptType *other)
             ScriptType *value = array->values.list[i]->duplicate();
             value->scope = VM_VAR;
             if (values.size <= values.length)
-                grow_script_storage(&values, values.increment);
+                array_grow(values, values.increment);
             values.list[values.length] = value;
             ++values.length;
         }
@@ -1069,7 +1062,7 @@ ScriptArray *ScriptArray::pop(int type, VarScope scope, int size)
         if (result->scope != VM_CLEARED)
             script_run_time.run_time_error(loc_str_array_orig.list[LSTR_TEMP_STACK_CORRUPT]);
     } else {
-        void *storage = malloc(sizeof(ScriptArray) + sizeof(unsigned int));
+        void *storage = malloc(sizeof(ScriptArray) + sizeof(size_t));
         result = storage ? new (storage) ScriptArray[1] : 0;
     }
     result->data_type = type;
@@ -1269,7 +1262,7 @@ ScriptString * ScriptString::pop(void)
 
     if (recycled.length < 1)
     {
-        result = new (malloc(sizeof(ScriptString) + sizeof(unsigned int))) ScriptString[1];
+        result = new (malloc(sizeof(ScriptString) + sizeof(size_t))) ScriptString[1];
     }
     else
     {
@@ -2092,7 +2085,7 @@ ScriptObject *ScriptObject::pop(int type, VarScope scope, int size)
         if (result->scope != VM_CLEARED)
             script_run_time.run_time_error(loc_str_array_orig.list[LSTR_TEMP_STACK_CORRUPT]);
     } else {
-        void *memory = malloc(sizeof(ScriptObject) + sizeof(unsigned int));
+        void *memory = malloc(sizeof(ScriptObject) + sizeof(size_t));
         result = memory ? new (memory) ScriptObject[1] : nullptr;
     }
 

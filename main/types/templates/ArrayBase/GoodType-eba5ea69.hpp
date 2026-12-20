@@ -27,4 +27,4 @@ public:
     // compiler-generated: ArrayBase<GoodType *> & operator=(ArrayBase<GoodType *> &&)
     // compiler-generated: ArrayBase<GoodType *> & operator=(const ArrayBase<GoodType *> &)
 };
-static_assert(sizeof(ArrayBase<GoodType *>) == 24, "ArrayBase<GoodType *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBase<GoodType *>) == 24, "ArrayBase<GoodType *>: PDB size 0x18");

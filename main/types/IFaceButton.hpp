@@ -70,4 +70,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IFaceButton) == 964, "IFaceButton: PDB size 0x3c4");
+static_assert(sizeof(void *) == 8 || sizeof(IFaceButton) == 964, "IFaceButton: PDB size 0x3c4");

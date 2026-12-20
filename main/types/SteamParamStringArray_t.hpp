@@ -9,4 +9,4 @@ public:
     const char **m_ppStrings;  // +0x0000 (4)
     int m_nNumStrings;  // +0x0004 (4)
 };
-static_assert(sizeof(SteamParamStringArray_t) == 8, "SteamParamStringArray_t: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(SteamParamStringArray_t) == 8, "SteamParamStringArray_t: PDB size 0x8");

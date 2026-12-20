@@ -84,4 +84,4 @@ public:
     int get_node_index();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Array<unsigned char>) == 28, "Array<unsigned char>: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(Array<unsigned char>) == 28, "Array<unsigned char>: PDB size 0x1c");

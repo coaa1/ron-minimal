@@ -89,10 +89,15 @@ static __forceinline void show_library_button(Button *button, const int &minimiz
 
 static __forceinline Build *library_build(Object *object)
 {
+#if defined(_WIN64)
+    // Use the compiler's vtable layout rather than the recovered x86 byte slot.
+    return object->get_build();
+#else
     // Original slot 0x3c. The generated headers put get_build at 0xac;
     // keep the original dispatch until the class vtable declarations are repaired.
     typedef Build *(__thiscall *GetBuildFn)(Object *);
     return (*reinterpret_cast<GetBuildFn **>(object))[0x3c / sizeof(void *)](object);
+#endif
 }
 
 
@@ -181,13 +186,20 @@ void IFaceMiniLibrary::init(Window *parent)
 // FUNCLET: 0x00a98e67 8 __unwindfunclet$?on_button_clicked@IFaceMiniLibrary@@UAEXPAVButton@@@Z$0
 void IFaceMiniLibrary::on_button_clicked(Button *button)
 {
+#if !defined(_WIN64)
     // Preserve the LTCG callee ABI: the recovered member has no this argument.
     SoundStatus (SoundGlobal::*play)(SoundGlobalCat) const = &SoundGlobal::play;
+#endif
     if (button) {
         String name(button->id_string);
         if (name == static_cast<const String &>(int_str_array->list[ISTR_TOGGLE_BUTTON])) {
             toggle(0);
+#if defined(_WIN64)
+            // The native x64 member ABI requires both this and the category.
+            sound_global.play(S_COLLAPSE_INTERFACE);
+#else
             reinterpret_cast<SoundStatus (__stdcall *&)(SoundGlobalCat)>(play)(S_COLLAPSE_INTERFACE);
+#endif
         } else {
             if (!(turn_control.semaphore.ptr[0] & 1) &&
                 (leadersc.list[console.who].leader_flags & 2) &&
@@ -197,7 +209,11 @@ void IFaceMiniLibrary::on_button_clicked(Button *button)
                 command_manager.message_set == 0) {
                 ++const_cast<Game &>(gamec).info.player[console.play].accum_clicks;
             }
+#if defined(_WIN64)
+            sound_global.play(S_FEEDBACK);
+#else
             reinterpret_cast<SoundStatus (__stdcall *&)(SoundGlobalCat)>(play)(S_FEEDBACK);
+#endif
             unsigned int who = console.who;
             int library = leadersc.list[who].get_first_library();
             if (-1 < library && who < 8) {

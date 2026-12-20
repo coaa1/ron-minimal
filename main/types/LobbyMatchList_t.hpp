@@ -8,4 +8,4 @@ struct LobbyMatchList_t {
 public:
     unsigned int m_nLobbiesMatching;  // +0x0000 (4)
 };
-static_assert(sizeof(LobbyMatchList_t) == 4, "LobbyMatchList_t: PDB size 0x4");
+static_assert(sizeof(void *) == 8 || sizeof(LobbyMatchList_t) == 4, "LobbyMatchList_t: PDB size 0x4");

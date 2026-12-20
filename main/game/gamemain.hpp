@@ -131,7 +131,7 @@ template <> struct RectTemplate<short>;
 // wchar_t * __cdecl std::char_traits<wchar_t>::move(wchar_t * _First1, const wchar_t *_First2, unsigned int _Count)  // FUNCTION: riseofnations 0x0041e710 30
 // void * __cdecl std::_Allocate(unsigned int _Count, unsigned int _Sz, bool _Try_aligned_allocation)  // FUNCTION: riseofnations 0x0041e730 106
 // void __cdecl std::_Deallocate(void * _Ptr, unsigned int _Count, unsigned int _Sz)  // FUNCTION: riseofnations 0x0041e7a0 103
-void * __cdecl operator new(unsigned int amount);  // FUNCTION: riseofnations 0x0041e810 10
+void * __cdecl operator new(size_t amount);  // FUNCTION: riseofnations 0x0041e810 10
 // void __thiscall Log::say(const String &string, float data1)  // FUNCTION: riseofnations 0x0041e820 78
 // void __thiscall StringList::StringList(void)  // FUNCTION: riseofnations 0x0041e870 139
 // void __thiscall StringList::~StringList(void)  // FUNCTION: riseofnations 0x0041e900 119

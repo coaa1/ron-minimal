@@ -27,4 +27,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(IndexBuffer) == 8, "IndexBuffer: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(IndexBuffer) == 8, "IndexBuffer: PDB size 0x8");

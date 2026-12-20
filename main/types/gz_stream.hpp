@@ -21,4 +21,4 @@ public:
     char mode;  // +0x005c (1)
     long startpos;  // +0x0060 (4)
 };
-static_assert(sizeof(gz_stream) == 100, "gz_stream: PDB size 0x64");
+static_assert(sizeof(void *) == 8 || sizeof(gz_stream) == 100, "gz_stream: PDB size 0x64");

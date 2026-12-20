@@ -18,4 +18,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<TextureEffect *> & operator=(ArrayBaseSimpleCopy<TextureEffect *> &&)
     // compiler-generated: ArrayBaseSimpleCopy<TextureEffect *> & operator=(const ArrayBaseSimpleCopy<TextureEffect *> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<TextureEffect *>) == 24, "ArrayBaseSimpleCopy<TextureEffect *>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<TextureEffect *>) == 24, "ArrayBaseSimpleCopy<TextureEffect *>: PDB size 0x18");

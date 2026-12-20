@@ -17,6 +17,11 @@ inline void *operator new[](size_t size)
 
 const int ChunkWrite::DEF_INCREMENT = 1024;
 
+#if defined(_WIN64)
+// x64: the 32-bit build called the out-of-line copy another file emitted; the x64 compiler inlines every use
+// there and emits none, so this file needs its own (x86 code unchanged)
+inline SimpleArray<unsigned long>::SimpleArray() { list = 0; size = 0; length = 0; flags = 0; }
+#endif
 SimpleArray<unsigned long> ChunkWrite::chunk_stack;
 PtrArray<ChunkHeader> ChunkRead::header_stack;
 

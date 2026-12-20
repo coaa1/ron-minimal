@@ -123,7 +123,7 @@ public:
     void compute_thumb_rect(RectTemplate<short> *);
     void set_thumb_rect();
     virtual int on_button_pressed(int);
-    virtual void on_button_clicked(int);
+    virtual void on_button_clicked(intptr_t);
     static IFaceTex * find_tex_local(int *);
     static IFaceTex * find_tex_local(const String &, int *);
     static IFaceTex * find_tex_local(const String &, int, int *);
@@ -133,4 +133,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Scroll) == 2380, "Scroll: PDB size 0x94c");
+static_assert(sizeof(void *) == 8 || sizeof(Scroll) == 2380, "Scroll: PDB size 0x94c");

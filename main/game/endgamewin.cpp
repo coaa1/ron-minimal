@@ -515,8 +515,12 @@ void EndGameWin::on_button_clicked(const String &button)
     if (button == int_str_array->list[ISTR_QUIT] ||
         button == int_str_array->list[ISTR_QUIT_CTW]) {
         sound_global.play(S_TOP_MENU_BUTTON);
+#if defined(_WIN64)
+        graphsys->set_debug_pixel(0UL);
+#else
         reinterpret_cast<void (__thiscall *)(GraphSys *, int)>(
             (*reinterpret_cast<void ***>(graphsys))[0x210 / 4])(graphsys, 0); // slot 0x210; preserved raw call
+#endif
 
         int saved_detail = game_log.current_detail;
         GameLogType saved_type = game_log.current_type;
@@ -792,10 +796,6 @@ void EndGameWin::on_redraw()
 // STATIC-LOCAL: ignore_always
 
 
-
-
-
-
 #include "../globals/game/gameaccess.hpp"
 #include "../globals/bighuge/netsys.hpp"
 
@@ -823,17 +823,17 @@ void EndGameWin::exec()
 
     if ((gamec.semaphore.ptr[2] & 2) != 0) {
         if ((gamec.semaphore.ptr[0] & 0x10) == 0)
-            game_log.create_report(int_str_array->list[0xce7c / sizeof(String)], 1, 0);
+            game_log.create_report(int_str_array->list[ISTR_SUCCESS_CTW], 1, 0);
         if ((gamec.semaphore.ptr[2] & 2) != 0)
             goto after_report;
     }
     if ((gamec.semaphore.ptr[0] & 0x10) == 0) {
         if ((gamec.semaphore.ptr[0] & 4) == 0) {
-            game_log.create_report(int_str_array->list[0xce90 / sizeof(String)], 1, 0);
+            game_log.create_report(int_str_array->list[ISTR_SUCCESS_SOLO], 1, 0);
         } else {
             if (netsys == 0 || !netsys->is_host())
                 goto after_report;
-            game_log.create_report(int_str_array->list[0xcea4 / sizeof(String)], 1, 0);
+            game_log.create_report(int_str_array->list[ISTR_SUCCESS_MULTI], 1, 0);
         }
     }
 
@@ -918,15 +918,15 @@ after_report:
         juke_box.lose();
     }
 
-    end_game_win.base_string = int_str_array->list[0xcecc / sizeof(String)];
+    end_game_win.base_string = int_str_array->list[ISTR_ENDGAMEWIN];
     if ((HelpBoxWin::help_box.style & 4) == 0)
         HelpBoxWin::help_box.init();
 
-    xml.init(int_str_array->list[0x168 / sizeof(String)], EMPTY_STRING);
+    xml.init(int_str_array->list[ISTR_INTERFACE_XML], EMPTY_STRING);
     if (gamec.info.is_ranked && gamec.info.elo_penalty_applied)
-        element = xml.XMLNode::get_element(int_str_array->list[0xcee0 / sizeof(String)], 0, 0);
+        element = xml.XMLNode::get_element(int_str_array->list[ISTR_RANKED_ROOT], 0, 0);
     else
-        element = xml.XMLNode::get_element(int_str_array->list[0xcef4 / sizeof(String)], 0, 0);
+        element = xml.XMLNode::get_element(int_str_array->list[ISTR_ROOT], 0, 0);
 
     if (element.element == 0 && element.tinyElement == 0) {
         static unsigned char ignore_always;
@@ -954,15 +954,15 @@ after_report:
                 }
                 button = end_game_win.find_button(EMPTY_STRING, -1, &index);
             }
-            button = end_game_win.find_button(int_str_array->list[0x57e4 / sizeof(String)], -1, 0);
+            button = end_game_win.find_button(int_str_array->list[ISTR_QUIT], -1, 0);
             if ((gamec.semaphore.ptr[2] & 2) == 0) {
-                button->string = loc_str_array_orig.list[0x571c / sizeof(String)];
+                button->string = loc_str_array_orig.list[LSTR_QUIT];
             } else {
-                button->string = loc_str_array_orig.list[0x5708 / sizeof(String)];
-                button->set_id_string(int_str_array->list[0xcf08 / sizeof(String)]);
+                button->string = loc_str_array_orig.list[LSTR_CONTINUE_STRATEGIC_MAP];
+                button->set_id_string(int_str_array->list[ISTR_QUIT_CTW_ID]);
             }
             if ((gamec.semaphore.ptr[2] & 0x88) != 0) {
-                button = end_game_win.find_button(int_str_array->list[0x729c / sizeof(String)], -1, 0);
+                button = end_game_win.find_button(int_str_array->list[ISTR_ACHIEVEMENTS], -1, 0);
                 if (button != 0)
                     button->Window::set_enabled(0);
             }

@@ -286,7 +286,7 @@ void SteamServerList::RefreshComplete(void *, EMatchMakingServerResponse)
     m_still_querying = false;
     m_rules_responders.clean();
     for (int i = 0; i < m_servers.length; ++i) {
-        RulesResponder *responder = new (malloc(64)) RulesResponder[1];
+        RulesResponder *responder = new (malloc(sizeof(RulesResponder) + sizeof(size_t))) RulesResponder[1];
         responder->init();
         unsigned int ip = m_servers.list[i].get_ip();
         unsigned short port = m_servers.list[i].get_queryport();

@@ -410,7 +410,8 @@ int ObjectivesDlg::on_button_redraw(Button *button, int)
     RectTemplate<short> rect;
     int buffer_handle = 0;
     if (button->gs_buffer != 0) {
-        buffer_handle = reinterpret_cast<int>(button->gs_buffer);
+        // draw_expander ignores its fifth argument; no pointer is recovered from it.
+        buffer_handle = (int)(intptr_t)button->gs_buffer;
         button->gs_buffer->get_rect(&rect);
     } else {
         // Original 0x007bf8ae/0x007bf8b2 clears both DWORDs of the rectangle.

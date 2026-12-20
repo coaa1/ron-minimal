@@ -9,6 +9,7 @@ The game copy (your Steam install, or a copy of it) is read for two things only:
 exe's resource section, and a hash check that it is the build this source matches. It is found in your Steam
 libraries; set RON_GAME or pass --game to use another folder.
 Needs Python 3.11+ (no packages), the VS 2015 C++ toolset (v140) and the Windows 11 SDK 10.0.22621.0.
+This is the 32-bit build, as the game shipped. build_x64.py makes the 64-bit one.
 """
 import argparse
 import concurrent.futures
@@ -45,9 +46,9 @@ def env():
     return e
 
 
-def run(cmd, **kw):
-    return subprocess.run([str(c) for c in cmd], cwd=ROOT, env=ENV, capture_output=True, text=True, errors='replace',
-                          stdin=subprocess.DEVNULL, creationflags=HIDDEN, **kw)
+def run(cmd, env=None, **kw):
+    return subprocess.run([str(c) for c in cmd], cwd=ROOT, env=env or ENV, capture_output=True, text=True,
+                          errors='replace', stdin=subprocess.DEVNULL, creationflags=HIDDEN, **kw)
 
 
 def log(*a):
@@ -177,8 +178,8 @@ def resources(exe):
 
 
 # --------------------------------------------------------------------------------------------------------- compile
-def obj_path(src):
-    return OUT / 'obj' / (src.replace('/', '__').rsplit('.', 1)[0] + '.obj')
+def obj_path(src, folder=OUT / 'obj'):
+    return folder / (src.replace('/', '__').rsplit('.', 1)[0] + '.obj')
 
 
 def up_to_date(src, flags, obj):
@@ -195,13 +196,12 @@ def up_to_date(src, flags, obj):
     return all(Path(p).exists() and Path(p).stat().st_mtime <= t for p in [str(ROOT / src), *d['headers']])
 
 
-def compile_one(src, flags):
-    obj = obj_path(src)
+def compile_one(src, flags, obj, cl, env):
     if up_to_date(src, flags, obj):
         return src, 'cached', ''
     t0 = time.time()
     # relative path: __FILE__ (sync logs, random-number call sites) is then the same wherever the repo is cloned
-    r = run([CL, *flags, '/showIncludes', f'/Fo{obj}', str(Path(src))])
+    r = run([cl, *flags, '/showIncludes', f'/Fo{obj}', str(Path(src))], env)
     headers, text = [], []
     for line in (r.stdout + r.stderr).splitlines():
         m = re.match(r'Note: including file:\s*(.+)', line)
@@ -216,9 +216,15 @@ def compile_one(src, flags):
     return src, f'compiled ({time.time() - t0:.0f} s)', ''
 
 
-def compile_all(jobs):
-    (OUT / 'obj').mkdir(parents=True, exist_ok=True)
-    units = [(u['src'], PROJECT['flag_sets'][u['flags']] + u.get('extra', [])) for u in PROJECT['compile']]
+def game_units():
+    """The exe's sources and their flags, in link order."""
+    return [(u['src'], PROJECT['flag_sets'][u['flags']] + u.get('extra', [])) for u in PROJECT['compile']]
+
+
+def compile_units(units, jobs):
+    """units: (source, flags, object, cl.exe, environment) each. -> the objects"""
+    for folder in {u[2].parent for u in units}:
+        folder.mkdir(parents=True, exist_ok=True)
     errors = []
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for src, state, text in pool.map(lambda u: compile_one(*u), units):
@@ -230,7 +236,7 @@ def compile_all(jobs):
         log(f'compile error in {src}:\n{text[-3000:]}')
     if errors:
         raise SystemExit(f'{len(errors)} file(s) did not compile (see out/build.log)')
-    return [obj_path(u['src']) for u in PROJECT['compile']]
+    return [u[2] for u in units]
 
 
 # ------------------------------------------------------------------------------------------------------------ link
@@ -286,13 +292,15 @@ def main():
     print(f'prerequisites ok (game folder {game})')
     if a.check:
         return 0
-    if a.clean:
-        shutil.rmtree(OUT, ignore_errors=True)
+    if a.clean and OUT.exists():
+        for p in OUT.iterdir():
+            if p.name != 'x64':  # build_x64.py's
+                shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink()
     OUT.mkdir(exist_ok=True)
     t0 = time.time()
     implibs = import_libs()
     res = resources(game / 'riseofnations.exe')
-    objs = compile_all(max(1, a.jobs))
+    objs = compile_units([(src, flags, obj_path(src), CL, ENV) for src, flags in game_units()], max(1, a.jobs))
     exe = link(objs, res, implibs)
     log(f'built {exe} ({exe.stat().st_size:,} bytes) in {(time.time() - t0) / 60:.1f} min')
     if a.install:

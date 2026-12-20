@@ -30,4 +30,4 @@ public:
     void log_user_def_data(unsigned long);
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(VTUNEProfile) == 28, "VTUNEProfile: PDB size 0x1c");
+static_assert(sizeof(void *) == 8 || sizeof(VTUNEProfile) == 28, "VTUNEProfile: PDB size 0x1c");

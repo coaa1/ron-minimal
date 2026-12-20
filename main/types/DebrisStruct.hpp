@@ -17,4 +17,4 @@ public:
     unsigned char bounce;  // +0x002f (1)
     // compiler-generated: DebrisStruct()
 };
-static_assert(sizeof(DebrisStruct) == 48, "DebrisStruct: PDB size 0x30");
+static_assert(sizeof(void *) == 8 || sizeof(DebrisStruct) == 48, "DebrisStruct: PDB size 0x30");

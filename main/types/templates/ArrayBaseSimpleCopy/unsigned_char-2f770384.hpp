@@ -16,4 +16,4 @@ public:
     // compiler-generated: ArrayBaseSimpleCopy<unsigned char> & operator=(ArrayBaseSimpleCopy<unsigned char> &&)
     // compiler-generated: ArrayBaseSimpleCopy<unsigned char> & operator=(const ArrayBaseSimpleCopy<unsigned char> &)
 };
-static_assert(sizeof(ArrayBaseSimpleCopy<unsigned char>) == 24, "ArrayBaseSimpleCopy<unsigned char>: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(ArrayBaseSimpleCopy<unsigned char>) == 24, "ArrayBaseSimpleCopy<unsigned char>: PDB size 0x18");

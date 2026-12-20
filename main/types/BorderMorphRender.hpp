@@ -41,4 +41,4 @@ public:
     // compiler-generated: BorderMorphRender & operator=(const BorderMorphRender &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(BorderMorphRender) == 88, "BorderMorphRender: PDB size 0x58");
+static_assert(sizeof(void *) == 8 || sizeof(BorderMorphRender) == 88, "BorderMorphRender: PDB size 0x58");

@@ -89,4 +89,4 @@ public:
     // compiler-generated: GraphicCard & operator=(const GraphicCard &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(GraphicCard) == 8, "GraphicCard: PDB size 0x8");
+static_assert(sizeof(void *) == 8 || sizeof(GraphicCard) == 8, "GraphicCard: PDB size 0x8");

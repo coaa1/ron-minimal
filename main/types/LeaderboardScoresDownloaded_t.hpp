@@ -10,4 +10,4 @@ public:
     unsigned __int64 m_hSteamLeaderboardEntries;  // +0x0008 (8)
     int m_cEntryCount;  // +0x0010 (4)
 };
-static_assert(sizeof(LeaderboardScoresDownloaded_t) == 24, "LeaderboardScoresDownloaded_t: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(LeaderboardScoresDownloaded_t) == 24, "LeaderboardScoresDownloaded_t: PDB size 0x18");

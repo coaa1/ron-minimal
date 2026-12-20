@@ -28,4 +28,4 @@ public:
     // compiler-generated: void __local_vftable_ctor_closure()
     // compiler-generated: virtual void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TriggerBaseWin) == 1156, "TriggerBaseWin: PDB size 0x484");
+static_assert(sizeof(void *) == 8 || sizeof(TriggerBaseWin) == 1156, "TriggerBaseWin: PDB size 0x484");

@@ -11,4 +11,4 @@ public:
     int num;  // +0x0008 (4)
     int diff;  // +0x000c (4)
 };
-static_assert(sizeof(InfraTypeSpec) == 16, "InfraTypeSpec: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(InfraTypeSpec) == 16, "InfraTypeSpec: PDB size 0x10");

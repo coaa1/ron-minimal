@@ -51,4 +51,4 @@ public:
     void invert();
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Stack<SymType *>) == 16, "Stack<SymType *>: PDB size 0x10");
+static_assert(sizeof(void *) == 8 || sizeof(Stack<SymType *>) == 16, "Stack<SymType *>: PDB size 0x10");

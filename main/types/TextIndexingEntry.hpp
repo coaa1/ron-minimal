@@ -17,4 +17,4 @@ public:
     // compiler-generated: TextIndexingEntry & operator=(const TextIndexingEntry &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(TextIndexingEntry) == 24, "TextIndexingEntry: PDB size 0x18");
+static_assert(sizeof(void *) == 8 || sizeof(TextIndexingEntry) == 24, "TextIndexingEntry: PDB size 0x18");

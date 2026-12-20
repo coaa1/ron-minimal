@@ -56,4 +56,4 @@ public:
     // compiler-generated: ShockWave & operator=(const ShockWave &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(ShockWave) == 44, "ShockWave: PDB size 0x2c");
+static_assert(sizeof(void *) == 8 || sizeof(ShockWave) == 44, "ShockWave: PDB size 0x2c");

@@ -677,7 +677,14 @@ void IFaceRenderManager::draw_2d_expander(RectTemplate<short> *rect, IFaceTex *t
     if (rect && texs) {
         RectTemplate<short> r = *rect;
         r.bottom = r.top + (texs[0].rect.bottom - texs[0].rect.top);
+#if defined(_WIN64)
+        // The fifth argument is unused; no rectangle address needs to travel through int.
+        iface_render_manager.draw_expander(&r, texs, WHITE, IFACERENDERTYPE_ALPHA, 0, shift);
+#else
+#line 680
         iface_render_manager.draw_expander(&r, texs, WHITE, IFACERENDERTYPE_ALPHA, (int)rect, shift);
+#endif
+#line 681
 
         IFaceTex t = texs[3];
         r = *rect;
@@ -690,8 +697,15 @@ void IFaceRenderManager::draw_2d_expander(RectTemplate<short> *rect, IFaceTex *t
         r.top = top;
         // LTCG left a packed rectangle value in ECX; tile_vert ignores its receiver.
         // Keep that value as the render-type argument too, as in the current body.
+#if defined(_WIN64)
+        // tile_vert ignores its receiver and render-type argument. Use a real receiver on x64.
+        iface_render_manager.tile_vert(&t, left, top, bottom, WHITE.rgb, IFACERENDERTYPE_ALPHA);
+#else
+#line 693
         IFaceRenderManager *side = (IFaceRenderManager *)(((unsigned int)rect & 0xffff0000u) | (unsigned short)bottom);
         side->tile_vert(&t, left, top, bottom, WHITE.rgb, (IFaceRenderType)(int)side);
+#endif
+#line 695
 
         unsigned long rgb = WHITE.rgb;
         t = texs[4];
@@ -839,7 +853,14 @@ void IFaceRenderManager::draw_scroll(RectTemplate<short> *rect, int star, int de
 {
     int saved_dyna_mode = dyna_mode;
     dyna_mode = 1;
+#if defined(_WIN64)
+    // The third argument is unused by draw_2d_expander.
+    draw_2d_expander(rect, scroll_tex, 0, 0);
+#else
+#line 842
     draw_2d_expander(rect, scroll_tex, (int)this, 0);
+#endif
+#line 843
 
     rect->left = rect->left + scroll_pad_left;
     rect->top = rect->top + scroll_pad_top;
@@ -1456,7 +1477,14 @@ int IFaceRenderManager::get_texture_index(const String &name)
     if (name.curr_len == 0)
         return 0;
     // The original passes the incoming ECX as the lookup hint.
+#if defined(_WIN64)
+    // NamedObjectArray<IFaceTexPacket *>::find ignores the lookup hint.
+    int index = iface_render_manager.packets.find(name, 0);
+#else
+#line 1459
     int index = iface_render_manager.packets.find(name, (int)this);
+#endif
+#line 1460
     return index < 0 ? 0 : index;
 }
 
@@ -1539,7 +1567,7 @@ int IFaceRenderManager::init(int mode, const String texture_key, const String te
 
     iface_render_manager.packets.close();
 
-    void *storage = malloc(sizeof(IFaceTexPacket) + sizeof(int));
+    void *storage = malloc(sizeof(IFaceTexPacket) + sizeof(size_t));
     IFaceTexPacket *packet = storage ? new (storage) IFaceTexPacket[1] : 0;
     const String &packet_name = int_str_array->list[ISTR_TEX_NONE];
 
@@ -1922,6 +1950,82 @@ int IFaceRenderManager::char_to_index(wchar_t ch)
 // STATUS: unowned
 int IFaceRenderManager::write_width(const String& text, int font)
 {
+#if defined(_WIN64)
+    StringGuts* guts;
+    wchar_t ch;
+    unsigned int length;
+    int char_index;
+    int position;
+    unsigned int font_offset;
+    int i;
+    int width;
+    // Keep numeric offsets numeric; char_to_index does not use its receiver.
+    IFaceTex* tex;
+    short advance;
+
+    i = 0;
+    width = 0;
+    length = (unsigned int)text.curr_len;
+    if (length == 0)
+    {
+        return 0;
+    }
+
+    font_offset = (unsigned int)font * 13;
+    do
+    {
+        guts = text.data;
+        if (guts == 0)
+        {
+            ch = L'\0';
+        }
+        else
+        {
+            position = i;
+            if (i < 0)
+            {
+                position = (int)length + i;
+            }
+
+            if ((text.flags & 1) == 0)
+            {
+                if ((int)length <= position)
+                {
+                    ch = L'\0';
+                }
+                else
+                {
+                    ch = guts->str[(unsigned int)text.offset + position];
+                }
+            }
+            else
+            {
+                if ((int)length <= position)
+                {
+                    ch = L'\0';
+                }
+                else
+                {
+                    ch = text.const_string[(unsigned int)text.offset + position];
+                }
+            }
+        }
+
+        char_index = iface_render_manager.char_to_index(ch);
+        ++i;
+
+        tex = &iface_render_manager.numbers_texs[0][0] + font_offset + char_index;
+        advance = tex->rect.right - tex->rect.left;
+
+        length = (unsigned int)text.curr_len;
+        width += advance;
+        if ((int)length <= i)
+        {
+            return width;
+        }
+    } while (true);
+#else
+#line 1925
     StringGuts* guts;
     wchar_t ch;
     unsigned int length;
@@ -2001,6 +2105,8 @@ int IFaceRenderManager::write_width(const String& text, int font)
             return width;
         }
     } while (true);
+#endif
+#line 2004
 }
 
 // FUNCTION: riseofnations 0x0051f660 306
@@ -2510,7 +2616,14 @@ Texture *IFaceRenderManager::load_tex(
 void IFaceRenderManager::dump_tex(const String &name)
 {
     // The incoming receiver is also passed as the recovered lookup hint.
+#if defined(_WIN64)
+    // NamedObjectArray<IFaceTexPacket *>::find ignores the lookup hint.
+    int packet_index = packets.find(name, 0);
+#else
+#line 2513
     int packet_index = packets.find(name, (int)this);
+#endif
+#line 2514
     if (packet_index >= 0) {
         packets.list[packet_index]->ref_count--;
         if (packets.list[packet_index]->ref_count == 0) {

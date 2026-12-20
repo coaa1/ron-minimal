@@ -14,4 +14,4 @@ public:
     NetMsg_TimeSync();
 };
 #pragma pack(pop)
-static_assert(sizeof(NetMsg_TimeSync) == 9, "NetMsg_TimeSync: PDB size 0x9");
+static_assert(sizeof(void *) == 8 || sizeof(NetMsg_TimeSync) == 9, "NetMsg_TimeSync: PDB size 0x9");

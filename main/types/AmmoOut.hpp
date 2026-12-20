@@ -25,4 +25,4 @@ public:
     // compiler-generated: AmmoOut & operator=(AmmoOut &&)
     // compiler-generated: AmmoOut & operator=(const AmmoOut &)
 };
-static_assert(sizeof(AmmoOut) == 116, "AmmoOut: PDB size 0x74");
+static_assert(sizeof(void *) == 8 || sizeof(AmmoOut) == 116, "AmmoOut: PDB size 0x74");

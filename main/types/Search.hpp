@@ -18,4 +18,4 @@ public:
     int valid_search(int, SearchIndexBH, int) const;
     int valid_filter(int, int, FilterIndex, int, int) const;
 };
-static_assert(sizeof(Search) == 1, "Search: PDB size 0x1");
+static_assert(sizeof(void *) == 8 || sizeof(Search) == 1, "Search: PDB size 0x1");

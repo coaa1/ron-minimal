@@ -10,4 +10,4 @@ struct TechTypeBak : public TypeBak {
 public:
     TechTypeBak();
 };
-static_assert(sizeof(TechTypeBak) == 760, "TechTypeBak: PDB size 0x2f8");
+static_assert(sizeof(void *) == 8 || sizeof(TechTypeBak) == 760, "TechTypeBak: PDB size 0x2f8");

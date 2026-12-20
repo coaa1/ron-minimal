@@ -34,6 +34,7 @@
 #include "../types/StringGuts.hpp"
 #include "../types/RenameCityCommand.hpp"
 #include <string.h>
+#include <stdint.h>
 #include "../types/Leaders.hpp"
 #include "../types/Leader.hpp"
 #include "../types/Error.hpp"
@@ -276,7 +277,8 @@ static __forceinline void report_illegal_leader(unsigned char &ignore_always)
 static __forceinline void log_start_time(int line)
 {
     String file("commandmanager.cpp");
-    game_log.say_time(reinterpret_cast<int>(&game_log), file, line);
+    // say_time ignores its first integer argument; truncating this LTCG stand-in is harmless.
+    game_log.say_time((int)(intptr_t)&game_log, file, line);
 }
 
 template<class Packet>
@@ -710,7 +712,8 @@ int CommandManager::process_turn()
                         file = strrchr("commandmanager.cpp", '\\') + 1;
                     SyncLogger::get()->logToMemory<
                         int &, unsigned long &, unsigned long &>(
-                        file, 0x976, (SyncTags)(unsigned long)&player,
+                        // This specialization ignores the tag and uses cCommandManagerSync.
+                        file, 0x976, (SyncTags)(unsigned long)(uintptr_t)&player,
                         L"Package found for player: %d package stamp: %d local_package_stamp: %d",
                         player, package->stamp, command_manager.local_package_stamp);
                     if (package->valid == 0 ||
@@ -729,7 +732,8 @@ int CommandManager::process_turn()
                             file = strrchr("commandmanager.cpp", '\\') + 1;
                         SyncLogger::get()->logToMemory<
                             int &, unsigned long &, unsigned long &>(
-                            file, 0x981, (SyncTags)(unsigned long)&player,
+                            // This specialization ignores the tag and uses cCommandManagerSync.
+                            file, 0x981, (SyncTags)(unsigned long)(uintptr_t)&player,
                             L"Invalid Package! (Player: %d, game.frame: %d, stamp: %d, local_package_stamp: %d)",
                             player, package->stamp, command_manager.local_package_stamp);
                         if (sys.automation == 0) {
@@ -2755,6 +2759,10 @@ void CommandManager::issue_tribute(const LeaderOut *leader, int whom, int good, 
 void CommandManager::issue_demand_tribute(const LeaderOut *leader, int whom, int good, int amount)
 {
     static unsigned char ignore_always;
+#if defined(_WIN64)
+    // This packet buffer also holds a placement-new String with pointer alignment.
+    alignas(String)
+#endif
     unsigned int storage[(sizeof(String) + sizeof(unsigned int) - 1) / sizeof(unsigned int)];
     unsigned char *command = reinterpret_cast<unsigned char *>(storage);
     command[0] = 0x2c;
@@ -2774,6 +2782,9 @@ void CommandManager::issue_demand_tribute(const LeaderOut *leader, int whom, int
     }
 
     if (!ignore_always) {
+#if defined(_WIN64)
+        alignas(String)
+#endif
         unsigned int file_storage[(sizeof(String) + sizeof(unsigned int) - 1) / sizeof(unsigned int)];
         String *file = new (file_storage) String(L"commandmanager.cpp");
         String *message = new (storage) String("issue_treaty called with illegal leader. Safe to Ignore");
@@ -3201,7 +3212,8 @@ void CommandManager::init()
     if (game.semaphore.ptr[0] & 4) {
         // MPStatWin::init is constant-this in the original; it ignores this stand-in receiver.
         MPStatWin *win = reinterpret_cast<MPStatWin *>(&game_log);
-        win->init((int)win);
+        // init ignores num_sample_points; truncating this LTCG stand-in is harmless.
+        win->init((int)(intptr_t)win);
     }
 }
 

@@ -25,4 +25,4 @@ public:
     // compiler-generated: CliffMiningData & operator=(const CliffMiningData &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(CliffMiningData) == 72, "CliffMiningData: PDB size 0x48");
+static_assert(sizeof(void *) == 8 || sizeof(CliffMiningData) == 72, "CliffMiningData: PDB size 0x48");

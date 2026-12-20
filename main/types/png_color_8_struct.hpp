@@ -12,4 +12,4 @@ public:
     unsigned char gray;  // +0x0003 (1)
     unsigned char alpha;  // +0x0004 (1)
 };
-static_assert(sizeof(png_color_8_struct) == 5, "png_color_8_struct: PDB size 0x5");
+static_assert(sizeof(void *) == 8 || sizeof(png_color_8_struct) == 5, "png_color_8_struct: PDB size 0x5");

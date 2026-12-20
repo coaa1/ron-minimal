@@ -5,6 +5,7 @@
 // FLAGS: -Zi -nologo -W3 -WX- -Ox -Ob2 -Oy- -GL -DQLOC -DQLOC_ENABLE_PARTY_NETWORK_RECONNECTION -DQLOC_PROD -DWIN32 -DNDEBUG -D_WINDOWS -DUSE_BLF_TERRAIN -D_PARAMWIN -D_RELEASE -DDIGITAL_RELEASE -D_CRT_SECURE_NO_WARNINGS -DPRODUCTION -D_VC80_UPGRADE=0x0710 -D_MBCS -Gm- -EHa -MD -GS- -fp:precise -Zc:wchar_t -Zc:forScope -Zc:inline -Gd -TP -analyze- -errorreport:queue -std:c++latest
 // FUNCTIONS: 36 (game 31, template-instantiation 5)
 #include "scriptfuncset.hpp"
+#include "../basic/arraygrow.h"
 #include "../types/ScriptParam.hpp"
 #include "../types/ScriptType.hpp"
 #include "../types/StringTable.hpp"
@@ -334,8 +335,9 @@ int ObjectArray<ScriptParam>::increase_size(int amount)
     } else if (amount < 0)
         amount = size ? size : 4;
 
+    // MSVC array-new stores a size_t cookie before these nontrivial elements.
     ScriptParam *new_list =
-        new (malloc(sizeof(ScriptParam) * (size + amount) + 4))
+        new (malloc(sizeof(ScriptParam) * (size + amount) + sizeof(size_t)))
             ScriptParam[size + amount];
 
     size += amount;
@@ -665,7 +667,7 @@ int ScriptFunc::accepts_params(const PtrArray<SyntaxNode> &arg_nodes)
 // PSEUDOCODE: recovered/pseudocode/riseofnations/m_scriptfuncset.obj_bd405859/009d4c70.c
 // SOURCE: main/game/script/scriptfuncset.cpp:17
 // STATUS: unowned
-void ScriptFunc::init(const String &name, int ret_type, int addr,
+void ScriptFunc::init(const String &name, int ret_type, intptr_t addr,
                       ScriptFuncSet *set, int my_index, int num_real_params)
 {
     token = name;
@@ -710,14 +712,15 @@ ScriptFunc::ScriptFunc()
 // STATUS: unowned
 // FUNCLET: 0x00aabbcb 8 __unwindfunclet$?add_new_func@ScriptFuncSet@@QAEPAVScriptFunc@@HPB_WHH@Z$0
 // FUNCLET: 0x00aabbd3 8 __unwindfunclet$?add_new_func@ScriptFuncSet@@QAEPAVScriptFunc@@HPB_WHH@Z$1
-ScriptFunc *ScriptFuncSet::add_new_func(int return_type, const wchar_t *name, int address, int params_pushed_expected)
+ScriptFunc *ScriptFuncSet::add_new_func(int return_type, const wchar_t *name, intptr_t address, int params_pushed_expected)
 {
-    void *storage = malloc(sizeof(ScriptFunc) + sizeof(unsigned int));
+    // The placement array-new cookie grows from four to eight bytes on x64.
+    void *storage = malloc(sizeof(ScriptFunc) + sizeof(size_t));
     ScriptFunc *func = storage ? new (storage) ScriptFunc[1] : 0;
     ScriptGameInterfaceBase *game = script_game_interface;
     // LTCG shares the pointer-array grow implementation with ArrayBaseSimpleCopy<int>.
     if (game->functions.length >= game->functions.size)
-        reinterpret_cast<ArrayBaseSimpleCopy<int> *>(&game->functions)->ArrayBaseSimpleCopy<int>::increase_size(game->functions.increment);
+        array_grow(game->functions, game->functions.increment);
     game->functions.list[game->functions.length] = func;
     ++game->functions.length;
     end_func = game->functions.length - 1;
@@ -871,6 +874,146 @@ ScriptFunc *ScriptGameInterfaceBase::find_func(const String &name)
 // STATIC-LOCAL: 
 // STATIC-LOCAL: ignore_always
 // STATIC-LOCAL: ignore_always
+#if defined(_WIN64)
+// x64 (26 Nov 2026): no inline assembly, so call_func gathers the arguments and calls the handler through a function
+// pointer. Every script argument is a pointer (get_param hands out the payload's address: int &, float &, String &, or
+// the ScriptType itself), and a member function is called as a plain function with `this` first. The x64 caller removes
+// the arguments, so the handler is always given SCRIPT_MAX_ARGS of them and reads only its own. A String result comes
+// back through the hidden pointer that follows `this`; a float result is in XMM0, hence the float-returning type.
+enum { SCRIPT_MAX_ARGS = 16 };
+typedef void *ScriptArgs[SCRIPT_MAX_ARGS];
+typedef intptr_t (*ScriptHandlerInt)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *,
+                                     void *, void *, void *, void *, void *, void *, void *);
+typedef float (*ScriptHandlerFloat)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *,
+                                    void *, void *, void *, void *, void *, void *, void *);
+typedef String *(*ScriptHandlerString)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *,
+                                       void *, void *, void *, void *, void *, void *, void *, void *);
+
+ScriptType *ScriptFuncSet::call_func(int func_index, ScriptParamStack &param_stack)
+{
+    ScriptFunc *func = script_game_interface->functions.list[func_index];
+    void *call_this = this;
+    int num_pushed = 0;
+    void *value;
+    void *pushed[SCRIPT_MAX_ARGS + 1];             // in the order the 32-bit build pushes them: last parameter first
+
+    if (!validate_func(func->token, func))
+        return get_err_return(func);
+
+    if (func->flags & FUNCTION_VARIADIC)
+        pushed[num_pushed++] = &param_stack;
+
+    for (int param_index = func->params.length - 1; param_index >= 0; --param_index) {
+        ScriptParam *param = &func->params.list[param_index];
+        if (param->type == SCRIPT_TYPE_VARARGS)
+            continue;
+
+        ScriptType **stack_entry = param_stack.stack->list;
+        int stack_length = param_stack.stack->length;
+        if (param_index < stack_length)
+            stack_entry += stack_length - param_index - 1;
+
+        switch (get_param(func->token, param_index, *param, *stack_entry, value)) {
+        case SCRIPT_PARAM_CUSTOM:
+        case SCRIPT_PARAM_STANDARD:
+            if (num_pushed < SCRIPT_MAX_ARGS + 1)
+                pushed[num_pushed] = value;
+            ++num_pushed;
+            break;
+
+        case SCRIPT_PARAM_CUSTOM_THIS:
+            call_this = value;
+            break;
+
+        case SCRIPT_PARAM_SKIP:
+            break;
+
+        case SCRIPT_PARAM_REJECT:
+            return get_err_return(func);
+
+        case SCRIPT_PARAM_REJECT_CUSTOM:
+            return static_cast<ScriptType *>(value);
+
+        default: {
+            script_run_time.run_time_error(String(loc_str_array_orig.list[LSTR_UNKNOWN_VALIDATION]).parse(param->name));
+
+            static unsigned char ignore_always;
+            if (!ignore_always) {
+                if (error.report(0, String(loc_str_array_orig.list[LSTR_UNKNOWN_VALIDATION]).parse(param->name), 879 /* baseline diagnostic line */,
+                                 String(L"script\\scriptfuncset.cpp"), &ignore_always, 2))
+                    __debugbreak();
+            }
+            break;
+        }
+        }
+    }
+
+    if (num_pushed != func->params_pushed_expected || num_pushed > SCRIPT_MAX_ARGS) {
+        script_run_time.run_time_error(
+            String(loc_str_array_orig.list[LSTR_UNBALANCED_STACK]).parse(func->token, (int)func->params_pushed_expected, num_pushed));
+
+        static unsigned char ignore_always;
+        if (!ignore_always) {
+            if (error.report(0, String(loc_str_array_orig.list[LSTR_UNBALANCED_STACK]).parse(func->token, (int)func->params_pushed_expected, num_pushed),
+                             895 /* baseline diagnostic line */, String(L"script\\scriptfuncset.cpp"), &ignore_always, 2))
+                __debugbreak();
+        }
+        return get_err_return(func);
+    }
+
+    ScriptArgs a = {};                             // first parameter first
+    for (int i = 0; i < num_pushed; ++i)
+        a[i] = pushed[num_pushed - 1 - i];
+
+    int stack_adjustment = (func->flags & FUNCTION_VARIADIC) ? num_pushed - 1 : num_pushed;
+    param_stack.stack->length -= stack_adjustment;
+
+    intptr_t address = func->address;
+    ScriptType *result;
+
+    if (func->return_type == SCRIPT_TYPE_STRING) {
+        alignas(String) char string_space[sizeof(String)];
+        String *returned = reinterpret_cast<ScriptHandlerString>(address)(call_this, string_space, a[0], a[1], a[2], a[3],
+            a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
+        ScriptString *string_result = ScriptString::pop();
+        string_result->value = *returned;
+        string_result->scope = VM_TEMP;
+        returned->close();
+        result = string_result;
+    } else if (func->return_type == SCRIPT_TYPE_FLOAT) {
+        float float_value = reinterpret_cast<ScriptHandlerFloat>(address)(call_this, a[0], a[1], a[2], a[3], a[4], a[5],
+            a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
+        ScriptFloat *float_result = ScriptFloat::pop();
+        float_result->value = float_value;
+        float_result->scope = VM_TEMP;
+        result = float_result;
+    } else {
+        intptr_t returned = reinterpret_cast<ScriptHandlerInt>(address)(call_this, a[0], a[1], a[2], a[3], a[4], a[5],
+            a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
+        switch (func->return_type) {
+        case SCRIPT_TYPE_BOOL:
+        case SCRIPT_TYPE_INT: {
+            ScriptInt *int_result = ScriptInt::pop();
+            int_result->value = (int)returned;
+            int_result->scope = VM_TEMP;
+            result = int_result;
+            break;
+        }
+
+        case SCRIPT_TYPE_VOID:
+            result = 0;
+            break;
+
+        default:
+            result = reinterpret_cast<ScriptType *>(returned);
+            break;
+        }
+    }
+
+    param_stack.stack->length += stack_adjustment;
+    return result;
+}
+#else
 ScriptType *ScriptFuncSet::call_func(int func_index, ScriptParamStack &param_stack)
 {
     ScriptFunc *func = script_game_interface->functions.list[func_index];
@@ -1015,6 +1158,7 @@ ScriptType *ScriptFuncSet::call_func(int func_index, ScriptParamStack &param_sta
     param_stack.stack->length += stack_adjustment;
     return result;
 }
+#endif
 
 // FUNCTION: riseofnations 0x009d5990 64
 // SYMBOL: ScriptGameInterfaceBase::text_message

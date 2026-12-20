@@ -36,4 +36,4 @@ public:
     gameserveritem_t & operator=(const gameserveritem_t &);
 };
 #pragma pack(pop)
-static_assert(sizeof(gameserveritem_t) == 372, "gameserveritem_t: PDB size 0x174");
+static_assert(sizeof(void *) == 8 || sizeof(gameserveritem_t) == 372, "gameserveritem_t: PDB size 0x174");

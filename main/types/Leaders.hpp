@@ -38,4 +38,4 @@ public:
     // compiler-generated: Leaders & operator=(const Leaders &)
     // compiler-generated: void * __vecDelDtor(unsigned int)
 };
-static_assert(sizeof(Leaders) == 283980, "Leaders: PDB size 0x4554c");
+static_assert(sizeof(void *) == 8 || sizeof(Leaders) == 283980, "Leaders: PDB size 0x4554c");
